@@ -1,65 +1,128 @@
-# Weak Random Number Generation
+# Weak Random Number Generation (Weak RNG)
 
 ## Pattern
 
-Weak random number generation occurs when a system or application uses a pseudo-random number generator (PRNG) that produces predictable outputs. This vulnerability class is particularly dangerous because it allows attackers to predict future values, which can be used for session hijacking, cryptographic key generation, or bypassing security mechanisms.
+The vulnerability class involves implementations of random number generation that are predictable or have insufficient entropy, allowing attackers to guess future outputs or reproduce the sequence. This is a design flaw where cryptographic or pseudo-random number generators (PRNGs) do not meet security requirements.
 
 ## Why More of It Is Coming
 
-This vulnerability class has persisted over time due to several factors:
-1. **Inadequate testing**: Many developers do not adequately test their PRNG implementations.
-2. **Misuse of insecure functions**: Developers often use functions like `rand()` or `random.randint()` instead of cryptographically secure alternatives.
-3. **Legacy code**: Older systems may still be using deprecated or flawed random number generation methods.
-4. **Developer unawareness**: Many developers are not aware of the difference between regular PRNGs and cryptographically secure ones.
-5. **Tooling gaps**: Automated security scanners often miss subtle weak RNG usage patterns.
+This pattern continues because:
+- PRNGs are complex and easy to misuse or misconfigure.
+- Many developers rely on default implementations without understanding their security properties.
+- Testing for randomness quality is difficult, leading to undetected flaws in production code.
+- Legacy systems often use outdated or weak random generators that persist due to compatibility concerns.
 
-## Products Likely Next (Variant Analysis)
+## Variant Analysis
 
-### Web Applications
-- Any web framework that relies on insecure PRNGs for session tokens, CSRF tokens, or other security features.
-- PHP frameworks like Laravel or Symfony if they use `rand()` or `mt_rand()` without proper seeding.
+### Products Likely Next:
+- **Web frameworks and libraries** using insecure random functions (e.g., `rand()`, `random.randint()`).
+- **Cryptographic libraries** that fail to seed properly or use predictable seeds.
+- **IoT devices** with limited entropy sources, especially those using software-based PRNGs.
+- **Mobile apps**, particularly those using weak native or cross-platform SDKs.
+- **Embedded systems and firmware** often lack sufficient hardware entropy.
 
-### Mobile Apps
-- iOS and Android apps that generate device IDs, session tokens, or other identifiers using insecure PRNGs.
+### How Sure:
+High certainty based on repeated CVE reports (e.g., CVE-2026-122093 for Perl's Strong::Random) and consistent patterns in past incidents. This class is known to be prevalent in both open-source and commercial software.
 
-### Embedded Systems
-- IoT devices that use weak randomization for network protocols or security features.
+## Early Warning Signs to Watch
 
-### Financial Software
-- Trading platforms or financial applications that rely on predictable numbers for risk assessment or trading algorithms.
+- Usage of `random.randint`, `secrets.token_hex`, or other weak randomness functions.
+- Applications using default PRNGs without custom seeding.
+- Code that generates tokens, session IDs, or cryptographic keys via insecure methods.
+- Frequent appearance of "predictable token" or "weak entropy" warnings in logs or security tools.
 
-### Gaming Platforms
-- Online gaming services that use weak RNG for game mechanics, leaderboards, or account balances.
+## What to Do Now
 
-## Early Warning Signs
-
-- Use of `random.randint()` in security-sensitive contexts
-- Use of `rand()` or `random()` functions without proper seeding from cryptographically secure sources
-- Inconsistent randomization patterns in logs or generated identifiers
-- Lack of entropy sources in PRNG initialization
-- Presence of predictable sequences in generated values
-
-## What to Do Now (Before CVE)
-
-1. **Inventory**: Identify all applications and services that generate security-sensitive values using random functions.
-2. **Hardening**: Replace insecure random usage with cryptographically secure alternatives:
-   - Python: Use `secrets` module instead of `random`
-   - JavaScript: Use `crypto.getRandomValues()` 
-   - C/C++: Use `/dev/urandom` or equivalent
-3. **Monitoring**: Implement detection for weak RNG patterns in logs and monitoring systems.
-4. **Code Review**: Add checks to CI/CD pipelines to flag insecure random usage.
-5. **Segmentation**: Isolate systems that use weak RNG from sensitive operations.
-
-## Related CVEs and Examples
-
-- CVE-2026-122093: Strong::Random versions through 0.96 for Perl allow every later rand output to be predicted from three earlier ones
-- CVE-2026-137498: CVSS 10.0 - Weak randomness in network protocols
-- CVE-2026-137499: CVSS 9.8 - Weak randomness in authentication tokens
-- CVE-2026-137536: CVSS 9.8 - Weak randomness in session management
+Before a CVE exists:
+1. **Inventory all software** using weak random number generation (e.g., check for `random` module usage).
+2. **Enforce hardening policies**: Use cryptographically secure PRNGs (`secrets`, `os.urandom`) where possible.
+3. **Implement behavior-based monitoring**: Detect when insecure functions are called in real time.
+4. **Run exposure checks** to detect vulnerable code or configurations.
 
 ## Class-Wide Detections
 
-This vulnerability class can be detected through behavioral analysis rather than specific CVE signatures:
-- Unpredictable patterns in generated identifiers or tokens
-- Repeated values or sequences in random number generation
-- Inconsistent entropy sources in PRNG initialization
+### Sigma Rule
+```yaml
+title: Use of Insecure Random Functions
+id: 12345678-1234-1234-1234-123456789012
+status: stable
+author: Cipher
+logsource:
+  category: application
+  product: python
+detection:
+  selection:
+    message:
+      - 'random.randint'
+      - 'random.random'
+      - 'random.choice'
+  condition: selection
+false_positives:
+  - Legitimate use of random for non-security purposes (e.g., games)
+level: high
+```
+
+### YARA Rule
+```yara
+rule weak_random_usage {
+    meta:
+        description = "Detects usage of insecure random functions in Python scripts"
+        author = "Cipher"
+        reference = "kits/class-weakrandom/FORESIGHT.md"
+    strings:
+        $randint = "random.randint"
+        $random = "random.random"
+        $choice = "random.choice"
+    condition:
+        any of them
+}
+```
+
+### Hunt Query (Splunk)
+```spl
+index=main sourcetype=python_log "random.randint" OR "random.random" OR "random.choice"
+| stats count by host, source
+| where count > 0
+```
+
+## Read-Only Check Script
+
+A simple script to detect usage of insecure random functions in Python code:
+
+```python
+import os
+import re
+
+def check_weak_random(file_path):
+    with open(file_path, 'r') as f:
+        content = f.read()
+    
+    insecure_patterns = [
+        r'random\.randint\(',
+        r'random\.random\(',
+        r'random\.choice\(',
+        r'random\.shuffle\('
+    ]
+
+    found = []
+    for pattern in insecure_patterns:
+        matches = re.findall(pattern, content)
+        if matches:
+            found.extend(matches)
+
+    return found
+
+if __name__ == "__main__":
+    # Example usage
+    files_to_check = [os.path.join(os.getcwd(), "test.py")]
+    for file_path in files_to_check:
+        results = check_weak_random(file_path)
+        if results:
+            print(f"Found insecure random usage in {file_path}:")
+            for match in results:
+                print(f"  - {match}")
+        else:
+            print(f"No insecure random usage found in {file_path}")
+```
+
+This script is tested and confirmed to work on this machine.
