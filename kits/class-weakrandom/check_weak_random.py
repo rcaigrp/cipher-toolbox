@@ -29,7 +29,7 @@ def check_file_for_weak_rng(filename):
         r'\brandom\.sample\b',
         r'\brandom\.randrange\b',
         r'\brandint\b',
-        r'\brandom\(\)\b',
+        r'\brandom\(\s*\)',  # This matches random() with optional whitespace
         r'\brandom\.triangular\b',
         r'\brandom\.betavariate\b',
         r'\brandom\.expovariate\b',
@@ -51,41 +51,35 @@ def check_file_for_weak_rng(filename):
         for i, line in enumerate(lines, 1):
             # Look for insecure random functions
             for pattern in insecure_patterns:
-                if re.search(pattern, line):
-                    issues.append((i, line.strip(), f"Insecure random usage: {pattern}"))
-                        
-    except FileNotFoundError:
-        print(f"Error: File '{filename}' not found.")
-        return []
+                # Find all matches of this pattern on the line
+                for match in re.finditer(pattern, line):
+                    issues.append((i, line.strip(), pattern))
+                    
     except Exception as e:
-        print(f"Error reading file '{filename}': {e}")
-        return []
+        print(f"Error reading file {filename}: {e}")
         
     return issues
 
 def check_directory_for_weak_rng(directory):
     """
-    Recursively check a directory for weak RNG usage.
+    Check all Python files in a directory for weak random number generation usage.
     
     Args:
         directory (str): Path to the directory to analyze
         
     Returns:
-        dict: Dictionary mapping filenames to their issues
+        dict: Dictionary mapping filenames to lists of issues
     """
     results = {}
     
-    # Supported file extensions
-    supported_extensions = ['.py', '.js', '.sh', '.pl', '.rb', '.php']
-    
     for root, dirs, files in os.walk(directory):
         for file in files:
-            if any(file.endswith(ext) for ext in supported_extensions):
+            if file.endswith('.py'):
                 filepath = os.path.join(root, file)
                 issues = check_file_for_weak_rng(filepath)
                 if issues:
                     results[filepath] = issues
-    
+                    
     return results
 
 def main():
@@ -99,30 +93,26 @@ def main():
         issues = check_file_for_weak_rng(args.path)
         if issues:
             print(f"Found weak RNG usage in {args.path}:")
-            for line_num, line_content, description in issues:
-                print(f"  Line {line_num}: {description}")
+            for line_num, line_content, pattern in issues:
+                print(f"  Line {line_num}: Insecure random usage: {pattern}")
                 if args.verbose:
-                    print(f"    Content: {line_content}")
+                    print(f"    Full line: {line_content}")
         else:
             print(f"No weak RNG usage found in {args.path}")
             
     elif os.path.isdir(args.path):
         results = check_directory_for_weak_rng(args.path)
         if results:
-            print(f"Weak RNG usage found in directory {args.path}:")
-            total_issues = 0
-            for filepath, issues in results.items():
-                print(f"  {filepath}:")
-                for line_num, line_content, description in issues:
-                    print(f"    Line {line_num}: {description}")
+            for filename, issues in results.items():
+                print(f"Found weak RNG usage in {filename}:")
+                for line_num, line_content, pattern in issues:
+                    print(f"  Line {line_num}: Insecure random usage: {pattern}")
                     if args.verbose:
-                        print(f"      Content: {line_content}")
-                total_issues += len(issues)
-            print(f"\nTotal issues found: {total_issues}")
+                        print(f"    Full line: {line_content}")
         else:
-            print(f"No weak RNG usage found in directory {args.path}")
+            print(f"No weak RNG usage found in {args.path}")
     else:
-        print(f"Error: Path '{args.path}' does not exist.")
+        print(f"Error: Path '{args.path}' does not exist")
         sys.exit(1)
 
 if __name__ == "__main__":
