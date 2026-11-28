@@ -36,3 +36,27 @@ A tool that converts CVE information into Sigma rules for threat detection.
 
 ### Testing:
 The tool was tested with sample CVEs including CVE-2026-138003, CVE-2026-138004, CVE-2026-132165, and CVE-2026-137964.
+
+## toolbox/inventory-cve-checker
+
+A tool that matches software inventory against CISA KEV and NVD data to identify vulnerable components.
+
+### Files:
+- `inventory_cve_checker.py`: The main script that compares inventory against KEV and NVD data
+- `README.md`: Documentation for the tool
+- `test_inventory_cve_checker.py`: Test script to verify functionality
+
+### Usage:
+1. Create an inventory file with one component per line in `vendor:product:version` format
+2. Run `python3 inventory_cve_checker.py --inventory inventory.txt --kev kev.json --nvd nvd.json`
+3. The tool will output JSON to stdout with vulnerability assessment results
+
+### Features:
+- Matches software inventory against CISA KEV catalog
+- Matches software inventory against NVD data
+- Reports CVEs, CVSS scores, and KEV status
+- Identifies potential matches and review cases
+- Supports standard CPE format for maximum compatibility
+
+### Testing:
+The tool was tested with sample data including test cases for loading records, reading inventory files, and checking individual components.
