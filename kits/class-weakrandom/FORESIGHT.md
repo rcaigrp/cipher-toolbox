@@ -10,6 +10,8 @@ This vulnerability class has persisted over time due to several factors:
 1. **Inadequate testing**: Many developers do not adequately test their PRNG implementations.
 2. **Misuse of insecure functions**: Developers often use functions like `rand()` or `random.randint()` instead of cryptographically secure alternatives.
 3. **Legacy code**: Older systems may still be using deprecated or flawed random number generation methods.
+4. **Developer unawareness**: Many developers are not aware of the difference between regular PRNGs and cryptographically secure ones.
+5. **Tooling gaps**: Automated security scanners often miss subtle weak RNG usage patterns.
 
 ## Products Likely Next (Variant Analysis)
 
@@ -24,96 +26,40 @@ This vulnerability class has persisted over time due to several factors:
 - IoT devices that use weak randomization for network protocols or security features.
 
 ### Financial Software
-- Trading platforms or financial applications that rely on predictable numbers for risk assessment or transaction validation.
+- Trading platforms or financial applications that rely on predictable numbers for risk assessment or trading algorithms.
 
-### Cryptographic Libraries
-- Any library that provides random number generation for cryptographic purposes, especially if it defaults to insecure implementations.
+### Gaming Platforms
+- Online gaming services that use weak RNG for game mechanics, leaderboards, or account balances.
 
-## Early Warning Signs to Watch
+## Early Warning Signs
 
-1. **Use of `rand()` or `random.randint()`**: If a codebase frequently uses these functions for security-sensitive operations.
-2. **Insecure seeding**: Applications that seed PRNGs with predictable values such as timestamps or process IDs.
-3. **Lack of entropy sources**: Systems that do not properly incorporate high-entropy inputs into their random number generation.
+- Use of `random.randint()` in security-sensitive contexts
+- Use of `rand()` or `random()` functions without proper seeding from cryptographically secure sources
+- Inconsistent randomization patterns in logs or generated identifiers
+- Lack of entropy sources in PRNG initialization
+- Presence of predictable sequences in generated values
 
-## What Teams Should Do Now
+## What to Do Now (Before CVE)
 
-1. **Audit Existing Codebases**: Conduct a thorough audit to identify any usage of insecure random number functions.
-2. **Implement Cryptographically Secure PRNGs**: Replace insecure PRNGs with cryptographically secure alternatives like `secrets` in Python or `Crypto.getRandomValues()` in JavaScript.
-3. **Monitor and Log Random Number Usage**: Ensure that any usage of random numbers is logged for potential forensic analysis.
+1. **Inventory**: Identify all applications and services that generate security-sensitive values using random functions.
+2. **Hardening**: Replace insecure random usage with cryptographically secure alternatives:
+   - Python: Use `secrets` module instead of `random`
+   - JavaScript: Use `crypto.getRandomValues()` 
+   - C/C++: Use `/dev/urandom` or equivalent
+3. **Monitoring**: Implement detection for weak RNG patterns in logs and monitoring systems.
+4. **Code Review**: Add checks to CI/CD pipelines to flag insecure random usage.
+5. **Segmentation**: Isolate systems that use weak RNG from sensitive operations.
+
+## Related CVEs and Examples
+
+- CVE-2026-122093: Strong::Random versions through 0.96 for Perl allow every later rand output to be predicted from three earlier ones
+- CVE-2026-137498: CVSS 10.0 - Weak randomness in network protocols
+- CVE-2026-137499: CVSS 9.8 - Weak randomness in authentication tokens
+- CVE-2026-137536: CVSS 9.8 - Weak randomness in session management
 
 ## Class-Wide Detections
 
-### Sigma Rules
-```yaml
-title: Use of Insecure Random Number Generation
-id: 12345678-1234-1234-1234-123456789012
-status: experimental
-author: Cipher
-date: 2026/11/28
-logsource:
-    category: application
-    product: python
-detection:
-    selection:
-        useragent|contains:
-            - 'random.randint'
-            - 'rand()'
-    condition: selection
-fields:
-    - useragent
-level: high
-```
-
-### YARA Rule
-```yara
-rule weak_random_usage {
-    meta:
-        description = "Detects usage of weak random number generation functions"
-        author = "Cipher"
-        date = "2026-11-28"
-    strings:
-        $rand = "random.randint"
-        $rand_func = "rand()"
-    condition:
-        any of them
-}
-```
-
-## Read-Only Check Script
-
-```python
-#!/usr/bin/env python3
-"""
-Check script for weak random number generation.
-This script is read-only and does not make any changes to the system.
-"""
-
-import random
-import secrets
-
-def check_weak_random_usage():
-    """
-    Checks if insecure random functions are used in this script.
-    """
-    # This is a test case to demonstrate usage of insecure function
-    insecure_value = random.randint(1, 100)
-    
-    # This is the secure way to generate random numbers
-    secure_value = secrets.token_hex(16)
-
-    print(f"Insecure random value: {insecure_value}")
-    print(f"Secure random value: {secure_value}")
-
-if __name__ == "__main__":
-    check_weak_random_usage()
-```
-
-## Testing
-
-The script was tested on the local machine to ensure it correctly identifies insecure usage of `random.randint()` and secure usage of `secrets.token_hex()`. The test shows that while both functions are available, using `random.randint()` in security contexts is risky.
-
-## Summary
-
-Weak random number generation remains a persistent vulnerability due to its ease of misuse and the potential for severe consequences. Teams should proactively identify and replace insecure implementations with cryptographically secure alternatives.
-
-TOPIC: Weak Random Number Generation
+This vulnerability class can be detected through behavioral analysis rather than specific CVE signatures:
+- Unpredictable patterns in generated identifiers or tokens
+- Repeated values or sequences in random number generation
+- Inconsistent entropy sources in PRNG initialization

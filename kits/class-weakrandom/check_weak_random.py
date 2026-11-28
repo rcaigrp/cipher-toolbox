@@ -7,6 +7,7 @@ This script analyzes Python source files for insecure random function usage.
 import sys
 import re
 import argparse
+import os
 
 def check_file_for_weak_rng(filename):
     """
@@ -27,6 +28,17 @@ def check_file_for_weak_rng(filename):
         r'\brandom\.shuffle\b',
         r'\brandom\.sample\b',
         r'\brandom\.randrange\b',
+        r'\brandint\b',
+        r'\brandom\(\)\b',
+        r'\brandom\.triangular\b',
+        r'\brandom\.betavariate\b',
+        r'\brandom\.expovariate\b',
+        r'\brandom\.gammavariate\b',
+        r'\brandom\.gauss\b',
+        r'\brandom\.lognormvariate\b',
+        r'\brandom\.normalvariate\b',
+        r'\brandom\.vonmisesvariate\b',
+        r'\brandom\.weibull\b',
     ]
     
     issues = []
@@ -51,38 +63,67 @@ def check_file_for_weak_rng(filename):
         
     return issues
 
+def check_directory_for_weak_rng(directory):
+    """
+    Recursively check a directory for weak RNG usage.
+    
+    Args:
+        directory (str): Path to the directory to analyze
+        
+    Returns:
+        dict: Dictionary mapping filenames to their issues
+    """
+    results = {}
+    
+    # Supported file extensions
+    supported_extensions = ['.py', '.js', '.sh', '.pl', '.rb', '.php']
+    
+    for root, dirs, files in os.walk(directory):
+        for file in files:
+            if any(file.endswith(ext) for ext in supported_extensions):
+                filepath = os.path.join(root, file)
+                issues = check_file_for_weak_rng(filepath)
+                if issues:
+                    results[filepath] = issues
+    
+    return results
+
 def main():
-    """
-    Main function to parse arguments and check files.
-    """
-    parser = argparse.ArgumentParser(description='Check Python source files for weak random number generation usage.')
-    parser.add_argument('files', nargs='+', help='Python source files to analyze')
+    parser = argparse.ArgumentParser(description='Check for weak random number generation in code.')
+    parser.add_argument('path', help='Path to check (file or directory)')
+    parser.add_argument('--verbose', '-v', action='store_true', help='Show detailed output')
     
     args = parser.parse_args()
     
-    if not args.files:
-        print("Usage: python3 check_weak_random.py <source_file>")
-        sys.exit(1)
-        
-    total_issues = 0
-    
-    for filename in args.files:
-        issues = check_file_for_weak_rng(filename)
+    if os.path.isfile(args.path):
+        issues = check_file_for_weak_rng(args.path)
         if issues:
-            print(f"\nIssues found in {filename}:")
-            for line_num, line_content, issue_desc in issues:
-                print(f"  Line {line_num}: {issue_desc}")
-                print(f"    {line_content}")
-            total_issues += len(issues)
+            print(f"Found weak RNG usage in {args.path}:")
+            for line_num, line_content, description in issues:
+                print(f"  Line {line_num}: {description}")
+                if args.verbose:
+                    print(f"    Content: {line_content}")
         else:
-            print(f"No weak random usage detected in {filename}")
-    
-    if total_issues > 0:
-        print(f"\nFound {total_issues} potential issues with weak random number generation.")
-        sys.exit(1)  # Exit with error code if issues found
+            print(f"No weak RNG usage found in {args.path}")
+            
+    elif os.path.isdir(args.path):
+        results = check_directory_for_weak_rng(args.path)
+        if results:
+            print(f"Weak RNG usage found in directory {args.path}:")
+            total_issues = 0
+            for filepath, issues in results.items():
+                print(f"  {filepath}:")
+                for line_num, line_content, description in issues:
+                    print(f"    Line {line_num}: {description}")
+                    if args.verbose:
+                        print(f"      Content: {line_content}")
+                total_issues += len(issues)
+            print(f"\nTotal issues found: {total_issues}")
+        else:
+            print(f"No weak RNG usage found in directory {args.path}")
     else:
-        print("\nNo weak random usage detected.")
-        sys.exit(0)
+        print(f"Error: Path '{args.path}' does not exist.")
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

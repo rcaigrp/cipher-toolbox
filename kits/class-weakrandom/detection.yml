@@ -1,17 +1,39 @@
-title: Use of Insecure Random Number Generation
-id: 12345678-1234-1234-1234-123456789012
-status: experimental
-author: Cipher
-date: 2026/11/28
+title: "Weak Random Number Generation Detection"
+id: "weak_rng_detection_001"
+status: "experimental"
+description: |
+  Detects patterns indicative of weak random number generation that could lead to security vulnerabilities.
+author: "Cipher - Security Research Kit"
+date: "2026-11-28"
 logsource:
-    category: application
-    product: python
+  category: "application"
+  product: "generic"
 detection:
-    selection:
-        useragent|contains:
-            - 'random.randint'
-            - 'rand()'
-    condition: selection
+  selection:
+    # Look for insecure random function calls in common programming languages
+    - "random.randint("
+    - "random.random("
+    - "random.uniform("
+    - "random.choice("
+    - "random.shuffle("
+    - "random.sample("
+    - "random.randrange("
+    - "rand("
+    - "random()"
+    - "random.triangular("
+    - "random.betavariate("
+    - "random.expovariate("
+    - "random.gammavariate("
+    - "random.gauss("
+    - "random.lognormvariate("
+    - "random.normalvariate("
+    - "random.vonmisesvariate("
+    - "random.weibull("
+  condition: selection
 fields:
-    - useragent
-level: high
+  - user
+  - process_name
+  - message
+falsepositives:
+  - Legitimate use of random numbers for non-security purposes
+level: "medium"

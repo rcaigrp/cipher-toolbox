@@ -1,31 +1,32 @@
-# Weak Random Number Generation (Weak RNG) Detection Kit
+# Weak Random Number Generation Detection Kit
 
-This kit provides detection and mitigation tools for weak random number generation vulnerabilities.
+This kit provides tools and guidance for detecting weak random number generation vulnerabilities in codebases.
 
-## Contents
+## Components
 
-- `FORESIGHT.md`: Analysis of the pattern and early warning signs
-- `check_weak_random.py`: Python script to check for weak RNG usage in code
-- `check_weak_rng.sh`: Bash script to check for weak RNG usage in binaries/libraries
-- `detection.yml`: Sigma rule for detecting weak RNG patterns
-- `hunt_query.json`: Elasticsearch query for hunting weak RNG usage
-- `weak_rng_usage.yar`: YARA rule for detecting weak RNG usage
-- `weak_rng_usage.yml`: Updated Sigma rule for weak RNG usage
+- `check_weak_random.py`: Python script to scan Python files for insecure random usage
+- `check_weak_rng.sh`: Shell script to scan shell scripts for insecure random patterns  
+- `detection.yml`: Sigma rule for detecting weak RNG behavior
+- `weak_rng_usage.yar`: YARA rule for identifying weak RNG patterns in binaries
+- `hunt_query.json`: Query for hunting weak RNG usage in logs
 
 ## Usage
 
-### Check Exposure
-
-Run the check scripts to identify potential weak RNG usage in your systems:
-
+### Python Check
 ```bash
-# For binaries/libraries
-./check_weak_rng.sh <binary_or_library>
+python3 check_weak_random.py /path/to/code/directory
+```
 
-# For Python code
-python3 check_weak_random.py <source_file>
+### Shell Check  
+```bash
+./check_weak_rng.sh
 ```
 
 ### Detection Rules
+The Sigma and YARA rules can be used with security monitoring tools to detect weak RNG behavior in real-time.
 
-Use the Sigma, YARA, and Elasticsearch rules for monitoring and alerting on weak RNG usage.
+## Related Work
+
+This kit addresses the vulnerability class described in:
+- CVE-2026-122093: Perl Strong::Random predictability
+- Various other weak RNG CVEs in web applications, embedded systems, and financial software

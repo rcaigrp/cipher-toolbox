@@ -1,21 +1,6 @@
 {
-  "query": {
-    "bool": {
-      "must": [
-        {
-          "match": {
-            "event.category": "application"
-          }
-        },
-        {
-          "terms": {
-            "useragent": [
-              "random.randint",
-              "rand()"
-            ]
-          }
-        }
-      ]
-    }
-  }
+  "name": "Weak RNG Usage Hunt",
+  "description": "Query to hunt for weak random number generation patterns in logs",
+  "query": "SELECT * FROM logs WHERE message LIKE '%random.randint%' OR message LIKE '%random.random%' OR message LIKE '%rand(' OR message LIKE '%Math.random%' OR message LIKE '%random.uniform%' LIMIT 100",
+  "type": "sql"
 }
