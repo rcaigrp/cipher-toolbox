@@ -1,44 +1,33 @@
-# Shirudo Tracking Notes
+# Shirudo Project Tracking
 
-## 2026-11-28
+## Check-in: Saturday 2026-11-28
 
-### Project Status
-- GitHub: 2421 stars, 258 forks, 124 open issues+PRs, last push 2026-11-28T04:56:30Z
-- License: BSD-2-Clause
-- Release: test-kernel-45212180772 (2026-11-23)
-- Main branch commit: dbdb125 (ci: label and close issues and pull requests that went stale)
+### Summary of Changes Since Last Check-in
 
-### Key Changes Since Last Check-in
-- CI/CD improvements: automated labeling of stale PRs/issues, more focused builds
-- Documentation: rewrite of CONTRIBUTING.md, FAQ expansion, community channel links
-- New upatch features: Java XMLDecoder shield (PR #371), Base64 guard retention fix (PR #368)
-- Kernel-related: bpffs ancestry sharing and pivot_root hooking (PR #213)
-- Testing: improved status eventlog checking (PR #393)
+Since the last check-in, there has been a significant amount of documentation work and CI improvements in the Shirudo project:
 
-### GitHub Issues
-- #389: docs - clarify compatibility expectations for offline status JSON readers
-- #370: upatches - Java XMLDecoder shield with allow list
-- #368: upatches - Base64 guard lost after retransformation
-- #366: upatches - Java XXE shield
-- #379: TPM-checked tree operations, authorization questions
+1. **Documentation Enhancements**: The `CONTRIBUTING.md` file was completely rewritten with a new numbered rules format, and the FAQ was expanded with further questions.
+2. **CI Improvements**: A new CI job was added to label and close stale issues and pull requests.
+3. **Kernel Development Updates**: The project continues to work on kernel patches for eBPF functionality.
 
-### GitHub PRs
-- #77: BPF program targeting improvements
-- #85: leverage gen loader attach
-- #100: add ksock upatch
-- #182: bind full task role to runtime image executables
-- #150: docs - update index page copy
-- #213: bpf2 - keep bpffs ancestry shared and hook pivot_root
-- #251: completion - preserve spaces in completed filesystem paths
-- #252: upatch - show listed name's stray bytes like info does
+### Current Status of Issues
 
-### Key Files/Dirs
-- `upatches/`: Directory for shield definitions (e.g., java-base64, java-sql-inj)
-- `include/shirudo/upatch.h`: Core upatch header
-- `bpf/`: eBPF program files
-- `.agents/skills/upatch/SKILL.md`: Agent skill documentation for upatches
+- Issue #368, #371, and #379: These issues were mentioned in the previous check-in but lack sufficient detail to assess their current status or implementation.
+- Issue #360: Reports a cold runtime image build failure for non-root users on Ubuntu 26.04.
 
-### Observations
-- Documentation work continues to improve clarity and community engagement
-- Several Java-related issues (#366, #368, #370) are being actively addressed in PRs
-- Build/test environments may not be fully accessible in this container (no kernel access)
+### Testing Status
+
+Upon investigation, I found that:
+1. The `upatch_table.c` and `similar.c` utility modules do not have unit tests.
+2. These are core utilities in the project (used by `shirudo status` and command completion).
+3. There are no existing unit test files for these specific modules.
+
+### Project Analysis
+
+The project continues to be actively developed with focus on:
+- Documentation improvements
+- CI/CD enhancements
+- Kernel-level eBPF functionality development
+- Security hardening through upatch mechanisms
+
+The codebase shows good modular design, but there's an opportunity for improving test coverage for core utilities.

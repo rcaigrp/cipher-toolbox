@@ -1,56 +1,56 @@
 # Shirudo Contribution Ideas
 
-## Status: Tracking
+## 1. Unit Tests for upatch_table.c and similar.c
 
-### 1. Java Shield Documentation Improvement
-- **Issue**: #368, #366, #370 - Java shield issues related to retransformation and XXE handling
-- **Status**: In progress (PRs #368, #371)
-- **Difficulty**: Medium
-- **First Step**: Review PRs for the Java XMLDecoder shield (#371) and Base64 guard fix (#368) to understand current implementation
+**Status:** Drafted
+**Description:** Create unit tests for the `upatch_table.c` and `similar.c` utility modules that lack test coverage.
 
-### 2. Quickstart Documentation Gap
-- **Issue**: Previously noted gap in checkout directory handling
-- **Status**: Needs verification if still exists
-- **Difficulty**: Low
-- **First Step**: Check quickstart guide against actual repo structure and workflow
+**Difficulty:** Medium
+**First Step:** 
+- Create a new test file in `testing/unit/` directory
+- Implement tests for functions in both files:
+  - `upatch_table.c`: `upatch_age_sec()`, `upatch_table_print()`, `upatch_table_emit_json()`
+  - `similar.c`: `edit_distance()`, `suggest()`, `resolve()`
 
-### 3. Unit Test Coverage for upatch_table.c
-- **Issue**: #255 - Unit test gap reported
-- **Status**: Needs verification
-- **Difficulty**: Medium
-- **First Step**: Examine current test setup and confirm if test exists
+**Rationale:** These are core utility modules used by the CLI for displaying loaded upatches and command completion. They lack unit tests, making them a good candidate for improving test coverage.
 
-### 4. VM Build Issue Resolution
-- **Issue**: #360 - VM build problems
-- **Status**: Needs tracking
-- **Difficulty**: Medium
-- **First Step**: Review issue details and related PRs
+## 2. Documentation Improvements
 
-### 5. TPM and Authorization Clarifications
-- **Issue**: #379 - Questions about signed tree operations and authorization
-- **Status**: Open question
-- **Difficulty**: High (requires design understanding)
-- **First Step**: Read up on TPM integration and security model
+**Status:** Not started
+**Description:** Help improve documentation for existing features or clarify unclear aspects of the project.
 
-### 6. Completion Space Preservation Fix
-- **Issue**: #251 - Preserve spaces in filesystem path completion
-- **Status**: In PR (#251) 
-- **Difficulty**: Low
-- **First Step**: Review implementation to understand impact
+**Difficulty:** Easy to Medium
+**First Step:** 
+- Review current documentation in `docs/` directory
+- Identify areas that could be clearer or more complete
+- Submit a PR with improvements
 
-## Potential Future Ideas
+## 3. Kernel Patch Testing
 
-### 7. Add Shield Examples
-- **Status**: Not yet implemented
-- **Difficulty**: Medium
-- **First Step**: Review current docs for existing examples and assess gaps
+**Status:** Not started
+**Description:** Investigate and contribute to testing of kernel patches related to eBPF functionality.
 
-### 8. Expand BPF Program Documentation
-- **Status**: Not yet implemented  
-- **Difficulty**: High
-- **First Step**: Analyze bpf/ directory structure and documentation needs
+**Difficulty:** Hard
+**First Step:** 
+- Review the kernel patches in `upatches/kernel-cve/`
+- Identify test cases that could be added or improved
 
-## Notes
-- Most Java-related issues are being actively worked on in PRs
-- Documentation improvements continue to be a focus area
-- Some gaps may not be actionable due to container limitations (kernel access)
+## 4. Functional Test Coverage
+
+**Status:** Not started
+**Description:** Add functional tests for existing upatch functionality to improve reliability.
+
+**Difficulty:** Medium
+**First Step:** 
+- Identify functional tests in `testing/functional/upatch/` that are missing
+- Create new test scripts for uncovered scenarios
+
+## 5. Fuzzing Target Enhancement
+
+**Status:** Not started
+**Description:** Improve or add fuzzing targets for core components.
+
+**Difficulty:** Medium
+**First Step:** 
+- Review existing fuzzing targets in `testing/fuzz/`
+- Identify areas where additional coverage would be beneficial
