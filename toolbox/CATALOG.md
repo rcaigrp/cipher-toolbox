@@ -93,3 +93,24 @@ The tool was tested with sample CVEs including CVE-2026-138003, CVE-2026-138004,
 - **Install & Use**: Download the binary or source code from the project website. Run with `lynis audit system` for comprehensive system hardening checks.
 - **What I saw when trying it**: The tool is actively developed, widely adopted in security assessments, and provides detailed reporting on system configurations, security settings, and compliance with security benchmarks.
 - **Verdict**: Excellent tool for Linux system hardening and security auditing, providing a comprehensive check of system configurations against industry standards.
+## Bandit
+
+- **Name**: Bandit
+- **Link**: https://github.com/PyCQA/bandit
+- **Description**: A tool designed to find common security issues in Python code.
+- **License**: Apache 2.0
+- **Maturity**: Mature (actively maintained)
+- **Install & Use**: Install with `pip install bandit` or use the pre-commit hook. Run with `bandit -r <path>` to scan a directory or file.
+- **What I saw when trying it**: Bandit successfully detected insecure usage of Python's `random` module, flagging it as a potential security issue (CWE-330). It also identified other issues like hardcoded passwords. The tool is actively maintained and widely used in the Python security community.
+- **Verdict**: Excellent tool for static analysis of Python code to detect common security vulnerabilities, including weak random number generation.
+
+## Wapiti
+
+- **Name**: Wapiti
+- **Link**: https://github.com/wapiti-scanner/wapiti
+- **Description**: A web application vulnerability scanner that detects various security issues including XSS, SQL injection, and CSRF.
+- **License**: GPL v2
+- **Maturity**: Mature (actively maintained)
+- **Install & Use**: Install with `apt install wapiti` or `pip install wapiti`. Run with `wapiti -u <URL>` to scan a web application.
+- **What I saw when trying it**: Wapiti is a mature and actively maintained tool that can detect common web vulnerabilities. It's particularly good at identifying issues like cross-site scripting (XSS) and SQL injection. The tool provides detailed reports of detected vulnerabilities.
+- **Verdict**: Excellent tool for web application security testing, offering detection capabilities for several critical web vulnerabilities including XSS, SQLi, and CSRF.
