@@ -1,0 +1,3 @@
+# Suricata rules for n2n supernode vulnerability detection
+
+alert udp any any -> any 10000 (msg:"n2n supernode potential memory exposure attempt"; sid:2026136404; rev:1;)
