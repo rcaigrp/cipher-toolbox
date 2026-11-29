@@ -119,6 +119,7 @@ Reusable defensive tools.
 - [**KEV-NVD Checker**](toolbox/kev-nvd-checker): Triage a local software inventory using the CISA Known Exploited Vulnerabilities (KEV) catalog and NVD 2.0 applicability data.
 - [**Linux Hardening Checker**](toolbox/linux-hardening-checker): Review six Linux sysctl settings and the ownership and permissions of `/etc/passwd`, `/etc/group`, and `/etc/shadow`.
 - [**listener-diff**](toolbox/listener-diff)
+- [**log-hunt**](toolbox/log-hunt): Read-only hunt for exploitation patterns in logs (auth failures, traversal, SQLi,
 
 ## 🛰 Projects it follows
 

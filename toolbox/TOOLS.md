@@ -60,3 +60,12 @@ A tool that matches software inventory against CISA KEV and NVD data to identify
 
 ### Testing:
 The tool was tested with sample data including test cases for loading records, reading inventory files, and checking individual components.
+## toolbox/log-hunt
+Read-only log scanner hunting exploitation patterns (auth failures, path traversal, SQLi, cmd injection, XSS, scanner probes, suspicious UAs, 4xx/5xx).
+
+### Usage
+1. `python3 toolbox/log-hunt/log_hunt.py <logfile>... [--json] [--max-hits N]`
+2. `cat auth.log | python3 toolbox/log-hunt/log_hunt.py -`
+
+### Testing
+`python3 toolbox/log-hunt/test_log_hunt.py` (sample log, 11 lines) — passed.

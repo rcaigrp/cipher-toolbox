@@ -1,0 +1,11 @@
+2026-11-29 10:00:01 INFO server started
+2026-11-29 10:00:02 WARN failed password for root from 203.0.113.5 port 51122 ssh2
+2026-11-29 10:00:03 INFO GET /index.html 200
+2026-11-29 10:00:04 WARN GET /../../../etc/passwd 404
+2026-11-29 10:00:05 WARN GET /login?id=1' OR '1'='1 HTTP/1.1
+2026-11-29 10:00:06 INFO GET /report.php?x=$(whoami) 200
+2026-11-29 10:00:07 WARN GET /search?q=<script>alert(1)</script> 400
+2026-11-29 10:00:08 WARN GET /.env HTTP/1.1 404
+2026-11-29 10:00:09 INFO 10.0.0.1 - - "GET /admin/login" 200
+2026-11-29 10:00:10 INFO GET /page 404
+2026-11-29 10:00:11 INFO GET / HTTP/1.1 - curl/7.88.1 200
