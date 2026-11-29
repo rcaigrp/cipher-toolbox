@@ -1,0 +1,20 @@
+title: Unauthenticated Access to Internal Management API
+id: 12345678-90ab-cdef-1234-567890abcdef
+status: stable
+description: Detects unauthorized access attempts to internal management APIs
+logsource:
+  category: web
+  product: api_gateway
+detection:
+  selection:
+    method: 'GET'
+    url: '/internal/*'
+    status_code: 200
+  condition: selection
+fields:
+  - src_ip
+  - dst_ip
+  - url
+  - user_agent
+  - status_code
+level: high
