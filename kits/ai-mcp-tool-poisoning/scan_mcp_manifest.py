@@ -67,6 +67,8 @@ def demo():
     ]}
 
 def main():
+    if len(sys.argv)==2 and sys.argv[1] in ('--help','-h'):
+        print(__doc__); sys.exit(0)
     if len(sys.argv)==2 and sys.argv[1]=='--demo': data=demo()
     elif len(sys.argv)==2:
         try: data=json.load(open(sys.argv[1]))
@@ -78,7 +80,7 @@ def main():
         for i in r['issues']: print(f"   - {i}")
     flagged = [r for r in results if r['issues']]
     print(f"\n{len(flagged)}/{len(results)} tool(s) flagged")
-    if os.environ.get('LLM_URL') or True:
+    if os.environ.get('LLM_URL'):
         print("LLM triage:", llm_triage(flagged))
     sys.exit(1 if flagged else 0)
 
