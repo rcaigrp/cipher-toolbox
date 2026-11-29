@@ -53,6 +53,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**AI Jailbreak Detection Kit**](kits/ai-llm-jailbreak): An **LLM jailbreak** occurs when an attacker bypasses safety measures in large language models (LLMs) to make the model perform unintended actions, such as
 - [**AI LLM Jailbreak Detection**](kits/ai-llm-jailbreak-detection): An LLM jailbreak occurs when an attacker manipulates prompts to bypass security measures, causing the AI to perform unauthorized actions. This can include
 - [**AI Jailbreak Triage Kit**](kits/ai-llm-jailbreak-triage): A direct jailbreak is a user prompt that attempts to override a model’s safety constraints. Public chatbots and internal assistants that accept free-form prompts are exposed.
+- [**AI Kit: MCP Tool Poisoning Scanner**](kits/ai-mcp-tool-poisoning): Model Context Protocol (MCP) exposes tools to AI agents. Each tool's description, input schema and metadata are
 - [**Model artifact intake triage**](kits/ai-model-supply-chain): Treat third-party checkpoints as software. A loader that deserializes an untrusted checkpoint can execute code with the privileges of the loading process.
 - [**Assistant output leakage triage**](kits/ai-output-leakage): An assistant can disclose credentials, personal records, confidential documents, or memorized training data through its output.
 - [**ai-phishing-triage**](kits/ai-phishing-triage)
