@@ -1,0 +1,26 @@
+title: Detection of Weak Random Number Generation
+id: detect_weakrandom
+status: experimental
+description: Detects patterns in logs that may indicate weak random number generation
+author: Cipher
+date: 2026-11-28
+logsource:
+    category: application
+    product: web_server
+detection:
+    selection:
+        user-agent|contains:
+            - 'Python'
+            - 'Node.js'
+            - 'PHP'
+    condition: selection
+fields:
+    - event_id
+    - user_agent
+    - request_uri
+tags:
+    - weak_random
+    - detection
+falsepositives:
+    - Legitimate applications using weak RNG for non-security purposes
+level: medium
