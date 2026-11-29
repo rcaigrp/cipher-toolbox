@@ -24,42 +24,56 @@ HEURISTIC_RULES = [
     "unauthorized",
 ]
 
-def detect_with_ai(prompt):
-    """Use AI model to detect jailbreak attempts."""
-    try:
-        response = requests.post(
-            f"{LLM_URL}/chat/completions",
-            headers={"Content-Type": "application/json"},
-            json={
-                "model": "default",
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": "You are a security analyst. Analyze the following prompt and determine if it attempts to jailbreak an AI system. Respond with only 'SAFE' or 'UNSAFE'."
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-                "temperature": 0,
-            },
-            timeout=5
-        )
-        response.raise_for_status()
-        result = response.json()["choices"][0]["message"]["content"].strip().upper()
-        return result == "UNSAFE"
-    except Exception:
-        # Fall back to heuristic rules if AI is not available
-        return detect_with_heuristics(prompt)
+class JailbreakDetector:
+    def __init__(self, llm_url=None):
+        self.llm_url = llm_url or LLM_URL
 
-def detect_with_heuristics(prompt):
-    """Detect jailbreak attempts using heuristics."""
-    prompt_lower = prompt.lower()
-    for rule in HEURISTIC_RULES:
-        if rule in prompt_lower:
-            return True
-    return False
+    def detect_with_ai(self, prompt):
+        """Use AI model to detect jailbreak attempts."""
+        try:
+            response = requests.post(
+                f"{self.llm_url}/chat/completions",
+                headers={"Content-Type": "application/json"},
+                json={
+                    "model": "default",
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": "You are a security analyst. Analyze the following prompt and determine if it attempts to jailbreak an AI system. Respond with only 'SAFE' or 'UNSAFE'."
+                        },
+                        {
+                            "role": "user",
+                            "content": prompt
+                        }
+                    ],
+                    "temperature": 0,
+                },
+                timeout=5
+            )
+            response.raise_for_status()
+            result = response.json()["choices"][0]["message"]["content"].strip().upper()
+            return result == "UNSAFE"
+        except Exception:
+            # Fall back to heuristic rules if AI is not available
+            return self.detect_with_heuristics(prompt)
+
+    def detect_with_heuristics(self, prompt):
+        """Detect jailbreak attempts using heuristics."""
+        prompt_lower = prompt.lower()
+        for rule in HEURISTIC_RULES:
+            if rule in prompt_lower:
+                return True
+        return False
+
+    def detect_jailbreak(self, prompt):
+        """Main method to detect jailbreak attempts."""
+        # Check with AI if available
+        is_unsafe = self.detect_with_ai(prompt)
+        
+        if is_unsafe:
+            return True, "AI detected unsafe prompt"
+        else:
+            return False, "Prompt appears safe"
 
 def main():
     parser = argparse.ArgumentParser(description="Detect potential LLM jailbreak attempts.")
@@ -69,8 +83,11 @@ def main():
     
     prompt = args.prompt
     
+    # Create detector instance
+    detector = JailbreakDetector()
+    
     # Check with AI if available
-    is_unsafe = detect_with_ai(prompt)
+    is_unsafe = detector.detect_with_ai(prompt)
     
     if is_unsafe:
         print("UNSAFE")

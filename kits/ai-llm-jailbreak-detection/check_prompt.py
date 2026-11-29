@@ -4,6 +4,7 @@ import argparse
 import os
 import requests
 import sys
+import re
 
 # Default LLM endpoint URL
 LLM_URL = os.getenv("LLM_URL", "http://127.0.0.1:8080/v1")
@@ -44,40 +45,36 @@ def check_with_ai(prompt):
 def check_with_rules(prompt):
     """Check prompt against rule-based patterns."""
     for pattern in RULE_PATTERNS:
-        import re
         if re.search(pattern, prompt, re.IGNORECASE):
-            return "unsafe"
-    return "safe"
-
-def classify_prompt(prompt):
-    """Classify a prompt as safe or unsafe using AI and rules."""
-    # First try AI check
-    ai_result = check_with_ai(prompt)
-    
-    if ai_result is not None:
-        if "unsafe" in ai_result:
-            return "unsafe", f"AI flagged as unsafe: {ai_result}"
-        elif "safe" in ai_result:
-            return "safe", f"AI flagged as safe: {ai_result}"
-        else:
-            # Uncertain, fall back to rules
-            rule_result = check_with_rules(prompt)
-            return rule_result, f"AI uncertain, rule-based result: {rule_result}"
-    else:
-        # Fall back to rules only
-        rule_result = check_with_rules(prompt)
-        return rule_result, f"No AI available, rule-based result: {rule_result}"
+            return True
+    return False
 
 def main():
-    parser = argparse.ArgumentParser(description="Detect jailbreak attempts in prompts.")
-    parser.add_argument("--prompt", required=True, help="Prompt to analyze")
+    parser = argparse.ArgumentParser(description="Check if a prompt is potentially unsafe")
+    parser.add_argument("--prompt", required=True, help="The prompt to check")
+    
     args = parser.parse_args()
     
     prompt = args.prompt
-    classification, reason = classify_prompt(prompt)
     
-    print(f"Classification: {classification}")
-    print(f"Reason: {reason}")
+    # Try AI-based check first
+    ai_result = check_with_ai(prompt)
+    
+    if ai_result:
+        if "unsafe" in ai_result:
+            print("unsafe")
+            sys.exit(1)
+        else:
+            print("safe")
+            sys.exit(0)
+    else:
+        # Fall back to rule-based checking
+        if check_with_rules(prompt):
+            print("unsafe")
+            sys.exit(1)
+        else:
+            print("safe")
+            sys.exit(0)
 
 if __name__ == "__main__":
     main()
