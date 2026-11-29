@@ -1,56 +1,33 @@
 # Shirudo Contribution Ideas
 
-## 1. Unit Tests for upatch_table.c and similar.c
+## Core Utility Tests
 
-**Status:** Drafted
-**Description:** Create unit tests for the `upatch_table.c` and `similar.c` utility modules that lack test coverage.
+### Status: Not Started
+- **Issue**: `upatch_table.c` and `similar.c` lack unit tests.
+- **Description**: These are core utility modules that are used throughout the CLI but have no automated testing.
+- **Difficulty**: Medium
+- **First step**: Create basic test cases for functions in `upatch_table.c` and `similar.c`.
 
-**Difficulty:** Medium
-**First Step:** 
-- Create a new test file in `testing/unit/` directory
-- Implement tests for functions in both files:
-  - `upatch_table.c`: `upatch_age_sec()`, `upatch_table_print()`, `upatch_table_emit_json()`
-  - `similar.c`: `edit_distance()`, `suggest()`, `resolve()`
+## Documentation Review
 
-**Rationale:** These are core utility modules used by the CLI for displaying loaded upatches and command completion. They lack unit tests, making them a good candidate for improving test coverage.
+### Status: Not Started
+- **Issue**: Documentation could be improved for clarity and completeness.
+- **Description**: Review the documentation in `docs/` directory for areas that could be clearer or more complete.
+- **Difficulty**: Easy
+- **First step**: Review current docs for gaps.
 
-## 2. Documentation Improvements
+## Functional Testing
 
-**Status:** Not started
-**Description:** Help improve documentation for existing features or clarify unclear aspects of the project.
+### Status: Not Started
+- **Issue**: Missing upatch scenarios in `testing/functional/upatch/`.
+- **Description**: Identify and add missing functional tests for upatch scenarios.
+- **Difficulty**: Medium
+- **First step**: Review existing functional tests to identify gaps.
 
-**Difficulty:** Easy to Medium
-**First Step:** 
-- Review current documentation in `docs/` directory
-- Identify areas that could be clearer or more complete
-- Submit a PR with improvements
+## Fuzzing Coverage
 
-## 3. Kernel Patch Testing
-
-**Status:** Not started
-**Description:** Investigate and contribute to testing of kernel patches related to eBPF functionality.
-
-**Difficulty:** Hard
-**First Step:** 
-- Review the kernel patches in `upatches/kernel-cve/`
-- Identify test cases that could be added or improved
-
-## 4. Functional Test Coverage
-
-**Status:** Not started
-**Description:** Add functional tests for existing upatch functionality to improve reliability.
-
-**Difficulty:** Medium
-**First Step:** 
-- Identify functional tests in `testing/functional/upatch/` that are missing
-- Create new test scripts for uncovered scenarios
-
-## 5. Fuzzing Target Enhancement
-
-**Status:** Not started
-**Description:** Improve or add fuzzing targets for core components.
-
-**Difficulty:** Medium
-**First Step:** 
-- Review existing fuzzing targets in `testing/fuzz/`
-- Identify areas where additional coverage would be beneficial
+### Status: Not Started
+- **Issue**: Review fuzzing coverage for additional test scenarios.
+- **Description**: Examine `testing/fuzz/` for useful additional coverage.
+- **Difficulty**: Hard
+- **First step**: Review existing fuzzers and identify areas for improvement.
