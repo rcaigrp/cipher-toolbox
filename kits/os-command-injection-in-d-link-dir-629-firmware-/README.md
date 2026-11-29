@@ -21,3 +21,7 @@
 
 ## Important
 The DIR-629 is a consumer router; hardening usually means isolation/segmentation, not local patching. Vendor patch status is unknown. See mitigate.sh for workarounds.
+- `tests_check.sh` - self-check: YARA fires on a sample injection payload, stays silent on a clean request, runs both scripts.
+
+## Testing
+- `bash tests_check.sh`

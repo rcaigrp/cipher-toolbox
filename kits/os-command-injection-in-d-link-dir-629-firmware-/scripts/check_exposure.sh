@@ -14,5 +14,5 @@ done
 echo "-- DEVICE.TIME.php references (local FS)"
 grep -ri "DEVICE.TIME.php" /etc /var/www /opt /usr/local 2>/dev/null | head -20 || echo "(none found)"
 echo "-- DIR-629-like config/firmware markers"
-grep -riE "dir-?629|dlink" /etc /opt /usr/local 2>/dev/null | head -10 || echo "(none found)"
+grep -riE "\b(dir-?629|d-?link)\b" /etc /opt /usr/local 2>/dev/null | head -10 || echo "(none found)"
 echo "== Verdict: review above; exposure of DIR-629 not detectable on this host unless it is one. =="
