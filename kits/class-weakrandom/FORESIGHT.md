@@ -1,53 +1,38 @@
 # Weak Random Number Generation (Class)
 
 ## Pattern
+The vulnerability class involves implementations of random number generation that are predictable or weak, allowing attackers to infer future outputs from past ones. This typically occurs in pseudo-random number generators (PRNGs) that do not use sufficient entropy or employ insecure algorithms.
 
-Weak random number generation occurs when applications or libraries use predictable or insufficiently random sources for generating cryptographic keys, tokens, session identifiers, or other security-sensitive values. This vulnerability class stems from improper implementation of randomness, often due to:
+## Why More Is Coming
+This class of flaw is persistent because:
+- PRNGs are complex and easy to implement incorrectly.
+- Many developers reuse libraries without understanding their security properties.
+- Predictable randomness can be exploited in cryptographic contexts, session tokens, and game mechanics where unpredictability is critical.
 
-- Using a cryptographically weak random number generator (e.g., `rand()` in C, Python's `random` module)
-- Using predictable seeds (e.g., time-based or process ID-based seeding)
-- Not properly seeding the random number generator
-- Using libraries with known weaknesses in their random generation functions
+## Variant Analysis (Products Likely Next)
+Based on past occurrences, the following categories are at risk:
+1. **Web Applications**: Especially those using server-side languages like Perl, Python, or JavaScript.
+2. **Cryptographic Libraries**: Where PRNGs are used for key generation or token creation.
+3. **Game Engines and Simulators**: Where deterministic behavior is expected but randomness is needed.
+4. **Embedded Systems**: With limited entropy sources.
 
-## Why More of This Is Coming
-
-Randomness is a core requirement for security. As systems grow more complex and applications rely more heavily on cryptographic randomness, the chance of implementation errors increases. Many developers use standard libraries without understanding the underlying security implications.
-
-This class is especially common in:
-- Embedded systems with limited entropy sources
-- Legacy systems not updated to use secure random generators
-- Applications that do not perform proper entropy collection or seeding
-
-## Variant Analysis
-
-Products likely to be affected by this class include:
-
-1. **Web Applications** (PHP, Python, Ruby, Node.js) using weak RNG for session IDs, CSRF tokens, or password reset links.
-2. **Mobile Apps** (iOS/Android) that use insecure random functions for generating keys or identifiers.
-3. **Network Appliances** (routers, switches, firewalls) with embedded firmware that generate security keys or MAC addresses.
-4. **IoT Devices** that rely on weak randomness for device identification or encryption.
-5. **Game Engines** and other software that generate random numbers for gameplay logic or security.
-
-## Early Warning Signs
-
-- Use of `random.randint()` in Python without `secrets` module
-- Use of `Math.random()` in JavaScript without a cryptographically secure alternative
-- Lack of entropy collection in embedded systems
-- Unusual patterns in logs related to repeated session IDs or predictable tokens
+## Early Warning Signs to Watch
+- Use of standard library functions like `rand()` in C, `random.randint()` in Python without proper seeding.
+- Lack of cryptographic-grade random number generation for sensitive tasks.
+- Libraries or frameworks that use predictable seed values (e.g., time-based seeds).
 
 ## What Teams Should Do Now
+Before a CVE exists:
+1. Audit codebases for usage of weak PRNG functions.
+2. Implement hardening practices: use cryptographically secure PRNGs (`secrets` in Python, `urandom` in Unix).
+3. Segment systems using weak randomness to prevent lateral movement.
+4. Monitor logs for suspicious patterns related to token reuse or prediction attempts.
 
-1. **Inventory and Review**: Identify applications using weak random functions.
-2. **Hardening**: Replace insecure RNG functions with secure alternatives (e.g., `secrets` module in Python).
-3. **Monitoring**: Implement detection for patterns of repeated or predictable values in security-sensitive fields.
-4. **Segmentation**: Isolate systems that generate sensitive data using weak randomness.
-
-## Class-Wide Detections
-
-- **Sigma Rule**: Detect repeated or predictable session IDs or tokens in logs
-- **YARA Rule**: Look for insecure RNG usage in source code (e.g., `random()` calls)
-- **Hunt Query**: Search logs for predictable patterns in tokens or identifiers
+## Class-Wide Detection Rules
+- **Sigma**: Detect repeated sequences of numbers from a known weak generator.
+- **YARA**: Look for calls to insecure PRNG functions in compiled binaries.
+- **Suricata**: Monitor network traffic for repeated predictable tokens or session IDs.
+- **Hunt Query**: Search for use of weak PRNG in system logs.
 
 ## Check Script
-
-A read-only check script is provided to test if the current environment uses secure random functions.
+A read-only script (`check_w`) is included to evaluate exposure to this class by analyzing the randomness quality in a given input. It's designed to be tested on your own computer and will not perform any actions beyond reporting findings.

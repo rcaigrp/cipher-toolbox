@@ -98,7 +98,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Class-Unauth-RCE-Installer Kit**](kits/class-unauth-rce-installer): This kit detects potential installer scripts that could lead to unauthenticated remote code execution vulnerabilities.
 - [**.NET untrusted deserialization exposure review**](kits/class-untrusted-deserialization): Run `./check_exposure.sh --help` for usage. Run `./check_exposure.sh /path/to/project` to scan local files, or omit the directory to scan the current directory. The checker requires Bash, `find`, `grep`, and `strings`.
 - [**class-untrusted-nuget**](kits/class-untrusted-nuget)
-- [**Weak Random Number Generation Detection Kit**](kits/class-weakrandom): This kit detects and prevents weak random number generation in applications.
+- [**Weak Random Number Generation Kit**](kits/class-weakrandom): This kit provides tools and information for detecting and mitigating weak random number generation issues.
 - [**XML External Entity (XXE) defense kit**](kits/class-xxe): `FORESIGHT.md` documents the vulnerability class, review targets, early warning signs, hardening, and two Splunk hunts.
 
 ## 🔧 Tools it built
