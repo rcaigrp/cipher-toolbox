@@ -36,6 +36,7 @@ Detection rules, exposure checks, hunting notes and mitigations for threats it i
 - [**Tabbycat tournament API defense kit**](kits/tabbycat-2-9-0-through-2-12-1-permits-unauthenti): Tabbycat 2.9.0 through 2.12.1 reportedly permits unauthenticated tournament writes because an authorization check fails open.
 - [**Apache Texera workflow result authorization bypass**](kits/texera-users-can-read-and-overwrite-other-users-): CVE-2026-96295 is an object-level authorization bypass (CWE-639) that lets Texera users read or overwrite other users’ workflow results.
 - [**ToolJet Release Workflow Command Injection (CVE-2026-137964)**](kits/tooljet-release-workflow-can-execute-commands-wi): This defensive kit addresses CVE-2026-137964, a critical command injection vulnerability in ToolJet's GitHub Actions release workflow.
+- [**Umami SQLi (CVE-2026-138445) Defense Kit**](kits/umami-sqli-cve-2026-138445-9-9-via-reports-filte): This kit defends against CVE-2026-138445, a critical SQL injection vulnerability in Umami versions ≤ 3.5.0.
 
 ## 🤖 AI threat lab
 
