@@ -95,6 +95,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Remote Code Execution (RCE) Class Analysis Kit**](kits/class-rce): This kit provides analysis and detection resources for the Remote Code Execution vulnerability pattern.
 - [**ReDoS defense kit**](kits/class-rl): `FORESIGHT.md` documents the vulnerability class, review targets, early warning signs, hardening, and two Splunk hunts.
 - [**Shell Injection Class Kit**](kits/class-shell-injection): This kit provides defensive resources for identifying and mitigating shell injection vulnerabilities.
+- [**Class: signed-utility / installer supply chain (Python RAT side-loading)**](kits/class-signed-utility-supply-chain): Defensive kit. Reads only. No exploit code.
 - [**Server-Side Request Forgery (SSRF) defense kit**](kits/class-ssrf): `FORESIGHT.md` documents the vulnerability class, review targets, early warning signs, hardening, and two Splunk hunts.
 - [**Stack Overflow Class: A Persistent Threat in Parsing and Processing**](kits/class-stack-overflow): The stack overflow vulnerability class has emerged as a significant threat, particularly in parsing libraries and data processing systems.
 - [**Template Injection Flaws in Web Applications**](kits/class-template-injection): Template injection vulnerabilities occur when user input is directly embedded into templates without proper sanitization or escaping.

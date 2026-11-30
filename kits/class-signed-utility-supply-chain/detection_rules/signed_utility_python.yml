@@ -1,0 +1,13 @@
+title: Signed utility launching Python payload
+status: experimental
+logsource:
+  category: process_creation
+detection:
+  selection:
+    parentImage|endswith:
+      - '.exe'
+    image|endswith:
+      - 'python.exe'
+      - 'pythonw.exe'
+  condition: selection
+level: high

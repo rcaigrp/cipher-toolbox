@@ -1,0 +1,15 @@
+title: Scheduled task spawned by user-installed utility
+status: experimental
+logsource:
+  category: scheduled_task_creation
+detection:
+  selection:
+    path:
+      - '%SystemRoot%\\System32\\'
+    not_in_system32:
+      'NOT':
+        path|startswith:
+          - 'C:\\Program Files'
+          - 'C:\\Program Files (x86)'
+  condition: selection
+level: medium
