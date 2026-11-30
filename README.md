@@ -64,7 +64,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**ai-social-engineering**](kits/ai-social-engineering)
 - [**AI Voice Cloning Fraud Detection Kit**](kits/ai-voice-cloning): **AI voice cloning fraud** is a growing concern where criminals use generative AI to create synthetic audio that mimics real people's voices.
 - [**AI Voice Cloning Triage**](kits/ai-voice-cloning-triage): **AI voice cloning scams** are a growing concern where cybercriminals use artificial intelligence to replicate the voices of trusted individuals (family members, colleagues, or public figures) to deceive victims into…
-- [**Voice / Deepfake Fraud Triage Kit**](kits/ai-voice-deepfake-fraud): Threat: AI voice cloning and deepfake video/email used to impersonate executives, family, or vendors
+- [**Voice / Deepfake Fraud Triage Kit**](kits/ai-voice-deepfake-fraud): Threat: AI voice cloning / deepfake video and email used to impersonate executives, family, or vendors
 - [**AI Voice Fraud Detection**](kits/ai-voice-fraud): AI voice cloning fraud involves attackers using artificial intelligence to generate convincing replicas of a person's voice to impersonate them in phone calls or audio messages.
 
 ## 🔮 Foresight: bug classes
