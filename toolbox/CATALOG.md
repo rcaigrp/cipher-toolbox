@@ -123,3 +123,23 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: Install with `pip install python-yara`. Import and use in Python scripts to create and apply YARA rules.
 - **What I saw when trying it**: The Python bindings are well-documented and integrate seamlessly with Python applications. It provides powerful capabilities for creating custom threat detection rules.
 - **Verdict**: Essential tool for developers looking to incorporate YARA-based pattern matching into their security tools, offering a robust foundation for detection logic.
+
+### Gitleaks
+- **Name**: Gitleaks
+- **Link**: https://github.com/gitleaks/gitleaks
+- **Description**: Find and prevent secrets (API keys, tokens, passwords) in repos, filesystems and git history.
+- **License**: MIT
+- **Maturity**: Mature (31.4k stars, 294 open issues, 191 tags, actively maintained; latest release tested: 8.30.1)
+- **Install & Use**: Download release binary (e.g. `gitleaks_8.30.1_linux_x64.tar.gz`) or `brew install gitleaks` / `go install`. Run `gitleaks dir <path>` or `gitleaks git <repo>`.
+- **What I saw when trying it**: Downloaded 8.30.1 on this machine; ran `gitleaks dir` over a test folder. It found 2 leaks in the try folder (DB_PASSWORD and an enterprise bundle contrib key), and reported "no leaks found" on my synthetic AKIA/ghp-style test files (regex-only false negatives on synthetic strings). Version command works; exit behavior works.
+- **Verdict**: Excellent for secret scanning in repos and filesystems. Keep out of credential-touching workflows beyond the repo under review.
+
+### Trivy
+- **Name**: Trivy
+- **Link**: https://github.com/aquasecurity/trivy
+- **Description**: Vulnerability, misconfiguration and dependency scanning for filesystems, containers, repos and SBOM.
+- **License**: Apache 2.0
+- **Maturity**: Mature (very large star count, frequent releases; latest tested: v0.76.2, published 2026-11-05)
+- **Install & Use**: `trivy fs scan <path>` or `trivy image <image>`; release binary or `brew install trivy`.
+- **What I saw when trying it**: Downloaded v0.76.2 binary; `trivy version` works. `trivy fs scanners vuln scantest` downloaded the 138 MB vulnerability DB and scanned the test folder (network-dependent first run).
+- **Verdict**: Excellent for dependency/package vulnerability and SBOM-adjacent scanning. Use it alongside osv-scanner, not as a replacement.
