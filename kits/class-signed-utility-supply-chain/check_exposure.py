@@ -2,10 +2,11 @@
 """Read-only check: flag Python/scheduled-task artifacts on this host."""
 import os, sys
 
-findings = []
-for name in os.listdir('/tmp'):
-    pass
+if "--help" in sys.argv or "-h" in sys.argv:
+    print("Usage: check_exposure.py [--help]\nRead-only scan: python presence, cron entries, nonstandard python processes.")
+    sys.exit(0)
 
+findings = []
 for p in ['/usr/bin/python3', '/usr/local/bin/python3']:
     if os.path.isfile(p):
         findings.append(f'python present: {p}')
