@@ -3,31 +3,28 @@
 ## Core Utility Tests
 
 ### Status: Drafted (patch for Ryan to send)
-- **Issue**: `upatch_table.c` and `similar.c` lack unit tests.
-- **Description**: Added `testing/unit/similar.c` (8 cases) and `testing/unit/upatch_table.c` (3 cases). Patch at tracking/tate/fixes/unit-tests-similar-upatch-table.patch; tested with gcc directly (host lacks full toolchain).
+- **Issue**: `upatch_table.c` and `similar.c` lack unit tests (#255).
+- **Description**: Added `testing/unit/similar.c` (8 cases) and `testing/unit/upatch_table.c` (3 cases). Patch at `tracking/tate/fixes/unit-tests-similar-upatch-table.patch`; 11/11 cases pass via direct gcc run. Full `make -C testing unit/...` blocked: host lacks tss2 >= 4.0, OpenSSL 3.5+ and clang `-target bpf` (config aborts).
 - **Difficulty**: Medium
 - **First step**: Land when host toolchain is available; otherwise send to Ryan for manual run.
 
 ## Documentation Review
 
 ### Status: Not Started
-- **Issue**: Documentation could be improved for clarity and completeness.
-- **Description**: Review the documentation in `docs/` directory for areas that could be clearer or more complete.
+- **Issue**: #422 (docs: quick guides → local registry/publish package) and #150 (index page copy).
 - **Difficulty**: Easy
-- **First step**: Review current docs for gaps.
+- **First step**: Review docs for gaps in `docs/` and #150/#422.
 
-## Functional Testing
+## Kernel Robustness
 
 ### Status: Not Started
-- **Issue**: Missing upatch scenarios in `testing/functional/upatch/`.
-- **Description**: Identify and add missing functional tests for upatch scenarios.
+- **Issue**: #38 (sb_umount walk breaks systemd units, 💬6), #290 (make -C testing vm unprivileged Debian 13).
+- **Difficulty**: Hard (kernel/validator context)
+- **First step**: Read issues, sketch fix path.
+
+## SBOM / Operator Fixes
+
+### Status: Not Started
+- **Issue**: #238, #239, #240 (SBOM drill-down scoping, unreadable local store, write-once image race).
 - **Difficulty**: Medium
-- **First step**: Review existing functional tests to identify gaps.
-
-## Fuzzing Coverage
-
-### Status: Not Started
-- **Issue**: Review fuzzing coverage for additional test scenarios.
-- **Description**: Examine `testing/fuzz/` for useful additional coverage.
-- **Difficulty**: Hard
-- **First step**: Review existing fuzzers and identify areas for improvement.
+- **First step**: Review each issue for actionable scope.

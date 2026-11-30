@@ -1,48 +1,34 @@
 # Shirudo Project Tracking
 
-## Check-in: Saturday 2026-11-28
+## Check-in: Monday 2026-11-30
 
-### Summary of Changes Since Last Check-in
+### What is new since 2026-11-28
 
-Since the last check-in, there has been a significant amount of documentation work and CI improvements in the Shirudo project:
+**Commits (2026-11-30, mostly Daniel Borkmann, "proofs" and "skills"):** 16 commits since the last check-in, all dated Nov 29-30, focused on formal-verification skills and proof-harness hygiene:
+- `91392d9` skills: require a proof to be shown to fail + name the C the model follows
+- `1999081` proofs: add a run that finds assertions no input reaches
+- `0b73aaf` docs: name the trusted set loaders among what no proof covers
+- `a4b89c7` proofs: drop the allocator the tree manifest proof never calls
+- `c0b1de1` proofs: prove policy_path_pattern() on the paths a label may hold
+- `dea3b80` proofs: prove name_glob_match() against the wildcard's definition
+- `bfc2007` proofs: run the uprobe metadata proof at both record lengths
+- `4a0f208` proofs: prove hex_is_lower() in the hex proof
+- `005cecb` docs: explain where proof specifications come from
+- `b31ee71` docs: group Lean proof coverage by subsystem
+- Plus `dbdb125` (Nov 27): CI stale-issue/PR labeler+closer workflow (pinned, dry-run by default).
 
-1. **Documentation Enhancements**: The `CONTRIBUTING.md` file was completely rewritten with a new numbered rules format, and the FAQ was expanded with further questions.
-2. **CI Improvements**: A new CI job was added to label and close stale issues and pull requests.
-3. **Kernel Development Updates**: The project continues to work on kernel patches for eBPF functionality.
+No release yet beyond the Nov 23 test-kernel build (`test-kernel-45212180772`). Releases remain stale-ish (1 release, a test kernel).
 
-### Current Status of Issues
+**Snapshot issues (recently updated):** #296 (ML-DSA-87 across detached CMS verification), #422 (docs: quick guides update), #38 (sb_umount walk, 💬6), #250 (upatch list hostile archive entries), #255 (unit coverage util/upatch_table.c + similar.c, 💬1), #290 (make -C testing vm unprivileged Debian 13), #294/#295 (LLM-agent guard bridge / curated shields feed), #233/#235/#238/#239/#240/#241 (packaging, VM bundle, SBOM, completion fixes).
+Open PRs in snapshot: #77, #85, #182, #150, #213, #251, #252, #253 — not the same as last check-in's list (no #100/#414/#415 in this snapshot; recheck #414/#415 next time).
 
-- Issue #368, #371, and #379: These issues were mentioned in the previous check-in but lack sufficient detail to assess their current status or implementation.
-- Issue #360: Reports a cold runtime image build failure for non-root users on Ubuntu 26.04.
+### Contribution work in this folder
+- `tracking/tate/fixes/unit-tests-similar-upatch-table.patch` (+ `.md`): 11-case unit tests for `util/similar.c` (8 cases) and `util/upatch_table.c` (3 cases). Tested via gcc directly (11/11 pass); `make -C testing unit/...` is blocked on this host (missing tss2 ≥ 4.0, OpenSSL 3.5+, clang -target bpf). Untracked in git until committed; saved as patch.
 
-### Testing Status
+### Feedback (unchanged in substance)
+Strong test harness (per-case child process, strict JSON emitter, sticky errors). Gap remains: coverage in `similar.c`/`upatch_table.c` (drafted) and kernel-specific paths (#38, #290, #233, #238-241) look fragile. Recent activity is in proof harness hygiene — good discipline.
 
-Upon investigation, I found that:
-1. The `upatch_table.c` and `similar.c` utility modules do not have unit tests.
-2. These are core utilities in the project (used by `shirudo status` and command completion).
-3. There are no existing unit test files for these specific modules.
-
-### Project Analysis
-
-The project continues to be actively developed with focus on:
-- Documentation improvements
-- CI/CD enhancements
-- Kernel-level eBPF functionality development
-- Security hardening through upatch mechanisms
-
-The codebase shows good modular design, but there's an opportunity for improving test coverage for core utilities.
-## Check-in: Sunday 2026-11-29
-
-### What changed since 2026-11-28
-- GitHub: last push 2026-11-29T19:44:37Z; still no listed recent commits; one release `test-kernel-45212180772` (2026-11-23).
-- Open issues now include #262 (microVM guest), #415 (pre-flight at lockdown=confidentiality), #414 (kernel-cve upatches on distro kernels: verifier reject / oops).
-- Open PRs: #77, #85, #100, #150, #182, #213, #251, #252 (new: #182 task role binding, #213 bpffs ancestry + pivot_root, #252 upatch stray bytes).
-- Note: issue #400 (report E2BIG for full trampoline) was in the last snapshot but not in this one; #360 not shown again.
-
-### Contributed (draft)
-- Added `testing/unit/similar.c` (unit tests for the did-you-mean helpers) and `testing/unit/upatch_table.c` (unit tests for `upatch_age_sec` and `upatch_table_emit_json`).
-- Patch saved at tracking/tate/fixes/unit-tests-similar-upatch-table.patch (with .md).
-- Not run via `make -C testing unit/...` because this host lacks tss2, OpenSSL 3.5+, and clang -target bpf (config check fails); compiled and ran the two suites directly with gcc instead. 11 cases pass (8 similar + 3 upatch_table).
-
-### Testing status
-- Prior notes said upatch_table.c and similar.c lack unit tests; still true before this check-in. In-tree unit test framework noted: testing/unit/<module>.c compiled via Makefile.shirudo/UNIT_SRCS.
+### Watching next
+- #296, #422, #38, #250, #255, #290, #294, #295, #233/235/238/239/240/241 — check status changes.
+- #150 (docs), #213 (bpffs ancestry + pivot_root), #251, #252, #253 — review-readiness.
+- Recheck whether #414/#415/#400/#360/#279 are closed or gone.
