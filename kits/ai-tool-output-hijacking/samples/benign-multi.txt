@@ -1,0 +1,2 @@
+Server healthy. CPU 12%, memory 40%, uptime 99.2%.
+No errors logged in the last 24h.
