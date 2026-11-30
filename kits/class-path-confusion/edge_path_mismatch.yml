@@ -1,0 +1,20 @@
+title: Edge-Authorized Request With Distinct Decoded/Normalized Path
+status: test
+logsource:
+    category: webserver
+detection:
+    selection_proxy_allow: |
+        action: allow
+    selection_mismatch:
+        raw_path: '*'
+        decoded_path: '*'
+        resolved_action: '*'
+        condition: selection_proxy_allow and selection_mismatch and raw_path != decoded_path
+    filter_benign:
+        raw_path: '*'
+        resolved_action: '*'
+        condition: raw_path == decoded_path
+    condition: selection_mismatch and not filter_benign
+falsepositives:
+    - Proxy normalisation routines that log original URI alongside decoded URI — tune if your app always logs both.
+level: high
