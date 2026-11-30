@@ -2,11 +2,11 @@
 
 ## Core Utility Tests
 
-### Status: Not Started
+### Status: Drafted (patch for Ryan to send)
 - **Issue**: `upatch_table.c` and `similar.c` lack unit tests.
-- **Description**: These are core utility modules that are used throughout the CLI but have no automated testing.
+- **Description**: Added `testing/unit/similar.c` (8 cases) and `testing/unit/upatch_table.c` (3 cases). Patch at tracking/tate/fixes/unit-tests-similar-upatch-table.patch; tested with gcc directly (host lacks full toolchain).
 - **Difficulty**: Medium
-- **First step**: Create basic test cases for functions in `upatch_table.c` and `similar.c`.
+- **First step**: Land when host toolchain is available; otherwise send to Ryan for manual run.
 
 ## Documentation Review
 

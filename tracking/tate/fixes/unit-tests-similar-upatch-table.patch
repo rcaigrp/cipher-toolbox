@@ -1,0 +1,196 @@
+diff --git a/testing/unit/similar.c b/testing/unit/similar.c
+new file mode 100644
+index 0000000..bb98d6f
+--- /dev/null
++++ b/testing/unit/similar.c
+@@ -0,0 +1,102 @@
++// SPDX-License-Identifier: BSD-2-Clause
++/* Copyright (c) 2026 Authors of shirudo */
++
++#include <string.h>
++
++#include "unit.h"
++#include "similar.h"
++
++static const char *commands[] = { "status", "status-json", "version", "upatch" };
++
++static void suggest_exact_match_first(void)
++{
++	struct suggestion out[4];
++
++	EXPECT_EQ(suggest("status", commands, ARRAY_SIZE(commands), 2, out,
++			   sizeof(out) / sizeof(out[0])), 1);
++	EXPECT_STREQ(out[0].name, "status");
++	EXPECT_EQ(out[0].dist, 0);
++}
++
++static void suggest_order_by_distance(void)
++{
++	struct suggestion out[4];
++	size_t n;
++
++	n = suggest("statsu", commands, ARRAY_SIZE(commands), 2, out, 4);
++	ASSERT_TRUE(n >= 1);
++	EXPECT_EQ(out[0].dist, 2);
++	EXPECT_STREQ(out[0].name, "status");
++	for (size_t i = 1; i < n; i++)
++		EXPECT_TRUE(out[i - 1].dist <= out[i].dist);
++}
++
++static void suggest_respects_cap_and_max_dist(void)
++{
++	struct suggestion out[2];
++
++	/* "staus" is one edit from "status"; cap 1 keeps the best only. */
++	EXPECT_EQ(suggest("staus", commands, ARRAY_SIZE(commands), 2, out, 2), 1);
++	EXPECT_STREQ(out[0].name, "status");
++	/* Nothing within max_dist of a far string: no match. */
++	EXPECT_EQ(suggest("zzzzzz", commands, ARRAY_SIZE(commands), 2, out, 2), 0);
++	/* Cap of zero: no output. */
++	EXPECT_EQ(suggest("status", commands, ARRAY_SIZE(commands), 2, out, 0), 0);
++}
++
++static void resolve_exact_match(void)
++{
++	size_t matches[4];
++
++	EXPECT_EQ(resolve("status", commands, ARRAY_SIZE(commands), matches, 4), 1);
++	EXPECT_EQ(matches[0], 0);
++}
++
++static void resolve_prefix_of_candidate(void)
++{
++	size_t matches[4];
++
++	/* "stat" is a prefix of "status" and "status-json": two matches. */
++	EXPECT_EQ(resolve("stat", commands, ARRAY_SIZE(commands), matches, 4), 2);
++	EXPECT_EQ(matches[0], 0);
++	EXPECT_EQ(matches[1], 1);
++}
++
++static void resolve_candidate_prefix_of_input(void)
++{
++	size_t matches[4];
++
++	/* No prefix either way, but "upatch" is a prefix of the input
++	   "upatches". */
++	EXPECT_EQ(resolve("upatches", commands, ARRAY_SIZE(commands), matches, 4), 1);
++	EXPECT_EQ(matches[0], 3);
++}
++
++static void resolve_no_match(void)
++{
++	size_t matches[4];
++
++	EXPECT_EQ(resolve("zzzzzz", commands, ARRAY_SIZE(commands), matches, 4), 0);
++}
++
++static void resolve_cap_limits_output(void)
++{
++	size_t matches[1];
++
++	EXPECT_EQ(resolve("stat", commands, ARRAY_SIZE(commands), matches, 1), 1);
++	EXPECT_EQ(matches[0], 0);
++}
++
++static const struct unit_case similar_cases[] = {
++	UNIT_CASE(suggest_exact_match_first),
++	UNIT_CASE(suggest_order_by_distance),
++	UNIT_CASE(suggest_respects_cap_and_max_dist),
++	UNIT_CASE(resolve_exact_match),
++	UNIT_CASE(resolve_prefix_of_candidate),
++	UNIT_CASE(resolve_candidate_prefix_of_input),
++	UNIT_CASE(resolve_no_match),
++	UNIT_CASE(resolve_cap_limits_output),
++	{ NULL, NULL },
++};
++
++UNIT_SUITE(similar, similar_cases);
+diff --git a/testing/unit/upatch_table.c b/testing/unit/upatch_table.c
+new file mode 100644
+index 0000000..f02175f
+--- /dev/null
++++ b/testing/unit/upatch_table.c
+@@ -0,0 +1,82 @@
++// SPDX-License-Identifier: BSD-2-Clause
++/* Copyright (c) 2026 Authors of shirudo */
++
++#include <string.h>
++#include <time.h>
++
++#include <shirudo/misc.h>
++
++#include "json.h"
++#include "unit.h"
++#include "upatch_table.h"
++
++static void age_sec_rejects_bad_ts(void)
++{
++	EXPECT_EQ(upatch_age_sec(NULL), -1);
++	EXPECT_EQ(upatch_age_sec(""), -1);
++	EXPECT_EQ(upatch_age_sec("not-a-date"), -1);
++}
++
++static void age_sec_computes_age_for_recent_ts(void)
++{
++	time_t now = time(NULL);
++	struct tm tm = *gmtime(&now);
++	char ts[32];
++
++	strftime(ts, sizeof(ts), "%Y-%m-%dT%H:%M:%SZ", &tm);
++	EXPECT_TRUE(upatch_age_sec(ts) >= 0 && upatch_age_sec(ts) < 60);
++}
++
++static void json_emits_one_object_per_row(void)
++{
++	char buf[1024];
++	struct json_emit e = { .buf = buf, .cap = sizeof(buf) };
++	struct upatch_table_row rows[2] = {
++		{
++			.name = "a",
++			.location = "SEC()",
++			.loaded_at = "2026-11-28T00:00:00Z",
++			.status = "skipped",
++			.n_maps = 1,
++			.missed_ret = 0,
++			.missed_counted = 3,
++			.missed_runs = 42,
++			.age_sec = 100,
++			.payload_sha256 = "abc",
++		},
++		{
++			.name = "b",
++			.location = "SEC()",
++			.loaded_at = "",
++			.status = "",
++			.n_maps = 0,
++			.missed_ret = 1,
++			.missed_counted = 0,
++			.missed_runs = 0,
++			.age_sec = -1,
++			.payload_sha256 = "",
++		},
++	};
++
++	json_obj_open(&e);
++	upatch_table_emit_json(&e, rows, 2);
++	json_obj_close(&e);
++	ASSERT_EQ(e.err, 0);
++	EXPECT_STREQ(buf,
++			"{\"upatches_loaded\":["
++			"{\"name\":\"a\",\"location\":\"SEC()\",\"status\":\"skipped\","
++			"\"n_maps\":1,\"missed_runs\":42,\"loaded_at\":\"2026-11-28T00:00:00Z\","
++			"\"age_sec\":100,\"payload_sha256\":\"abc\"},"
++			"{\"name\":\"b\",\"location\":\"SEC()\",\"status\":\"success\","
++			"\"n_maps\":0,\"missed_runs\":null,\"loaded_at\":\"\",\"age_sec\":null,"
++			"\"payload_sha256\":null}]}");
++}
++
++static const struct unit_case table_cases[] = {
++	UNIT_CASE(age_sec_rejects_bad_ts),
++	UNIT_CASE(age_sec_computes_age_for_recent_ts),
++	UNIT_CASE(json_emits_one_object_per_row),
++	{ NULL, NULL },
++};
++
++UNIT_SUITE(upatch_table, table_cases);
