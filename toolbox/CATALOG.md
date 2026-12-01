@@ -143,3 +143,23 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: `trivy fs scan <path>` or `trivy image <image>`; release binary or `brew install trivy`.
 - **What I saw when trying it**: Downloaded v0.76.2 binary; `trivy version` works. `trivy fs scanners vuln scantest` downloaded the 138 MB vulnerability DB and scanned the test folder (network-dependent first run).
 - **Verdict**: Excellent for dependency/package vulnerability and SBOM-adjacent scanning. Use it alongside osv-scanner, not as a replacement.
+
+### Osquery
+- **Name**: osquery
+- **Link**: https://github.com/osquery/osquery
+- **Description**: SQL-powered OS instrumentation; endpoint visibility, hunting and compliance via `osqueryd --S`.
+- **License**: Apache 2.0
+- **Maturity**: Mature (very large star count, frequent releases; latest tested: 5.24.1)
+- **Install & Use**: Download release binary (`osquery-5.24.1_1.linux_x86_64.tar.gz`) or `osqueryi`. Query via `osqueryd --S` with SQL (`SELECT ... FROM processes`, `SELECT ... FROM users`, etc.).
+- **What I saw when trying it**: Downloaded 5.24.1 release tarball; `osqueryd --version` → `osqueryd version 5.24.1`; `--S` shell ran `SELECT count(*) AS proc_count FROM processes;` → returned 36 processes, and returned rows from `processes` (bash paths). Column names differ per table (e.g. `users` has no `name` column — query errors show but do not crash). Works offline on own machine.
+- **Verdict**: Excellent read-only OS/endpoint hunting and visibility tool; pair with packs for common compliance checks. Not for real-time EDR.
+
+### Grype
+- **Name**: Grype
+- **Link**: https://github.com/anchore/grype
+- **Description**: Anchore's vulnerability scanner for filesystems, images, SBOMs and archives; complements Trivy.
+- **License**: Apache 2.0
+- **Maturity**: Mature (actively maintained; latest tested: v0.122.1, published 2026-11-18)
+- **Install & Use**: Download release binary `grype_0.122.1_linux_amd64.tar.gz` or `brew install grype`. Run `grype dir:<path>`, `grype <image>`, `grype sbom:<file>`.
+- **What I saw when trying it**: Downloaded v0.122.1; `grype version` works. `grype dir:testdata -q` over a folder with a single `requests==2.28.0` wheel completed successfully and reported "No vulnerabilities found" (small synthetic test dir, not a broad scan).
+- **Verdict**: Good supplement to Trivy for dependency/image vuln scanning; useful cross-check and for SBOM workflows.
