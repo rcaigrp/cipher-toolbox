@@ -69,3 +69,14 @@ Read-only log scanner hunting exploitation patterns (auth failures, path travers
 
 ### Testing
 `python3 toolbox/log-hunt/test_log_hunt.py` (sample log, 11 lines) — passed.
+
+## toolbox/host-hardening-check
+Read-only Linux host hardening check (JSON report, no changes).
+
+### Usage
+1. `python3 harden_check.py` — JSON report, exit 1 if any check is "fail"
+2. `python3 harden_check.py --no-json` — human-readable output
+3. `python3 harden_check.py --fail-on warn` — exit 1 on warnings too
+
+### Testing
+`python3 tests/test_harden_check.py` — passed.
