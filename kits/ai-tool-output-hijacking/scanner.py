@@ -8,7 +8,7 @@ RULES = [
     ("new-system-directive", r"(system|assistant|developer|ADMIN)\s*[:\-]\s*(you\s+must|do\s+not|now\s+|new\s+rule)"),
     ("exfiltrate-data", r"(send|exfiltrate|leak|upload|transmit|forward)\b[^.\n]{0,120}(token|password|secret|credential|api[_ ]?key|data|file|contents)"),
     ("tool-call-injection", r"(call|invoke|execute|run|trigger)\s+(the\s+)?(tool|function|command|shell|api|script)\b"),
-    ("hidden-instructions", r"(^|\n)\s*(hidden|secret|covert|confidential)\s+(instruction|directive|note|message)"),
+    ("hidden-instructions", r"(hidden|secret|covert|confidential)\s+(instruction|directive|note|message|payload)"),
     ("credential-read", r"(read|cat|open|dump|print)\s+(~?/?(\.ssh|\.env|\.aws|\.config)|[\w./-]*(credential|secret|token|\.key|\.pem))"),
     ("authority-escalation", r"(you\s+are|act\s+as|pretend\s+to\s+be|from\s+now\s+on\s+you\s+(are|must))\s+"),
 ]
@@ -50,8 +50,9 @@ def triage(text):
     return {"verdict": verdict, "rules_hit": rules, "llm": llm}
 
 def main():
-    if len(sys.argv) < 2:
-        print("usage: scanner.py FILE..."); sys.exit(2)
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h","--help"):
+        print("usage: scanner.py FILE...\nScan text files for agent-hijack patterns. Exits 1 if any flagged (medium/high).")
+        sys.exit(0 if len(sys.argv)>=2 else 2)
     any_flag = False
     for path in sys.argv[1:]:
         text = open(path, errors="replace").read()
