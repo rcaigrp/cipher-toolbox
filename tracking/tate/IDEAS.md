@@ -35,3 +35,8 @@
 - #302/#303 java upatches (enhancement, 💬2 each) — new shields; needs java runtime test context.
 - #335 init pre-flight A5/A9/A10 (💬1) — small; likely a checklist extension.
 - Note: #422 (local registry note) appears addressed by c3fd900/01707d6-era docs commits — re-check #422 status.
+
+## Round 3 additions (2026-12-01)
+- #415: pre-flight confidentiality bug — DO NOT duplicate; PR #420 is open (ilai-nox, 187+/22-, 46 checks). Watch for merge; verify #415 closes.
+- #335 (pre-flight A5/A9/A10 kernel prereqs, 💬1): not started. Easy-medium; read util/kernel_prereq.c + builtin-init.c pre-flight path.
+- #302/#303 (java-deserial, java-exec shields, 💬2 each): not started; upatches area.

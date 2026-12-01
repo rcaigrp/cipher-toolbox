@@ -42,3 +42,17 @@ Fresh pull (3 new commits since last note):
 - `3a0ef59`/`2348386` ci: proofs/Coverity/AFL++/Scorecard on a schedule; scheduled failures open an issue naming changes since the last pass (with main-status.sh changes)
 
 New snapshot shows #415 (init pre-flight at lockdown=confidentiality), #335 (A5/A9/A10 pre-flight), #431 (riscv64 BPF stack 512B), #353 (kernel-obs IPv4-in-IPv6 socket), #303/#302 (java-exec / java-deserial upatches), #433 (target self-enrollment), #101 (signing-key rotation). Previously-noted #38/#296/#250/#290 not shown — unconfirmed closed vs unshown. Open PRs now: #77,#85,#150,#182,#251,#252,#253 (#213,#255,#290,#238-#241 not shown).
+
+## Check-in: Tuesday 2026-12-01
+
+### New since 2026-11-30
+- 3 commits (11/30–12/01): `36d6243` rename AFL++ workflow for Main status; `5bc2feb` README updates; `ec7f19f` ClickHouse backend assets in operator package (packaging + set-up docs).
+- Releases: still only Nov 23 test-kernel build.
+- #415 is real but already addressed: new PR #420 (ilai-nox, open, 2 commits, +187/-22, 14 files) adds `kernel_lockdown` pre-flight check reading `/sys/kernel/security/lockdown` and refusing `[confidentiality]`; claims to fix #415; 46 checks.
+- #422 (docs quick guides local registry) now shows Done; commit `01707d6` (local registry note) is plausibly the fix.
+- Open issues snapshot: #343, #435, #302, #335, #303, #101, #433, #415, #431, plus PRs #77/#85/#150/#182/#251/#252/#253/#280.
+- The tate-unit-tests branch (similar.c + upatch_table.c) is still staged-but-uncommitted; both files present (102+73 lines). Patch at fixes/unit-tests-similar-upatch-table.patch already exists; re-verify not needed.
+
+### Contribution posture
+- #420 (pre-flight lockdown) is in flight — don't duplicate. #335 (pre-flight A5/A9/A10) is the adjacent smaller piece; #415 stays as the bug to watch for #420 landing.
+- Re-check #302/#303 (java-deserial and java-exec shields, 💬2 each) — enhancement area, not started.
