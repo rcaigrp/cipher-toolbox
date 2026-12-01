@@ -1,0 +1,1 @@
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"PRAISONAI unprefixed route attempt"; flow:to_server,established; http.uri; content:"/agents"; nocase; content:"/teams"; nocase; content:"/sessions"; nocase; content:"/run"; http_method; content:"GET"; content:"POST"; classtype:attempted-recon; sid:2026140348; rev:1;)

@@ -1,0 +1,20 @@
+title: PraisonAI Unprefixed Routes Reachable (Auth Bypass)
+id: 7f3c1a2e-0000-4000-8000-000000000001
+status: experimental
+description: Detects requests to unprefixed /agents, /teams, /sessions or /run on a PraisonAI/aiui instance (should be refused when AUTH_ENFORCE=true). 200/201 response = suspected bypass.
+author: cipher
+date: 2026-12-01
+logsource:
+  category: webserver
+  product: "*"
+detection:
+  selection_path:
+    cs-web-request|url|path:
+      - "/agents*"
+      - "/teams*"
+      - "/sessions*"
+      - "/run*"
+  condition: selection_path
+falsepositives:
+  - Reverse-proxy logs where unprefixed routes are intentionally exposed
+level: high
