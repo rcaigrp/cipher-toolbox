@@ -28,3 +28,10 @@
 - **Issue**: #238, #239, #240 (SBOM drill-down scoping, unreadable local store, write-once image race).
 - **Difficulty**: Medium
 - **First step**: Review each issue for actionable scope.
+
+## Round 2 additions (2026-11-30)
+- #415 init pre-flight vs confidentiality lockdown (bug, 💬2) — investigate init pre-flight vs confidentiality; first step read issue + init code path.
+- #353 kernel-obs IPv4-from-IPv6 socket miss (bug, 💬1) — bpf-side matching logic; needs runtime context.
+- #302/#303 java upatches (enhancement, 💬2 each) — new shields; needs java runtime test context.
+- #335 init pre-flight A5/A9/A10 (💬1) — small; likely a checklist extension.
+- Note: #422 (local registry note) appears addressed by c3fd900/01707d6-era docs commits — re-check #422 status.

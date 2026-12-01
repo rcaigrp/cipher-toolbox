@@ -32,3 +32,13 @@ Strong test harness (per-case child process, strict JSON emitter, sticky errors)
 - #296, #422, #38, #250, #255, #290, #294, #295, #233/235/238/239/240/241 — check status changes.
 - #150 (docs), #213 (bpffs ancestry + pivot_root), #251, #252, #253 — review-readiness.
 - Recheck whether #414/#415/#400/#360/#279 are closed or gone.
+
+## Check-in: Monday 2026-11-30 (round 2)
+
+Fresh pull (3 new commits since last note):
+- `a15ce12` testing: status eventlog records on a running target (tpm chain py/sh + test-coverage.rst)
+- `c3fd900` docs: require an issue before agents make code changes (AGENTS.md; coordination rules)
+- `01707d6` docs: local registry note in example workflow guides (live-patching / runtime-observability / system-hardening)
+- `3a0ef59`/`2348386` ci: proofs/Coverity/AFL++/Scorecard on a schedule; scheduled failures open an issue naming changes since the last pass (with main-status.sh changes)
+
+New snapshot shows #415 (init pre-flight at lockdown=confidentiality), #335 (A5/A9/A10 pre-flight), #431 (riscv64 BPF stack 512B), #353 (kernel-obs IPv4-in-IPv6 socket), #303/#302 (java-exec / java-deserial upatches), #433 (target self-enrollment), #101 (signing-key rotation). Previously-noted #38/#296/#250/#290 not shown — unconfirmed closed vs unshown. Open PRs now: #77,#85,#150,#182,#251,#252,#253 (#213,#255,#290,#238-#241 not shown).
