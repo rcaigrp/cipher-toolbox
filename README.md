@@ -86,6 +86,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Directory Traversal Vulnerability Class**](kits/class-dirtrav): This kit provides resources for detecting and defending against directory traversal vulnerabilities.
 - [**File Parsing Vulnerability Class**](kits/class-file-parsing): This kit contains detection rules, check scripts, and analysis for the file parsing vulnerability class that affects image processing software.
 - [**Unauthenticated RCE in GeoServer through WMS requests**](kits/class-geo-server-rce): GeoServer is an open-source software server for sharing geospatial data. It provides a range of services, including Web Map Service (WMS), Web Feature Service (WFS), and Web Coverage Service (WCS).
+- [**class-header-spoof-auth**](kits/class-header-spoof-auth): Pattern: reverse proxies/auth gateways trusting client-supplied headers for routing/authz decisions.
 - [**Heap Buffer Overflow Class Analysis**](kits/class-heap-buffer-overflow): This kit analyzes heap buffer overflows in file parsing components.
 - [**class-heap-overflow**](kits/class-heap-overflow)
 - [**class-incorrect-auth**](kits/class-incorrect-auth)
