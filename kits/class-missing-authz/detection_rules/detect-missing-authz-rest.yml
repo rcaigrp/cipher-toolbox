@@ -1,0 +1,9 @@
+title: Suspicious REST call to management API that touches references
+logsource: {category: netexec, product: custom}
+detection:
+  selection:
+    event.category: web
+    url: '/nifi-api/**'
+  condition: selection
+falsepositives: [legitimate NiFi admin use]
+level: medium
