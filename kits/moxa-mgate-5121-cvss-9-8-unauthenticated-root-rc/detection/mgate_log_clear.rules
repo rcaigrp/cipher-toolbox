@@ -1,0 +1,2 @@
+alert http any any -> any any (msg:"Moxa MGate 5121 unauthenticated log-clear diff action attempt"; flow:to_server,established; content:"log"; nocase; http_uri; content:"clear"; nocase; http_uri; content:"diff"; nocase; http_uri; sid:1005121; rev:1;)
+alert http any any -> any any (msg:"Moxa MGate 5121 unauthenticated request to local-log endpoint"; flow:to_server,established; content:"log"; nocase; http_uri; content:"clear"; nocase; http_uri; sid:1005122; rev:1;)

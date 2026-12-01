@@ -1,0 +1,15 @@
+title: Suspicious Diff/Shell Execution on Moxa MGate Host
+id: 9f1a2c3d-2222-4abc-8def-512155211112
+status: experimental
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    Image|endswith: ['/diff', '/sh', '/bash', '/ash']
+    CommandLine|contains: 'diff'
+  condition: selection
+level: high
+tags:
+  - attack.execution
+  - moxa

@@ -1,0 +1,19 @@
+title: Unauthenticated Request to MGate 5121 Log-Clear Diff Action
+id: 9f1a2c3d-1111-4abc-8def-512155211111
+status: experimental
+logsource:
+  category: webserver
+  product: web
+detection:
+  selection:
+    cs-host|contains: 'mGate'
+    cs-uri|contains: 'log'
+  filter_auth:
+    cs-username: '*'
+  condition: selection and not filter_auth
+level: critical
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - moxa
+  - mgate-5121
