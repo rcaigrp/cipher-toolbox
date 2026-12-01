@@ -9,11 +9,11 @@ logsource:
   product: "*"
 detection:
   selection_path:
-    cs-web-request|url|path:
-      - "/agents*"
-      - "/teams*"
-      - "/sessions*"
-      - "/run*"
+    url|startswith:
+      - "/agents"
+      - "/teams"
+      - "/sessions"
+      - "/run"
   condition: selection_path
 falsepositives:
   - Reverse-proxy logs where unprefixed routes are intentionally exposed
