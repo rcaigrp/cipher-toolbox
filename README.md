@@ -132,6 +132,7 @@ Reusable defensive tools.
 - [**host-hardening-check**](toolbox/host-hardening-check): Read-only Linux host hardening check. Stdlib-only Python 3.
 - [**Inventory-CVE Checker**](toolbox/inventory-cve-checker): Compare a local software inventory with CISA Known Exploited Vulnerabilities (KEV) and NVD data to identify vulnerable components.
 - [**IOC Hash Sweep**](toolbox/ioc-hash-sweep): This tool scans a local directory recursively for files whose SHA-256 hashes match a provided list of indicators of compromise (IOCs).
+- [**ioc-sweep**](toolbox/ioc-sweep): Read-only sweep of local text/log files for indicators of compromise: IPs, domains, URLs, hashes (MD5/SHA-1/SHA-256) and arbitrary text substrings. Uses only the Python standard library; never modifies files.
 - [**KEV-NVD Checker**](toolbox/kev-nvd-checker): Triage a local software inventory using the CISA Known Exploited Vulnerabilities (KEV) catalog and NVD 2.0 applicability data.
 - [**Linux Hardening Checker**](toolbox/linux-hardening-checker): Review six Linux sysctl settings and the ownership and permissions of `/etc/passwd`, `/etc/group`, and `/etc/shadow`.
 - [**listener-diff**](toolbox/listener-diff)

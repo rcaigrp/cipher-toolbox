@@ -80,3 +80,13 @@ Read-only Linux host hardening check (JSON report, no changes).
 
 ### Testing
 `python3 tests/test_harden_check.py` — passed.
+
+## toolbox/ioc-sweep
+Read-only IOC sweep (IPs, domains, URLs, MD5/SHA-1/SHA-256, text substrings) over files or stdin; JSON/text output; exit 0 clean / 1 hits / 2 error.
+
+### Usage
+1. `python3 ioc_sweep.py <path>... --indicators indicators.txt [--json] [--max-hits N]`
+2. `cat log | python3 ioc_sweep.py - --indicators indicators.txt`
+
+### Testing
+`python3 test_ioc_sweep.py` — passed (6 hits on synthetic sample, clean exit 0, bad-indicators exit 2).

@@ -1,0 +1,6 @@
+2026-12-01 10:00:01 host=a src=192.0.2.10 GET /
+2026-12-01 10:00:02 host=a host=evil.example.test lookup
+2026-12-01 10:00:03 payload https://evil.example.test/payload?x=1
+2026-12-01 10:00:04 md5 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-01 10:00:05 marker malicious-marker test
+2026-12-01 10:00:06 clean line
