@@ -163,3 +163,13 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: Download release binary `grype_0.122.1_linux_amd64.tar.gz` or `brew install grype`. Run `grype dir:<path>`, `grype <image>`, `grype sbom:<file>`.
 - **What I saw when trying it**: Downloaded v0.122.1; `grype version` works. `grype dir:testdata -q` over a folder with a single `requests==2.28.0` wheel completed successfully and reported "No vulnerabilities found" (small synthetic test dir, not a broad scan).
 - **Verdict**: Good supplement to Trivy for dependency/image vuln scanning; useful cross-check and for SBOM workflows.
+
+### Sigma CLI (sigma-cli)
+- **Name**: Sigma CLI
+- **Link**: https://github.com/SigmaHQ/sigma-cli
+- **Description**: Command-line interface for Sigma detection rules: check validity/best practices, convert rules to backend queries (Splunk, Cortex XDR, SentinelOne, etc.), list targets/pipelines. Built on pySigma.
+- **License**: Apache 2.0
+- **Maturity**: Mature (SigmaHQ project; frequent releases; latest tested: installed via pip in a uv venv on 2026-12-02)
+- **Install & Use**: `uv pip install sigma-cli` then optionally `uv pip install pysigma-backend-<backend>`. Run `sigma check <rules>` and `sigma convert -t <backend> <rules>`.
+- **What I saw when trying it**: Installed sigma-cli in a uv venv under toolbox/try/sigma-cli. `sigma --help` shows analyze/check/convert/list subcommands. `sigma check` on a synthetic rule reported 0 errors plus 2 best-practice issues (filename length, missing identifier). `sigma convert -t splunk` failed initially (no backends installed); installing `pysigma-backend-splunk` then `sigma convert --without-pipeline` produced the Splunk query `Image="*\\cmd.exe"`. Note: pip module missing inside the venv; install backends via uv pip instead.
+- **Verdict**: Excellent for detection-rule authoring, validation and multi-backend conversion. Pairs with existing cve-to-sigma tooling.
