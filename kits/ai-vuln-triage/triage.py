@@ -4,7 +4,7 @@ import argparse, json, os, re, sys
 import urllib.request
 
 EXPLOIT_SIGNALS = [
-    (r'\bpublic(ly)? (?:proof|PoC|exploit)', 'public exploit/PoC', 'high'),
+    (r'\bpublic(ly)? (?:proof|poc|exploit)', 'public exploit/PoC', 'high'),
     (r'\bin the wild', 'used in the wild', 'high'),
     (r'\bKEV\b|CISA Known Exploited', 'CISA KEV', 'high'),
     (r'unauthenticated', 'unauthenticated', 'medium'),
@@ -12,7 +12,7 @@ EXPLOIT_SIGNALS = [
     (r'\bsql injection', 'SQLi', 'medium'),
     (r'\bxss\b|cross-site scripting', 'XSS', 'low'),
     (r'\bssrf\b', 'SSRF', 'medium'),
-    (r'patch(?:ed)?(?!.*unpatched)', 'patch available (check vendor)', 'info'),
+    (r'(?<!un)patch(?:ed)?(?!.*unpatched)', 'patch available (check vendor)', 'info'),
     (r'unpatched|no patch|wont fix|won.t fix', 'no patch / unpatched', 'high'),
 ]
 
