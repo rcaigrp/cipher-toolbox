@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"SUSPICIOUS WebSocket draft upgrade without Sec-WebSocket-Version 13 (websocket-driver draft75/76 DoS)"; flow:to_server,established; http.method; content:"Upgrade"; http.header; content:"websocket"; http.header; nocase; classtype:attempted-dos; sid:1400041; rev:1;)

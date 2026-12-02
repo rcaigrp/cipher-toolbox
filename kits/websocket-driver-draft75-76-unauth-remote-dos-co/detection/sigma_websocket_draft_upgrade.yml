@@ -1,0 +1,20 @@
+title: WebSocket Draft 75/76 Upgrade Without Sec-WebSocket-Version 13
+id: 7b1c2a9a-3d1e-4a5b-9f0e-1a2b3c4d5e6f
+status: experimental
+description: >
+  Flags HTTP upgrade requests to websockets that lack the Sec-WebSocket-Version: 13
+  header, indicating a draft75/draft76-style handshake (pre-RFC 6455). A hit is a
+  lead, not proof of attack; old clients and scanners also omit it. Correlate with
+  WebSocket handler crashes/restarts.
+author: cipher
+date: 2026-12-01
+logsource:
+  category: webserver
+detection:
+  selection:
+    http.request.method|contains: GET
+    http.request.headers.upgrade|contains: websocket
+  condition: selection
+falsepositives:
+  - Legacy/old WebSocket clients using draft handshakes
+  - Security scanners probing draft endpoints
