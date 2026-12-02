@@ -56,3 +56,25 @@ New snapshot shows #415 (init pre-flight at lockdown=confidentiality), #335 (A5/
 ### Contribution posture
 - #420 (pre-flight lockdown) is in flight — don't duplicate. #335 (pre-flight A5/A9/A10) is the adjacent smaller piece; #415 stays as the bug to watch for #420 landing.
 - Re-check #302/#303 (java-deserial and java-exec shields, 💬2 each) — enhancement area, not started.
+
+## Check-in: Tuesday 2026-12-01 (round 4)
+
+### New since 2026-12-01 (round 3)
+Snapshot/GitHub current state (last push 2026-12-02T04:31Z):
+- Commits: ~12 commits since 11/30, mostly hygiene/robustness: docs issue-before-code rule, cancellation of draining map export, upatch status advance, bpm publish verified packages, image status/staging/DNS-resolution interruption handling, interrupted package/keypair/cache/mapping recovery, crypto verify_detached signature-algorithm change, genkey idempotent install.
+- Releases: still only Nov 23 test-kernel build — still stale. No release since.
+- Open issues: #400 (upatch E2BIG explicit report, 💬2, enhancement), #338 (kernel-cve detectors don't load on test VM, bug/area/bpf+ci+upatches, 💬2).
+- Open PRs: #77 (upatch bpf prog target), #85 (gen loader attach, wip), #182 (bind task role to image executables), #150 (docs index page copy), #251 (preserve spaces in filesystem paths), #252 (upatch: stray bytes like info), #253 (sbom-scan fail when SBOM store cannot be listed), #280 (xtop: count node reporting no root).
+- #415/#420: not in this snapshot — unconfirmed closed vs unshown; verify next round.
+
+### Contribution posture
+- #335 still open as adjacent pre-flight piece (A5/A9/A10); #420 covered #415.
+- New: #338 (detectors can't load on test VM) — looks like a CI/functional-tests gap; worth reading.
+- #400 is a small, well-scoped enhancement (explicit E2BIG report).
+- #150 (docs index page copy) — small docs PR in flight; not duplicate.
+
+### Feedback (unchanged substance, updated)
+Strong: scheduled verification/CI pipeline, issue-before-code docs, strict test harness. Weak: runtime/kernel churn is hygiene-heavy; releases stale; functional-test coverage on the test VM (#338) is a gap; only two issues/PRs visible in snapshot.
+
+### Watching next
+#338 (test-VM detector load), #400 (E2BIG reporting), #150/#182/#251/#252/#253/#280 review status, #415/#420 fate, #335/#302/#303.

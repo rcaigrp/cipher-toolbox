@@ -40,3 +40,9 @@
 - #415: pre-flight confidentiality bug — DO NOT duplicate; PR #420 is open (ilai-nox, 187+/22-, 46 checks). Watch for merge; verify #415 closes.
 - #335 (pre-flight A5/A9/A10 kernel prereqs, 💬1): not started. Easy-medium; read util/kernel_prereq.c + builtin-init.c pre-flight path.
 - #302/#303 (java-deserial, java-exec shields, 💬2 each): not started; upatches area.
+
+## Round 4 additions (2026-12-01)
+- #400 (upatch load: report E2BIG on a full trampoline hook explicitly) — small, well-scoped: add -E2BIG branch in builtin-upatch.c cat_from_attach_err(), message naming failing hook, plus unit test and docs. Status: not started. First step: read builtin-upatch.c.
+- #338 (kernel-cve detectors don't load on test VM) — CI/functional-tests gap; not a quick fix. Needs VM test setup; likely a build-config issue. First step: read issue #338 and testing/ functional-tests. Do NOT attempt kprobe-dependent shields on this container.
+- #150 docs index page copy (open PR by jgcolvin-iso) — in flight; not duplicate.
+- Existing: unit-tests patch (11/11 direct-gcc) still awaiting Ryan/toolchain verify.
