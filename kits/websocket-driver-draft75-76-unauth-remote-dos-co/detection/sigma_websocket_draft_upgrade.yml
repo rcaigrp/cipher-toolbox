@@ -14,7 +14,9 @@ detection:
   selection:
     http.request.method|contains: GET
     http.request.headers.upgrade|contains: websocket
-  condition: selection
+  not_version_13:
+    http.request.headers.sec-websocket-version|contains: "13"
+  condition: selection and not not_version_13
 falsepositives:
   - Legacy/old WebSocket clients using draft handshakes
   - Security scanners probing draft endpoints
