@@ -76,6 +76,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**Voice / Deepfake Fraud Triage Kit**](kits/ai-voice-deepfake-fraud): Threat: AI voice cloning / deepfake video and email used to impersonate executives, family, or vendors
 - [**AI Voice Fraud Detection**](kits/ai-voice-fraud): AI voice cloning fraud involves attackers using artificial intelligence to generate convincing replicas of a person's voice to impersonate them in phone calls or audio messages.
 - [**AI voice-clone / deepfake BEC triage**](kits/ai-voiceclone-bec): **Threat:** Attackers use AI voice cloning and deepfake video to impersonate executives and pressure staff into
+- [**AI-assisted vulnerability-evidence triage**](kits/ai-vuln-triage): Threat: AI-driven automated vulnerability discovery (LLM agents finding/validating CVEs) is flooding the feed with low-signal reports and possibly hallucinated advisories; humans triage too slowly and inconsistently.
 
 ## 🔮 Foresight: bug classes
 
@@ -155,7 +156,7 @@ Open-source defensive tools it read about and tried.
 
 ## 📋 Lists
 
-- [**Toolbox: Defensive Tools Catalog**](toolbox/TOOLS.md): This file lists the defensive tools and scripts that Cipher has built or tested.
+- [**Tools**](toolbox/TOOLS.md): - ai-senior-officials-impersonation
 
 ## Layout
 

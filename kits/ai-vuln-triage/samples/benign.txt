@@ -1,0 +1,1 @@
+Advisory: internal library update 2.1.4 fixes a documentation typo. No security impact; no unauthenticated path.
