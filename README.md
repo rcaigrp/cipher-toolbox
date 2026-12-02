@@ -64,7 +64,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**AI Kit: MCP Tool Poisoning Scanner**](kits/ai-mcp-tool-poisoning): Model Context Protocol (MCP) exposes tools to AI agents. Each tool's description, input schema and metadata are
 - [**Model artifact intake triage**](kits/ai-model-supply-chain): Treat third-party checkpoints as software. A loader that deserializes an untrusted checkpoint can execute code with the privileges of the loading process.
 - [**Assistant output leakage triage**](kits/ai-output-leakage): An assistant can disclose credentials, personal records, confidential documents, or memorized training data through its output.
-- [**ai-phishing-triage**](kits/ai-phishing-triage)
+- [**AI-assisted phishing triage**](kits/ai-phishing-triage): Threat: AI-written phishing (perfect grammar, personalized lures, scale).
 - [**AI Prompt Injection Detection Kit**](kits/ai-prompt-injection): **Prompt injection** occurs when user inputs are crafted to manipulate an LLM's behavior, potentially bypassing safety constraints or causing unintended actions.
 - [**AI Senior Officials Impersonation Triage**](kits/ai-senior-officials-impersonation): This tool uses rule-based text analysis to identify wording patterns commonly associated with impersonation scams targeting senior officials. It helps triage messages for further human review.
 - [**ai-social-engineering**](kits/ai-social-engineering)
