@@ -1,0 +1,5 @@
+POST /upload HTTP/1.1 client=10.0.0.1 filename="photo.php.jpg"
+POST /upload HTTP/1.1 client=10.0.0.2 filename="pic.jpg."
+POST /upload HTTP/1.1 client=10.0.0.3 filename="ok.jpg"
+POST /upload HTTP/1.1 client=10.0.0.4 filename="evil.php"
+POST /upload HTTP/1.1 client=10.0.0.5 filename="file.png ."

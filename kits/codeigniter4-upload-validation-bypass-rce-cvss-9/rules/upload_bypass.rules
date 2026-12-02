@@ -1,0 +1,2 @@
+alert http any any -> any any (msg:"CodeIgniter4-style upload bypass filename (php/phtml/phar segment)"; flow:to_server,established; http.method; content:"POST"; http.uri; pcre:"/upload/"; http.file_data; pcre:"/\.(?:php|phtml|phar)(?:\.|\.|\s|;|\||$)/i"; classtype:web-application-attack; sid:9001001; rev:1;)
+alert http any any -> any any (msg:"CodeIgniter4-style trailing-dot upload filename"; flow:to_server,established; http.method; content:"POST"; http.file_data; pcre:"/\.[\s]*\.[\s]*[a-z]+(?:\s|$|[^a-z])/i"; classtype:web-application-attack; sid:9001002; rev:1;)

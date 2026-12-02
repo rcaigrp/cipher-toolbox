@@ -1,0 +1,18 @@
+title: CodeIgniter4 Upload Bypass - Suspicious Upload Filename
+id: 00000000-1111-4000-8000-000000000001
+status: experimental
+description: Logs/WAF events for multipart uploads with trailing-dot or php/phar-before-image filenames
+logsource:
+    category: webserver
+    product: apache
+detection:
+    selection:
+        message|contains:
+            - ".php."
+            - ".phtml."
+            - ".phar."
+            - ".php ."
+            - ".php;"
+            - ".php|"
+    condition: selection
+level: high
