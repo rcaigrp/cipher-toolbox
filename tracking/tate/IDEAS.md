@@ -46,3 +46,8 @@
 - #338 (kernel-cve detectors don't load on test VM) — CI/functional-tests gap; not a quick fix. Needs VM test setup; likely a build-config issue. First step: read issue #338 and testing/ functional-tests. Do NOT attempt kprobe-dependent shields on this container.
 - #150 docs index page copy (open PR by jgcolvin-iso) — in flight; not duplicate.
 - Existing: unit-tests patch (11/11 direct-gcc) still awaiting Ryan/toolchain verify.
+
+## Round 3 additions (2026-12-02)
+- #484 keys: hidden global der_store[128] cache fails keys_load -E2BIG after 128 distinct certificates (this file shows der_store[8*KEYS_MAX] — worth confirming whether the cap or the E2BIG path changed) — verify, suggest clearing/bounding the cache.
+- #338 kernel-cve detectors can't load on test VM — design note candidate; not code-fixable here (needs VM/kernel).
+- #472 static libcurl hardcodes Debian /etc/ssl/certs/ca-certificates.crt (absent RHEL 9) — small docs/config fix candidate.

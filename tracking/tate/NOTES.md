@@ -78,3 +78,7 @@ Strong: scheduled verification/CI pipeline, issue-before-code docs, strict test 
 
 ### Watching next
 #338 (test-VM detector load), #400 (E2BIG reporting), #150/#182/#251/#252/#253/#280 review status, #415/#420 fate, #335/#302/#303.
+
+## Check-in: Wednesday 2026-12-02
+- Pull: 8 commits since Nov 28, all 2026-12-02. Highlights: `a5e40fb` make coccinelle (local+CI, testing/coccinelle/check-coccinelle.sh); `dcce403` t7003 real key+source install inside mount namespaces (host-side /var/lib,/etc writes from bpm key add); `60549ef` static keys_cert_require_mldsa87(); `cc31b2d`/`5d041d4` DER-cert enforcement in keys + bpm install; `09bea16` drop "certificate may hold any key" doc claim; `0684bc5` kernel-obs priv/file hook limits in README; `da812bf` agents must require an accepted issue before code.
+- Releases still none since Nov 23 test-kernel build. Open issues/PRs roughly as before. #338 still the standout functional-test gap.
