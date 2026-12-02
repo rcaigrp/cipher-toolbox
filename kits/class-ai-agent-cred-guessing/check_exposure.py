@@ -5,8 +5,8 @@ import os, re, sys, pwd
 
 issues = []
 
-def check():
-    sshd = '/etc/ssh/sshd_config'
+def check(sshd=None):
+    sshd = sshd or '/etc/ssh/sshd_config'
     if not os.path.exists(sshd):
         issues.append(('info','no /etc/ssh/sshd_config'))
         return
@@ -39,7 +39,13 @@ def check():
     except Exception as e:
         issues.append(('info',f'account scan skipped: {e}'))
 
-check()
-for sev, msg in issues:
-    print(f'[{sev.upper()}] {msg}')
-print(f'Total findings: {len(issues)}')
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description='Read-only local SSH exposure check.')
+    parser.add_argument('sshd_config', nargs='?', default='/etc/ssh/sshd_config', help='path to sshd_config (default /etc/ssh/sshd_config)')
+    args = parser.parse_args()
+    check(args.sshd_config)
+    for sev, msg in issues:
+        print(f'[{sev.upper()}] {msg}')
+    print(f'Total findings: {len(issues)}')
