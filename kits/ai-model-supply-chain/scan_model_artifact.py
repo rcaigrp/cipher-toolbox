@@ -16,7 +16,7 @@ UNSAFE_FORMATS = {"pickle", "pkl", "pt", "bin", "joblib"}
 def check_manifest(m, path_note=""):
     findings = []
     def add(sev, rule, detail):
-        findings.append({"severity": sev, "rule": rule, "detail": detail, "artifact": m.get("name", path_note)})
+        findings.append({"severity": sev, "rule": rule, "detail": detail, "artifact": m.get("name") or path_note or "<unnamed>"})
 
     name = m.get("name") or "<unnamed>"
     if not name or name == "<unnamed>":
