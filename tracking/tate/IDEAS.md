@@ -51,3 +51,8 @@
 - #484 keys: hidden global der_store[128] cache fails keys_load -E2BIG after 128 distinct certificates (this file shows der_store[8*KEYS_MAX] — worth confirming whether the cap or the E2BIG path changed) — verify, suggest clearing/bounding the cache.
 - #338 kernel-cve detectors can't load on test VM — design note candidate; not code-fixable here (needs VM/kernel).
 - #472 static libcurl hardcodes Debian /etc/ssl/certs/ca-certificates.crt (absent RHEL 9) — small docs/config fix candidate.
+
+## Round 5 additions (2026-12-02)
+- #472 (static libcurl hardcodes Debian CA bundle path; absent RHEL 9) — PATCHED and saved: tracking/tate/fixes/ca-bundle-path.patch (+ .md). Verified via make -pn and sh -n; full curl build not run. Status: awaiting Ryan to send.
+- #484 (der_store cap) — NOT verified; current source shows 8*KEYS_MAX, not the "128" in the issue. Don't act until confirmed.
+- #338 (kernel-cve detectors can't load on test VM) — design-note candidate; needs VM/kernel, not fixable here.

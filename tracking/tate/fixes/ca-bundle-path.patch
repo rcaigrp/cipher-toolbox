@@ -1,0 +1,56 @@
+diff --git a/.github/scripts/lvh-target-deps.sh b/.github/scripts/lvh-target-deps.sh
+index 5bdee43..0e53cbf 100644
+--- a/.github/scripts/lvh-target-deps.sh
++++ b/.github/scripts/lvh-target-deps.sh
+@@ -56,8 +56,8 @@ LDFLAGS="-L$openssl/lib" \
+ ./configure \
+ 	--prefix="$curl_prefix" \
+ 	--with-openssl="$openssl" \
+-	--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt \
+-	--with-ca-path=/etc/ssl/certs \
++	--with-ca-bundle="${CURL_CA_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}" \
++	--with-ca-path="${CURL_CA_PATH:-/etc/ssl/certs}" \
+ 	--enable-static \
+ 	--disable-shared \
+ 	--without-libpsl --without-brotli --without-zstd \
+diff --git a/.github/scripts/msan-deps.sh b/.github/scripts/msan-deps.sh
+index 9f38bf0..d90e3b5 100755
+--- a/.github/scripts/msan-deps.sh
++++ b/.github/scripts/msan-deps.sh
+@@ -82,8 +82,8 @@ fetch "https://curl.se/download/curl-$CURL_VERSION.tar.xz" "$CURL_SHA256"
+ (cd "$work/curl-$CURL_VERSION" &&
+ 	./configure --prefix="$prefix" --with-openssl="$prefix" \
+ 		--with-zlib="$prefix" \
+-		--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt \
+-		--with-ca-path=/etc/ssl/certs \
++		--with-ca-bundle="${CURL_CA_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}" \
++		--with-ca-path="${CURL_CA_PATH:-/etc/ssl/certs}" \
+ 		--without-libpsl --without-brotli --without-zstd \
+ 		--without-nghttp2 --without-nghttp3 --without-ngtcp2 \
+ 		--without-libidn2 --without-librtmp --without-libssh2 \
+diff --git a/Makefile.target-deps b/Makefile.target-deps
+index 3f2a18c..69b64d1 100644
+--- a/Makefile.target-deps
++++ b/Makefile.target-deps
+@@ -17,6 +17,10 @@ SHELL := /bin/sh
+ # would install into the system libdir. The dependencies' makes get none.
+ MAKEOVERRIDES :=
+ 
++# CA bundle/path defaults are Debian-style; override for RHEL/Fedora (e.g. --CA_BUNDLE=/etc/pki/tls/certs/ca-bundle.crt --CA_PATH=/etc/pki/tls/certs).
++CA_BUNDLE ?= /etc/ssl/certs/ca-certificates.crt
++CA_PATH ?= /etc/ssl/certs
++
+ TARGET_DEPS_DIR ?= build/target-deps
+ TARGET_STATIC_LIBDIR ?= $(TARGET_DEPS_DIR)/lib
+ TARGET_OPENSSL_PREFIX ?= $(TARGET_DEPS_DIR)/openssl
+@@ -143,8 +147,8 @@ $(CURL_STAMP): $(OPENSSL_STAMP)
+ 		./configure \
+ 			--prefix="$(TARGET_CURL_PREFIX)" \
+ 			--with-openssl="$(TARGET_OPENSSL_PREFIX)" \
+-			--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt \
+-			--with-ca-path=/etc/ssl/certs \
++			--with-ca-bundle=$(CA_BUNDLE) \
++			--with-ca-path=$(CA_PATH) \
+ 			--enable-static \
+ 			--disable-shared \
+ 			$(CURL_FEATURE_FLAGS)
