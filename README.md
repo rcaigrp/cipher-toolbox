@@ -86,6 +86,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 Zero-day / negative-day thinking: where the next bug of a known class is likely, and how to find or block it before it has a CVE.
 
 - [**class-agent-kit-supply-chain**](kits/class-agent-kit-supply-chain): Read-only check: `python3 check_kits.py <dir>` flags agent/plugin/MCP manifests with credential-like keys, remote URLs, or auto-load/update flags. Tested on own computer; sample output in session.
+- [**Class: Autonomous AI-agent intrusions (LLM-driven attack campaigns)**](kits/class-ai-agent-attack): Attackers are no longer pasting exploits by hand — they run LLM-driven agent harnesses (CyberStrikeAI, Cairn, Artex-style) that discover targets, mine public sources, and iterate autonomously.
 - [**class-ai-agent-cred-guessing**](kits/class-ai-agent-cred-guessing): Class: password/credential guessing against machine and AI-agent accounts.
 - [**Authentication bypass review kit**](kits/class-auth-bypass): This kit contains experimental checks and detection material for defensive review. Review the limitations below before interpreting any output.
 - [**Out-of-bounds reads in untrusted-input parsers**](kits/class-bleed): Read [FORESIGHT.md](FORESIGHT.md) for the advisory evidence, review targets and containment priorities. Run `python3 check_exposure.py` for a read-only inventory of selected Debian packages and tools on PATH.
