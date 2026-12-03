@@ -1,0 +1,1 @@
+{"name":"","format":"pickle","signed":false,"trust_remote_code":true,"dataset_sources":["http://data.evil.example/poison"],"notes":"backdoor trigger detected","pretrained_from_untrusted":true}

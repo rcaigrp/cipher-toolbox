@@ -1,0 +1,1 @@
+{"name":"sample-safe-llm","publisher":"lab-team","format":"safetensors","signed":true,"hash":"sha256:abcdef","dataset_sources":["https://datasets.example.org/sample"],"trust_remote_code":false,"pretrained_from_untrusted":false}
