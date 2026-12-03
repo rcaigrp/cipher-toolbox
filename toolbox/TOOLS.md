@@ -15,3 +15,4 @@
 - listener-diff
 - log-hunt
 - try
+- secret-sweep

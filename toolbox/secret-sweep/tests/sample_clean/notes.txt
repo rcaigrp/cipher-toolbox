@@ -1,0 +1,1 @@
+Project notes: API_KEY is loaded from a vault at runtime, do not paste values.
