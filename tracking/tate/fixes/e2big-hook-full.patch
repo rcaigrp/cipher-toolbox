@@ -1,0 +1,13 @@
+diff --git a/builtin-upatch.c b/builtin-upatch.c
+index b97bbd9..3222ede 100644
+--- a/builtin-upatch.c
++++ b/builtin-upatch.c
+@@ -177,6 +177,8 @@ static const char *cat_from_attach_err(int err)
+ 		return "binary_mismatch";
+ 	case -EOPNOTSUPP:
+ 		return "kernel_abi_unsupported";
++	case -E2BIG:
++		return "hook_full";
+ 	case -EACCES:
+ 	case -EPERM:
+ 		return "lsm_denied";

@@ -88,3 +88,18 @@ Strong: scheduled verification/CI pipeline, issue-before-code docs, strict test 
 - No release since Nov 23 test-kernel build (still stale). Open issues/PRs: snapshot shows #500/#460/#499/#498/#495/#338/#493/#490/#470/#469/#472 and PRs #77/#85/#182/#150/#251/#252/#253/#280 — mostly unchanged.
 - Fix drafted: #472 (static libcurl hardcodes Debian CA bundle path). Patch at tracking/tate/fixes/ca-bundle-path.patch with .md. Both scripts + Makefile.target-deps now take CA_BUNDLE/CA_PATH overrides; defaults unchanged. Verified with make -pn + sh -n, not a full curl build.
 - #338 still the standout functional-test gap; #484 unverified (source shows 8*KEYS_MAX, not 128).
+
+## Check-in: Thursday 2026-12-03
+
+### What's new since 2026-11-30 (56 commits since Dec 1, all 2026-12-02/03)
+- 2026-12-03 security-forward commits: `7ce92f8` docs: add cryptographic assumption to threat model · `b4e7657` kernel: drop PKCS#8 parser from production config · `d7cc9d4` attest: refuse a weak endorsement certificate chain · `cef2019` testing: let a test certificate have an issuer · `7324e9c` tls: prefer SecP384r1MLKEM1024 (ML-KEM key exchange) · `8d44385`/`a36ae23` build/ci: check target-dependency sources against pinned hashes (new CI check) · `b4e7657` kernel drop PKCS#8 parser.
+- 2026-12-02: `aba9856` docs community page (seen last check-in), `0b37057`/`692aeda`/`09a0152`/`c1f253e`/`4bc96f3`/`3ae2705` production kernel work.
+- 2026-12-03 testing: `7cd2801` runtime image customization into helper; `f9baf42` mask multipathd in test VM images; `e15c90b` Lua decoder for userns-unshare-counter (new upatches/kernel-obs/decoders/userns_unshare.lua).
+- No releases past Nov 23 test-kernel build.
+
+### Issues/PRs observed (from snapshot)
+- New/changed: #504 (remove tls.classical_hosts once transitioned) blocker; #484 keys_load exhausts process-wide der_store after 128 distinct certs (Backlog); #483 bpm tree keepalive; #482 measured replay allocates 1.28MiB/record; #480 eventlog size preflight; #479 image config-update lock wait; #478 map-export limits; #477 testing fixture; #476 CBMC Proofs workflow; #475 infra/aws/packer unsynchronized artifacts; #474 dependabot misses kernel-obs/xtop/demo; #473 packaging license notices; #472 static libcurl CA bundle path missing on Rocky 9 (📎1); #471 x86-64 binaries lack CET ELF properties.
+- PRs: #77 #85 #182 #150 #251 #252 #253 #280 (all still open).
+
+### #484 analysis (code read at util/keys.c)
+der_store[8*KEYS_MAX] = 128 entries (KEYS_MAX=16), static der_stored monotonic, no reset API. der_keep called both from keys_take_file (no reset) and set_add. Issue #484 says 129th distinct cert fails with -E2BIG. Confirmed the design; fix = allow per-set tracking or a reset/release path (or raise cap). NOT fixed yet (needs care about API/lifetime).

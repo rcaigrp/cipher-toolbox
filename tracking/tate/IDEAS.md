@@ -56,3 +56,7 @@
 - #472 (static libcurl hardcodes Debian CA bundle path; absent RHEL 9) — PATCHED and saved: tracking/tate/fixes/ca-bundle-path.patch (+ .md). Verified via make -pn and sh -n; full curl build not run. Status: awaiting Ryan to send.
 - #484 (der_store cap) — NOT verified; current source shows 8*KEYS_MAX, not the "128" in the issue. Don't act until confirmed.
 - #338 (kernel-cve detectors can't load on test VM) — design-note candidate; needs VM/kernel, not fixable here.
+
+## Round 3 additions (2026-12-03)
+- **#400** (E2BIG at link_create reports "unknown") — DONE as a minimal patch at `tracking/tate/fixes/e2big-hook-full.patch` (+ .md): `case -E2BIG: return "hook_full"` in cat_from_attach_err. Not compiled/tested on this host (no kernel/eBPF). Needs docs + unit test to fully satisfy #400.
+- **#484** (der_store exhaustion at 128 distinct certs) — not fixed; issue read, code confirmed (`der_store[8*KEYS_MAX]`, monotonic `der_stored`, no reset API). Fix needs a release/reset API or per-set tracking — design decision for maintainers; cheap to sketch.
