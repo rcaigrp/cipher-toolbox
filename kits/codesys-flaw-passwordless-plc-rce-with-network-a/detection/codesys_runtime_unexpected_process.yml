@@ -1,0 +1,14 @@
+title: Unexpected CODESYS runtime process activity
+id: 7f3b1c2a-1111-4abc-9def-000000000002
+status: experimental
+description: CODESYS runtime/service process started outside expected management path
+logsource:
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+      - 'codesys.rt.exe'
+      - 'codesys.runtime.exe'
+      - 'codesys.service.exe'
+  condition: selection
+level: medium

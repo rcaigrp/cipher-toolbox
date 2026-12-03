@@ -1,0 +1,3 @@
+# CODESYS online-service heuristic (defensive) - alert on unexpected inbound connections
+alert tcp any any -> any 851 (msg:"CODESYS online service inbound attempt"; flow:to_server; classtype:misc-activity; sid:2026120301; rev:1;)
+alert tcp any any -> any 850 (msg:"CODESYS related port 850 inbound attempt"; flow:to_server; classtype:misc-activity; sid:2026120302; rev:1;)
