@@ -25,7 +25,9 @@ def check_processes():
     print("\n[1] CODESYS process/service presence")
     try:
         out = subprocess.check_output(['pgrep','-af','codesys'], text=True)
-        print(out)
+        lines = [l for l in out.splitlines()
+                 if 'check_exposure.py' not in l and not l.lstrip().startswith('bash')]
+        print('\n'.join(lines) if lines else '  no CODESYS processes found')
     except subprocess.CalledProcessError:
         print("  no CODESYS processes found")
 
