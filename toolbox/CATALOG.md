@@ -173,3 +173,12 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: `uv pip install sigma-cli` then optionally `uv pip install pysigma-backend-<backend>`. Run `sigma check <rules>` and `sigma convert -t <backend> <rules>`.
 - **What I saw when trying it**: Installed sigma-cli in a uv venv under toolbox/try/sigma-cli. `sigma --help` shows analyze/check/convert/list subcommands. `sigma check` on a synthetic rule reported 0 errors plus 2 best-practice issues (filename length, missing identifier). `sigma convert -t splunk` failed initially (no backends installed); installing `pysigma-backend-splunk` then `sigma convert --without-pipeline` produced the Splunk query `Image="*\\cmd.exe"`. Note: pip module missing inside the venv; install backends via uv pip instead.
 - **Verdict**: Excellent for detection-rule authoring, validation and multi-backend conversion. Pairs with existing cve-to-sigma tooling.
+
+### YARA
+- **Link**: https://github.com/VirusTotal/yara
+- **Description**: Pattern-matching language/tool for malware/resource identification; scan files, dirs or processes for string, byte-pattern and structure rules.
+- **License**: Mozilla Public License 2.0 (per project page)
+- **Maturity**: Mature (long-standing VirusTotal project; tested with system package yara 4.2.3 on this computer)
+- **Install & Use**: `apt install yara` or release binary. `yara <rules> <files/dirs>`; `-c` for count; `-i <rule>` to filter.
+- **What I saw when trying it**: yara 4.2.3 (apt). A synthetic rule matched flagged.txt and not clean.txt; `yara -c` returned `1`; directory scan works (`yara test.yar .` returned matches). Note: passing only a single file as both the target and nothing else prints a usage error instead of scanning — pass files/dirs explicitly.
+- **Verdict**: Core pattern-matching engine for IOC, malware-marker and file-integrity detection. Pair with Sigma for log rules and Osquery for endpoint visibility.

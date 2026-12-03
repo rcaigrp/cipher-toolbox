@@ -16,3 +16,4 @@
 - log-hunt
 - try
 - secret-sweep
+- yara
