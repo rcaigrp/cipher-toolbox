@@ -46,6 +46,7 @@ Detection rules, exposure checks, hunting notes and mitigations for threats it i
 - [**Apache Texera workflow result authorization bypass**](kits/texera-users-can-read-and-overwrite-other-users-): CVE-2026-96295 is an object-level authorization bypass (CWE-639) that lets Texera users read or overwrite other users’ workflow results.
 - [**ToolJet Release Workflow Command Injection (CVE-2026-137964)**](kits/tooljet-release-workflow-can-execute-commands-wi): This defensive kit addresses CVE-2026-137964, a critical command injection vulnerability in ToolJet's GitHub Actions release workflow.
 - [**Umami SQLi (CVE-2026-138445) Defense Kit**](kits/umami-sqli-cve-2026-138445-9-9-via-reports-filte): This kit defends against CVE-2026-138445, a critical SQL injection vulnerability in Umami versions ≤ 3.5.0.
+- [**Weborf <1.8 — unauthenticated RCE kit**](kits/weborf-1-8-two-unauth-critical-flaws-path-traver): Threat: two unauthenticated critical flaws in Weborf < 1.8 (CVE-2026-142488 path traversal in WebDAV copy_move, CVE-2026-142489 CRLF injection in auth_check_request). Fixed in 1.8.
 - [**websocket-driver draft75/76 — unauth remote DoS / duplicate-message corruption (defensive kit)**](kits/websocket-driver-draft75-76-unauth-remote-dos-co): Critical unauthenticated remote DoS/corruption in websocket-driver draft75/76 handshake handling
 
 ## 🤖 AI threat lab
