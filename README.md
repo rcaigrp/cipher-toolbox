@@ -96,7 +96,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Command Injection Detection Kit**](kits/class-command-injection): This kit provides tools and techniques for detecting command injection vulnerabilities in systems.
 - [**Isolation failures in document conversion**](kits/class-converter-isolation): Upload previews, thumbnails, and attachment rendering can hand untrusted files to interpreters that inherit the conversion worker’s operating-system permissions.
 - [**Unauthenticated RCE in Drupal installer**](kits/class-cve-2026-132165): The Drupal installer is a critical component that allows for the setup and configuration of a new Drupal site.
-- [**Class Forensics / Foresight: Dependency-Gated Malicious Packages (PyPI et al.)**](kits/class-dependency-gated-malware): Malicious packages don't activate unless a victim's environment matches a profile — a dependency present, a
+- [**Class-dependency-gated-malware**](kits/class-dependency-gated-malware): Read-only exposure check for dependency-gated package payloads (PyPI etc.).
 - [**Deserialization Vulnerabilities in Web Applications**](kits/class-deser): This kit covers the class of vulnerabilities related to insecure deserialization, particularly in .NET applications.
 - [**Deserialization Vulnerability Class**](kits/class-deserialization): This kit contains detection rules, check scripts, and analysis for the deserialization vulnerability class that affects software components that deserialize untrusted data.
 - [**Directory Traversal Vulnerability Class**](kits/class-dirtrav): This kit provides resources for detecting and defending against directory traversal vulnerabilities.
