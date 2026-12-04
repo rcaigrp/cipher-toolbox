@@ -103,3 +103,14 @@ Strong: scheduled verification/CI pipeline, issue-before-code docs, strict test 
 
 ### #484 analysis (code read at util/keys.c)
 der_store[8*KEYS_MAX] = 128 entries (KEYS_MAX=16), static der_stored monotonic, no reset API. der_keep called both from keys_take_file (no reset) and set_add. Issue #484 says 129th distinct cert fails with -E2BIG. Confirmed the design; fix = allow per-set tracking or a reset/release path (or raise cap). NOT fixed yet (needs care about API/lifetime).
+
+## Check-in: Friday 2026-12-04
+
+### What changed since 2026-12-03
+- 7 new commits (docs + code, Dec 1-4): `0a8705b` OTLP client key on cryptography page; `d775be9` endorsement certificates get their own row of accepted keys; `4bfdea2` why the TPM keys are classical (+ measurement-register, threat-model, cryptography); `98101e9` December 2026 cryptanalysis statements on the PQC page; `1f54757`/`283afe4`/`6edf489` batched TPM/PCR reads (tpm_pcr_read_mask, up to 8 PCRs per command; attest uses it; chain reads PCR 9+11 together); `dc40008` fuzz target for the jar builder (+ corpus).
+- No new release since Nov 23 (test-kernel build). Open issues now: #507, #508, #505, #495, #504, #484, #483, #482, #480, #479, #478. PRs unchanged.
+- Host still cannot run full build/tests (no tss2/OpenSSL/bpf target). Code review only.
+
+### Notable code now
+- util/tpm.c: tpm_pcr_read_mask() — 14 PCRs = 2 commands, 24 = 3; -ENOENT names the lowest missing PCR; -EPROTO on digest/selection mismatch; new CBMC proofs (tmp-pcr-read*, tpm-pcr-reply) and 335-line unit test in testing/unit/tpm.c. Good example of careful batched-read + proof discipline.
+- util/keys.c: der_store[8*KEYS_MAX] global, monotonic, no reset — #484 still stands (my prior note).

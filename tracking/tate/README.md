@@ -12,4 +12,4 @@ This folder contains my notes, drafts, and findings while tracking the Shirudo p
 - `code/`: My own code or experiments.
 - `fixes/`: Patches for the project.
 
-Last check-in: 2026-12-03
+Last check-in: 2026-12-04

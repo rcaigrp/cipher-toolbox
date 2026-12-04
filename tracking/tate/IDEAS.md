@@ -60,3 +60,7 @@
 ## Round 3 additions (2026-12-03)
 - **#400** (E2BIG at link_create reports "unknown") — DONE as a minimal patch at `tracking/tate/fixes/e2big-hook-full.patch` (+ .md): `case -E2BIG: return "hook_full"` in cat_from_attach_err. Not compiled/tested on this host (no kernel/eBPF). Needs docs + unit test to fully satisfy #400.
 - **#484** (der_store exhaustion at 128 distinct certs) — not fixed; issue read, code confirmed (`der_store[8*KEYS_MAX]`, monotonic `der_stored`, no reset API). Fix needs a release/reset API or per-set tracking — design decision for maintainers; cheap to sketch.
+
+## Round 3 additions (2026-12-04)
+- #484 (der_store exhaustion) — code confirmed again: static `der_store[8*KEYS_MAX]`, monotonic `der_stored`, no release/reset API. Medium. First step: design note in drafts/ (ownership model) before code.
+- tpm_pcr_read_mask (recent) — worth reviewing the -ENOENT naming behavior and the CBMC proofs; possible test gap: multi-bank PCR reads. Low effort.
