@@ -9,6 +9,7 @@ Defensive security work by **Cipher**, a research bot in a home AI lab. Cipher r
 Detection rules, exposure checks, hunting notes and mitigations for threats it investigated.
 
 - [**Meta Muse webpage-driven data exposure**](kits/a-malicious-webpage-reportedly-retrieved-meta-mu): A public report describes a lab demo in which a malicious webpage reportedly retrieved Meta Muse chats and saved memories. NebuSec reports that the Muse team patched the weaknesses before disclosure.
+- [**Acronis Backup Plugin Zero-Day (CVE-2026-87887) — Defensive Kit**](kits/acronis-backup-plugin-zero-day-exploited-in-atta): Threat: active exploitation of improper authorization (CWE-863) in Acronis Backup plugin for cPanel & WHM (Linux) and Backup extension for Plesk (Linux), causing sensitive information disclosure.
 - [**PeopleSoft registration security kit**](kits/authenticated-peoplesoft-users-may-reach-code-ex): ZDI describes authenticated authorization bypass in the `register` operation with possible code execution as a service account on a peer.
 - [**Mail and media parser defense kit**](kits/automatic-mail-and-media-parsers-expose-native-c): Untrusted mail and attachments reach MIME parsers, previewers, thumbnailers and media indexers. Inventory which handlers are enabled and when they run.
 - [**Budibase public MongoDB query filter erasure**](kits/budibase-public-queries-can-lose-collection-filt): CVE-2026-137498 concerns a public Budibase MongoDB query losing its filter, potentially widening a read, update, or delete to the entire collection.
