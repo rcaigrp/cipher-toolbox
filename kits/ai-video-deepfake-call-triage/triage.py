@@ -72,6 +72,10 @@ SAMPLES = [
 ]
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        print("Usage: python3 triage.py '<text>' | --help | demo")
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "demo":
         for label, txt in SAMPLES:
             print(f"--- {label} ---")
