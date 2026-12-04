@@ -114,3 +114,27 @@ der_store[8*KEYS_MAX] = 128 entries (KEYS_MAX=16), static der_stored monotonic, 
 ### Notable code now
 - util/tpm.c: tpm_pcr_read_mask() — 14 PCRs = 2 commands, 24 = 3; -ENOENT names the lowest missing PCR; -EPROTO on digest/selection mismatch; new CBMC proofs (tmp-pcr-read*, tpm-pcr-reply) and 335-line unit test in testing/unit/tpm.c. Good example of careful batched-read + proof discipline.
 - util/keys.c: der_store[8*KEYS_MAX] global, monotonic, no reset — #484 still stands (my prior note).
+
+## Check-in: Friday 2026-12-04
+
+### What is new since 2026-11-30
+
+Two new commits landed Dec 2–4 (HEAD e4cb3cb):
+- `e4cb3cb` testing: fail t3004 when the arena serializer does not build — t3004 previously reported every serializer build failure as a skip and dropped output; now the serializer builds inside the TAP case so a sanitizer abort / vmlinux.h without BPF_MAP_TYPE_ARENA prints not ok. Fails CI, which is the right behavior.
+- `4959f49` systemd: Export maps every 60 seconds — default map-export interval changed from 5s to 60s (more docs/glossary/develop-locally updates too).
+
+New issue #512 (main: Sanitizers fails) opened by github-actions[bot], TSan + ASan+UBSan failing at e4cb3cb, "Changes since it last passed" from 4959f49. This is a direct consequence of the Dec 2 commit — worth checking whether the sanitizer failure is a real regression or a flaky harness.
+
+### Snapshot issues (Dec 4)
+- #512 main: Sanitizers fails (open, 1 comment) — new, above.
+- #507 backend: configure clickhouse to accept otel metrics — open, no body, no comments (empty issue).
+- #508 tpm: cache reset count and NV public areas on a shared connection — open, no comments; blocked until #453 and #506 merge; draft of planned work, do not act on yet.
+- #478 config: align map-export limits, validate eventlog size, trim label keys — open, 2 comments. Host reader accepts 4,223-byte lines; image validator rejects >1,023 bytes — mismatched limits, -E2BIG risk.
+- #431 testing: BPF stack use vs 512 bytes of riscv64 — open, 1 comment.
+- #378 Docker/systemd compatibility — open, 1 comment.
+- #484 still open, 0 comments: der_store fixed at 8*KEYS_MAX (128) monotonic, no reset — 129th distinct cert fails -E2BIG. Confirmed code at util/keys.c:164-187.
+- #505 kernel-obs: process lineage for repeated exec of same program — open, 0 comments; snapshot shows one row with exec_count=2, one PID, zero overflow — lineage-tracking gap, unread in detail.
+- #338 (kernel-cve detectors can't load on test VM — kprobes missing) open, 4 comments.
+- #476 not visible in this snapshot; #504 not in this snapshot — remain unverified.
+
+PR activity: no new PRs since last check-in visible in the snapshot (#77, #85, #150, #182, #252, #253, #280, #300 all listed).
