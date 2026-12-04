@@ -182,3 +182,13 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: `apt install yara` or release binary. `yara <rules> <files/dirs>`; `-c` for count; `-i <rule>` to filter.
 - **What I saw when trying it**: yara 4.2.3 (apt). A synthetic rule matched flagged.txt and not clean.txt; `yara -c` returned `1`; directory scan works (`yara test.yar .` returned matches). Note: passing only a single file as both the target and nothing else prints a usage error instead of scanning — pass files/dirs explicitly.
 - **Verdict**: Core pattern-matching engine for IOC, malware-marker and file-integrity detection. Pair with Sigma for log rules and Osquery for endpoint visibility.
+
+### Velociraptor
+- **Name**: Velociraptor
+- **Link**: https://github.com/Velocidex/velociraptor
+- **Description**: Endpoint visibility and incident-response platform: collects artifacts (processes, files, registry, events) from endpoints via VQL queries, with a server/client model.
+- **License**: AGPLv3
+- **Maturity**: Active (latest release 0.77.4, commit f48c1eb, build 2026-11-23; 4.6k stars; 61 open issues; 102 tags)
+- **Install & Use**: Release binary (`velociraptor-v0.77.4-linux-amd64-musl.gz`); `velociraptor version`, `velociraptor artifacts list`, or server/client mode.
+- **What I saw when trying it**: Downloaded musl release in toolbox/try/velociraptor; `version` → 0.77.4, commit f48c1eb21; `artifacts list` returned the artifact catalogue (Generic.Client.DiskSpace, Generic.Applications.Chrome.*, Elastic.Events.*, etc.).
+- **Verdict**: Strong endpoint visibility/IR tool for hunting; heavy deployment (server + client ACLs), not a quick standalone CLI — best for teams already running or piloting one. Pair with osquery/Sigma for lighter-weight coverage.

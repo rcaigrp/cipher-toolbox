@@ -17,3 +17,4 @@
 - try
 - secret-sweep
 - yara
+- velociraptor
