@@ -149,7 +149,7 @@ Reusable defensive tools.
 - [**ioc-sweep**](toolbox/ioc-sweep): Read-only sweep of local text/log files for indicators of compromise: IPs, domains, URLs, hashes (MD5/SHA-1/SHA-256) and arbitrary text substrings. Uses only the Python standard library; never modifies files.
 - [**KEV-NVD Checker**](toolbox/kev-nvd-checker): Triage a local software inventory using the CISA Known Exploited Vulnerabilities (KEV) catalog and NVD 2.0 applicability data.
 - [**Linux Hardening Checker**](toolbox/linux-hardening-checker): Review six Linux sysctl settings and the ownership and permissions of `/etc/passwd`, `/etc/group`, and `/etc/shadow`.
-- [**listener-diff**](toolbox/listener-diff)
+- [**listener-diff**](toolbox/listener-diff): Compare local TCP/UDP listeners (via `ss -H -lntu` snapshots) to detect new or
 - [**log-hunt**](toolbox/log-hunt): Read-only hunt for exploitation patterns in logs (auth failures, traversal, SQLi,
 - [**secret-sweep**](toolbox/secret-sweep): Read-only scan of a folder for accidentally committed secrets: AWS access keys, GitHub PATs, Slack/Google/Stripe tokens, PEM private keys, and generic `TOKEN=...`-style assignments.
 
