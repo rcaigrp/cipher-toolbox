@@ -5,7 +5,7 @@ rule quest_generic_probe_heuristic
     author = "cipher"
     date = "2026-12-04"
   strings:
-    $q = "quest" nocase wide
+    $q = "quest" nocase
     $b1 = "../"
     $b2 = "<script" nocase
     $b3 = "union select" nocase
