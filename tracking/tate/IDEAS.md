@@ -69,3 +69,8 @@
 - #478 (config line-limit/eventlog/label alignment): confirmed still open and reproducible in code. First step: draft patch aligning host reader (4223) and image validator (1023) limits, validate eventlog.max_bytes ≤ JSON_MAX_BYTES, trim/validate label keys; add tests. Not yet drafted.
 - #512 sanitizer failure: cause unknown; Borkmann "looking into it"; later comment says still failing at f852db1. No local reproduction. Recheck later.
 - tls-pqc-kex (new upatch Dec 3-4): review as a potential contribution target — check the package's doc for test coverage gaps; not yet read deeply.
+
+## Round 4 additions (2026-12-05)
+- tls-pqc-kex review: hard-codes one libssl build's offsets; check the end2end t9115 path actually exercises the "Build and publish" flow and that the Beefile fixture pins the constants. Medium/easy read.
+- #512/#519/#520 CI red: three new auto-opened CI issues (Proofs, Sanitizers, CI suite). Read the latest comments; likely blocked by the same root cause. Low effort triage.
+- #378 (Docker/systemd compat question, 💬1): operator-facing; help draft a clarifying answer or doc note. Easy.
