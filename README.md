@@ -123,6 +123,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**class-oom**](kits/class-oom)
 - [**Class: Out-of-Bounds Read**](kits/class-out-of-bounds-read): This kit contains detection rules, a check script, and foresight analysis for the out-of-bounds read vulnerability class.
 - [**Class: Path / identity confusion (container vs application)**](kits/class-path-confusion): Detection kit for the class where the action the app dispatches on is derived from the raw request path instead of the path the container/proxy decoded and normalized.
+- [**Class: Unauthenticated / weakly-authenticated flaws in PLC/ICS runtime online-service interfaces**](kits/class-plc-runtime-online-services): Embedded/safety-critical runtimes (CODESYS Control, and by analogy other PLC/SCADA runtime stacks and their "online" protocol/engineering interfaces) parse network packets with memory-unsafe code (CWE-787 OOB write,…
 - [**Predictable randomness in security tokens**](kits/class-randomness): Use this kit to review Perl code for weak randomness references and hunt for unusual token issuance or redemption activity.
 - [**Remote Code Execution (RCE) Class Analysis Kit**](kits/class-rce): This kit provides analysis and detection resources for the Remote Code Execution vulnerability pattern.
 - [**ReDoS defense kit**](kits/class-rl): `FORESIGHT.md` documents the vulnerability class, review targets, early warning signs, hardening, and two Splunk hunts.
