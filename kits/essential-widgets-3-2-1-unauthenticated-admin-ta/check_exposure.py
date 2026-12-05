@@ -25,7 +25,16 @@ def version(path):
         if match:
             return match.group(1)
 
+USAGE = """Usage: check_exposure.py [--help]
+Read-only local inventory for Essential Widgets CVE-2026-142685.
+Scans . and $HOME for wp-content/plugins/essential-widgets, reports the
+version and a REVIEW REQUIRED / VERSION OUTSIDE RANGE / NO INSTALL verdict."""
+
 def main():
+    import sys
+    if any(a in ("-h","--help") for a in sys.argv[1:]):
+        print(USAGE)
+        return
     installs = find_plugins()
     issues = []
     print("Essential Widgets local exposure check (read-only)")
