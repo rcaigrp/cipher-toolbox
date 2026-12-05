@@ -103,6 +103,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Class: Improper authorization in management/backup extension planes (CWE-863)**](kits/class-backup-plane-authz): Backup/monitoring/management plugins bolted onto control planes (cPanel & WHM, Plesk, hosting control panels) ship with inconsistent authorization on their endpoints: authentication is present but authorization…
 - [**Out-of-bounds reads in untrusted-input parsers**](kits/class-bleed): Read [FORESIGHT.md](FORESIGHT.md) for the advisory evidence, review targets and containment priorities. Run `python3 check_exposure.py` for a read-only inventory of selected Debian packages and tools on PATH.
 - [**Capability Check Bypass in Scripting Engines: A Persistent Vulnerability Class**](kits/class-capability-bypass): Capability check bypasses in scripting engines represent a persistent vulnerability class where applications fail to properly enforce authorization controls when executing code through scripting interfaces.
+- [**CI/CD and backup-plane auth-bypass class kit**](kits/class-cicd-auth): Read-only exposure check and one behavioral detection for the auth-bypass class
 - [**Command Injection Detection Kit**](kits/class-command-injection): This kit provides tools and techniques for detecting command injection vulnerabilities in systems.
 - [**Isolation failures in document conversion**](kits/class-converter-isolation): Upload previews, thumbnails, and attachment rendering can hand untrusted files to interpreters that inherit the conversion worker’s operating-system permissions.
 - [**Unauthenticated RCE in Drupal installer**](kits/class-cve-2026-132165): The Drupal installer is a critical component that allows for the setup and configuration of a new Drupal site.
@@ -120,6 +121,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Krita File Parsing Vulnerabilities - Class-wide Defense Kit**](kits/class-krta): This kit provides defensive measures against the pattern of file parsing vulnerabilities found in Krita.
 - [**Legacy ASP.NET exposure review**](kits/class-legacy-aspnet): Run `./check_exposure.sh --help` for usage. Run `./check_exposure.sh /path/to/project` to scan local project files, or omit the directory to scan the current directory. The checker reads files without modifying them.
 - [**class-lua-use-after-free**](kits/class-lua-use-after-free)
+- [**class-mgmt-plane-authz**](kits/class-mgmt-plane-authz)
 - [**Class: Missing authorization in REST/config-management APIs**](kits/class-missing-authz): Detects auth gaps where an endpoint authorizes the container but not the referenced object.
 - [**class-oob**](kits/class-oob)
 - [**Out-of-Bounds Reads in Parsers: A Persistent Vulnerability Class**](kits/class-oob-read): Out-of-bounds (OOB) reads are a class of vulnerability where an application reads memory beyond the intended buffer boundaries. This can happen in parsers, particularly when handling malformed or crafted input.

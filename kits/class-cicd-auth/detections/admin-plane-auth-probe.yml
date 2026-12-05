@@ -1,0 +1,26 @@
+title: CI/CD or backup admin-plane auth bypass probe attempts
+status: experimental
+logsource:
+  category: webserver
+  product: generic
+detection:
+  selection_admin_path:
+    cs-uri-path|contains:
+      - "/admin"
+      - "/api/admin"
+      - "/api/v1/admin"
+      - "/rest/admin"
+      - "/backup"
+      - "/restore"
+      - "/agent"
+      - "/registration"
+      - "/services/rest"
+  selection_bad_auth:
+    cs-action|contains:
+      - "authentication"
+      - "authorization"
+      - "403"
+      - "401"
+  condition: selection_admin_path and selection_bad_auth
+falsepositives: Normal failed-login volume from scanning.
+level: high
