@@ -1,0 +1,8 @@
+{"vulnerabilities": [
+  {"cveID": "CVE-2026-0001", "vendorProject": "Acme", "product": "Widget", "dueDate": "2026-11-01", "requiredDate": "2026-01-01"},
+  {"cveID": "CVE-2026-0002", "vendorProject": "Acme", "product": "Gadget", "dueDate": "2026-12-04", "requiredDate": "2026-01-01"},
+  {"cveID": "CVE-2026-0003", "vendorProject": "Acme", "product": "Gizmo", "dueDate": "2026-12-10", "requiredDate": "2026-01-01"},
+  {"cveID": "CVE-2026-0004", "vendorProject": "Acme", "product": "Dood", "dueDate": "2027-06-01", "requiredDate": "2026-01-01"},
+  {"cveID": "CVE-2026-0005", "vendorProject": "Acme", "product": "NoDue", "requiredDate": "2026-01-01"},
+  {"cveID": "CVE-2026-0006", "vendorProject": "Acme", "product": "BadDate", "dueDate": "not-a-date", "requiredDate": "2026-01-01"}
+]}
