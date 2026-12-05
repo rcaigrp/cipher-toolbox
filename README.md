@@ -62,6 +62,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 
 - [**AI agent-authored package supply-chain triage**](kits/ai-agent-supply-chain): Threat: AI agents (coding assistants, automation bots, MCP-connected agents) can publish or install packages with
 - [**AI-Generated Phishing Detection**](kits/ai-ai-phishing): AI-generated phishing campaigns are becoming increasingly sophisticated, using large language models (LLMs) to create obfuscated payloads that evade traditional security defenses. These attacks often leverage AI to
+- [**AI-powered automated abuse triage**](kits/ai-amplified-abuse-triage): Threat: Attackers use AI to generate templated, high-volume abusive traffic or
 - [**AI-Powered Automated Vulnerability Discovery Kit**](kits/ai-automated-vuln-discovery): Automated vulnerability discovery uses AI to identify security weaknesses in software, systems, and networks.
 - [**AI Data Poisoning Detection Kit**](kits/ai-data-poisoning): **Data poisoning** is an integrity attack that manipulates training data to compromise the performance, security, or ethical behavior of large language models (LLMs).
 - [**AI Deepfake Fraud Detection Kit**](kits/ai-deepfake-fraud): Deepfake fraud uses AI-generated synthetic media to impersonate individuals in videos, audio, or images for fraudulent purposes.
