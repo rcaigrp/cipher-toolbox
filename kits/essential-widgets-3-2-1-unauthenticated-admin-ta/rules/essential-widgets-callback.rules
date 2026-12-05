@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"ET CVE-2026-142685 Essential Widgets topic_count_scale_callback"; flow:established,to_server; http.uri; content:"topic_count_scale_callback"; nocase; classtype:web-application-attack; sid:2026142685; rev:1;)
