@@ -1,0 +1,14 @@
+title: Quest Service Listening on Network Interface
+id: 8f2b7f1e-0000-4000-8000-aaaaaaaaaaaa
+status: experimental
+description: Detects Quest-related services listening on non-loopback interfaces. Heuristic - no IOCs exist for ZDI-CAN-34047 yet.
+logsource:
+  category: network_connection
+detection:
+  selection:
+    Image|contains: "quest"
+  filter:
+    DestinationPort: 443
+  condition: selection and not filter
+falsepositives: []
+level: high

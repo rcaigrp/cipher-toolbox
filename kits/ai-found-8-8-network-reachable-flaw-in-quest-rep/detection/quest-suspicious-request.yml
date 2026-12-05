@@ -1,0 +1,13 @@
+title: Quest Service Suspicious Inbound Request
+id: 8f2b7f1e-0000-4000-8000-bbbbbbbbbbbb
+status: experimental
+description: Heuristic hunt for malformed/oversized requests to Quest services. No signatures from the vendor yet.
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri|contains: "quest"
+    cs-uri|re: '(%00|\.\./|<script|union\s+select|admin/config)'
+  condition: selection
+falsepositives: []
+level: medium

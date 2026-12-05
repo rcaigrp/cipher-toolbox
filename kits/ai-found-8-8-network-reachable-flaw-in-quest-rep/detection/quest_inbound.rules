@@ -1,0 +1,2 @@
+alert tcp any any -> any any (msg:"QUEST-CAN-34047 heuristic inbound suspicious request"; flow:to_server,established; content:"quest"; nocase; content:"../"; nocase; content:"union select"; nocase; classtype:web-application-attack; sid:10034047; rev:1;)
+alert tcp any any -> any any (msg:"QUEST-CAN-34047 heuristic oversized payload"; flow:to_server,established; dsize:>10000; content:"quest"; nocase; classtype:web-application-attack; sid:10034048; rev:1;)
