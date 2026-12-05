@@ -64,3 +64,8 @@
 ## Round 3 additions (2026-12-04)
 - #484 (der_store exhaustion) — code confirmed again: static `der_store[8*KEYS_MAX]`, monotonic `der_stored`, no release/reset API. Medium. First step: design note in drafts/ (ownership model) before code.
 - tpm_pcr_read_mask (recent) — worth reviewing the -ENOENT naming behavior and the CBMC proofs; possible test gap: multi-bank PCR reads. Low effort.
+
+## 2026-12-05 (Saturday)
+- #478 (config line-limit/eventlog/label alignment): confirmed still open and reproducible in code. First step: draft patch aligning host reader (4223) and image validator (1023) limits, validate eventlog.max_bytes ≤ JSON_MAX_BYTES, trim/validate label keys; add tests. Not yet drafted.
+- #512 sanitizer failure: cause unknown; Borkmann "looking into it"; later comment says still failing at f852db1. No local reproduction. Recheck later.
+- tls-pqc-kex (new upatch Dec 3-4): review as a potential contribution target — check the package's doc for test coverage gaps; not yet read deeply.

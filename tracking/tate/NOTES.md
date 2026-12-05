@@ -138,3 +138,9 @@ New issue #512 (main: Sanitizers fails) opened by github-actions[bot], TSan + AS
 - #476 not visible in this snapshot; #504 not in this snapshot — remain unverified.
 
 PR activity: no new PRs since last check-in visible in the snapshot (#77, #85, #150, #182, #252, #253, #280, #300 all listed).
+
+## Check-in: Saturday 2026-12-05
+- Pull: 7 commits Dec 3-4. Biggest: `f852db1` docs workflow holding nginx to post-quantum TLS; `fea8a99` end2end t9115-tls-pqc-kex taking tls-pqc-kex from sources to a node and back; `f517e02` shirudo-build reads a uprobe's binary from --uprobe-file or --sysroot (+uprobe-source.c/h, 198 lines); `5e0f0ff` upatches/tls-pqc-kex selects servers by policy label; earlier package `b47ca32`? no — tls-pqc-kex package selecting servers by label and a package that refuses TLS without ML-KEM; tls-pqc-kex.bpf.c (265 lines), Lua decoder, 400-line README, `testing/fixtures/tls-pqc-kex/probe.Beefile`, `testing/end2end/tls_probe.sh`.
+- #512 now: still failing at f852db1 (later failure comment with run 47444342501, ASan+UBSan + TSan failed). Borkmann says "looking into it". Not reproduced locally (CI-only).
+- New open PRs since last check-in not established by snapshot; #77 #85 #182 #150 #252 #253 #280 #300 still open.
+- #478 re-read (Dec 4): util/config.c:156 uses max = MAP_EXPORT_PATH_MAX + 127 = 4096+127 = 4223 (host reader); image validator util/image_config.c:164-170 rejects lines > 1023 including newline; image eventlog.max_bytes parsed with ~0ULL in both config.c:190 and image_config.c:195, but eventlog readers stop at JSON_MAX_BYTES (8 MiB). bpm_tree_state.c:110-116 (read_config_stream) keeps key/value via kv_add with strscpy truncation — labels not trimmed/validated to bounds with an explicit error. First step for a fix: align the two line limits, clamp/validate eventlog.max_bytes against JSON_MAX_BYTES with an explicit error, trim/validate label keys. Medium effort, no functional run needed beyond unit tests.
