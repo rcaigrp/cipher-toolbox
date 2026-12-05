@@ -112,6 +112,13 @@ def triage(path, llm_url=None):
     return {"events": len(events), "score": round(final,1), "risk": classify(final),
             "mode": mode, "findings": findings}
 
+def usage():
+    print("Usage: python3 triage.py <events.jsonl>", file=sys.stderr)
+    print("Reads a JSONL feed (src_ip, ts, type, path, external, telemetry_gap) and prints a risk-triage JSON report.", file=sys.stderr)
+    print("Env: LLM_URL (default http://127.0.0.1:8080/v1); rules-only if unreachable.", file=sys.stderr)
+
 if __name__ == "__main__":
-    path = sys.argv[1] if len(sys.argv) > 1 else "samples/benign.jsonl"
-    print(json.dumps(triage(path), indent=2))
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        usage()
+        sys.exit(0 if (len(sys.argv) >= 2 and sys.argv[1] in ("-h","--help")) else 2)
+    print(json.dumps(triage(sys.argv[1]), indent=2))
