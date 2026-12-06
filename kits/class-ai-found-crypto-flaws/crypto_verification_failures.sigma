@@ -1,0 +1,15 @@
+title: Repeated crypto verification/algorithm failure from a client/source
+status: experimental
+logsource:
+    category: network
+detection:
+    sel:
+        message|contains:
+            - 'signature verification failed'
+            - 'certificate validation failed'
+            - 'algorithm negotiation'
+            - 'handshake_failure'
+    condition: sel | count() by source_ip > 20
+falsepositives:
+    - Legit misconfigured clients — verify before blocking
+level: high
