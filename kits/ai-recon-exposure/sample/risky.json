@@ -1,0 +1,4 @@
+{"organization":"example-co","assets":[
+  {"name":"public-api","kind":"api","exposed_publicly":true,"auth_required":false,"rate_limited":false,"ssl_valid":"unknown","known_creds_in_repo":true,"version_disclosed":true},
+  {"name":"old-internal-tool","kind":"web","exposed_publicly":true,"auth_required":"unknown","rate_limited":"unknown","ssl_valid":"unknown","known_creds_in_repo":"unknown","version_disclosed":"unknown"}
+],"org_signals":{"executive_emails_in_public_profiles":true,"press_release_tech_stack_disclosed":true}}

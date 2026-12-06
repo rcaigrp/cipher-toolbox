@@ -1,0 +1,4 @@
+{"organization":"example-co","assets":[
+  {"name":"web-app","kind":"web","exposed_publicly":true,"auth_required":true,"rate_limited":true,"ssl_valid":true,"known_creds_in_repo":false,"version_disclosed":false},
+  {"name":"internal-api","kind":"api","exposed_publicly":false,"auth_required":true,"rate_limited":true,"ssl_valid":true,"known_creds_in_repo":false,"version_disclosed":false}
+],"org_signals":{"executive_emails_in_public_profiles":false,"press_release_tech_stack_disclosed":false}}
