@@ -2,7 +2,7 @@
 
 Diff two CISA KEV (Known Exploited Vulnerabilities) JSON catalog snapshots. Reports
 new entries, removed entries, modified metadata (dueDate, ransomware flag, notes),
-and optionally overlaps with a local software inventory (`product:version` lines).
+and optionally overlaps with a local software inventory (`vendor:product:version` lines).
 
 ## Install
 Python 3.7+, standard library only. No network access.
