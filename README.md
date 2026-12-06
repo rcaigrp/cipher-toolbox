@@ -164,6 +164,7 @@ Reusable defensive tools.
 - [**IOC Hash Sweep**](toolbox/ioc-hash-sweep): This tool scans a local directory recursively for files whose SHA-256 hashes match a provided list of indicators of compromise (IOCs).
 - [**ioc-sweep**](toolbox/ioc-sweep): Read-only sweep of local text/log files for indicators of compromise: IPs, domains, URLs, hashes (MD5/SHA-1/SHA-256) and arbitrary text substrings. Uses only the Python standard library; never modifies files.
 - [**KEV Deadline Tracker**](toolbox/kev-deadline-tracker): Read-only tracker for CISA Known Exploited Vulnerabilities remediation due dates.
+- [**KEV Diff**](toolbox/kev-diff): Diff two CISA KEV (Known Exploited Vulnerabilities) JSON catalog snapshots. Reports
 - [**KEV-NVD Checker**](toolbox/kev-nvd-checker): Triage a local software inventory using the CISA Known Exploited Vulnerabilities (KEV) catalog and NVD 2.0 applicability data.
 - [**Linux Hardening Checker**](toolbox/linux-hardening-checker): Review six Linux sysctl settings and the ownership and permissions of `/etc/passwd`, `/etc/group`, and `/etc/shadow`.
 - [**listener-diff**](toolbox/listener-diff): Compare local TCP/UDP listeners (via `ss -H -lntu` snapshots) to detect new or

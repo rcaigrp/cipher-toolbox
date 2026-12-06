@@ -11,6 +11,7 @@
 - ioc-hash-sweep
 - ioc-sweep
 - kev-nvd-checker
+- kev-diff
 - linux-hardening-checker
 - listener-diff
 - log-hunt

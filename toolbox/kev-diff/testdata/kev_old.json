@@ -1,0 +1,4 @@
+{"vulnerabilities":[
+ {"cveID":"CVE-2026-0001","vendorProject":"Acme","product":"Widgets","vulnerabilityName":"X","dateAdded":"2026-01-01","dueDate":"2026-02-01","knownRansomwareCampaignUse":"Known","notes":"a"},
+ {"cveID":"CVE-2026-0002","vendorProject":"Beta","product":"Gadgets","vulnerabilityName":"Y","dateAdded":"2026-01-02","dueDate":"2026-02-02","knownRansomwareCampaignUse":"Unknown","notes":"b"}
+]}
