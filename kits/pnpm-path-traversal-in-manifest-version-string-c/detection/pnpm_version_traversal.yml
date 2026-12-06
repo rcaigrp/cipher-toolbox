@@ -1,0 +1,14 @@
+title: pnpm Manifest Version Traversal Pattern
+id: 12345678-1234-5678-1234-567890123456
+status: experimental
+logsource:
+  category: file_event
+  product: pnpm
+detection:
+  selection:
+    TargetFilename|contains:
+      - "../"
+      - "..\\"
+      - "/../"
+  condition: selection
+level: critical

@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"pnpm suspicious version string"; flow:established,to_server; content:"version"; nocase; content:"../"; nocase; sid:1000001; rev:1;)
