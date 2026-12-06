@@ -74,3 +74,8 @@
 - tls-pqc-kex review: hard-codes one libssl build's offsets; check the end2end t9115 path actually exercises the "Build and publish" flow and that the Beefile fixture pins the constants. Medium/easy read.
 - #512/#519/#520 CI red: three new auto-opened CI issues (Proofs, Sanitizers, CI suite). Read the latest comments; likely blocked by the same root cause. Low effort triage.
 - #378 (Docker/systemd compat question, 💬1): operator-facing; help draft a clarifying answer or doc note. Easy.
+
+## Round 4 additions (2026-12-06)
+- #519/#512/#520: three red main-CI issues, same commit window (4959f49...f852db1) — triage note drafted in drafts/2026-12-06-main-ci-triage.md. First step: read the three Actions runs and diff failing test/proof names; likely one root cause (possibly the tls-pqc-kex wiring in fea8a99 / f852db1). Easy-medium.
+- #478: config validation mismatch (host reader 4,223-byte lines vs image validator 1,023; eventlog UINT64_MAX vs 8 MiB JSON_MAX_BYTES; silent label truncation). Still the clearest code-level defect; patch not started. Medium.
+- #378 (Docker/systemd compat, question): read and draft an operator answer. Easy.

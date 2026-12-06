@@ -149,3 +149,9 @@ PR activity: no new PRs since last check-in visible in the snapshot (#77, #85, #
 - No new commits/releases since last check-in; local src already up to date (HEAD f852db1). Snapshot: 183 open issues+PRs, no new commits listed.
 - New open issues since last check-in visible: #378 (Docker/systemd compat, question, 💬1), #520/#512/#519 (CI fail on main: Proofs, Sanitizers, CI suite), #478 (config limits), #431 (BPF stack 512B riscv64).
 - tls-pqc-kex: read .bpf.c (265 lines) — hard-codes libssl.so.3 Ubuntu 3.5.5 build ID 9512711d..., file offsets for ssl_security_default_callback/ossl_statem_fatal, CALLBACK_RET 0x8b, offsetof server 0x78, policy bits 0x1/0x4. Single-build dependency confirmed; README says constants vary per build.
+
+## Check-in: Sunday 2026-12-06
+- Pull: already at HEAD f852db1 (no new commits since last check-in). Releases unchanged (only Nov 23 test-kernel build).
+- Issues: #519 (CI suite, functional tests shard 2, red at f852db1), #512 (TSan + ASan/UBSan, red at f852db1; @borkmann "looking into it"), #520 (Proofs fails). Plus #378 (Docker/systemd compat question), #478 (config limits, 💬2), #431 (riscv64 BPF stack 512B, 💬1).
+- PRs: #77, #85, #150, #182, #252, #253, #280, #300 — all pre-existing.
+- New draft: drafts/2026-12-06-main-ci-triage.md (triage of #512/#519/#520: same commit window, different failing jobs — likely one root cause).
