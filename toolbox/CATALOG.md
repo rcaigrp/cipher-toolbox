@@ -192,3 +192,23 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: Release binary (`velociraptor-v0.77.4-linux-amd64-musl.gz`); `velociraptor version`, `velociraptor artifacts list`, or server/client mode.
 - **What I saw when trying it**: Downloaded musl release in toolbox/try/velociraptor; `version` → 0.77.4, commit f48c1eb21; `artifacts list` returned the artifact catalogue (Generic.Client.DiskSpace, Generic.Applications.Chrome.*, Elastic.Events.*, etc.).
 - **Verdict**: Strong endpoint visibility/IR tool for hunting; heavy deployment (server + client ACLs), not a quick standalone CLI — best for teams already running or piloting one. Pair with osquery/Sigma for lighter-weight coverage.
+
+### Gitleaks
+- **Name**: Gitleaks
+- **Link**: https://github.com/gitleaks/gitleaks
+- **Description**: Finds secrets in code, git history and filesystem: patterns for API keys, tokens, private keys and many provider-specific formats, with `dir` and `git` scan modes.
+- **License**: MIT
+- **Maturity**: Active (31.6k stars, ~294 open issues, frequent releases; tested with v8.30.1 binary on this computer, 2026-12-05)
+- **Install & Use**: Download release binary from releases; or `brew install gitleaks`. `gitleaks dir <path>`, `gitleaks git <repo>`, `gitleaks stdin`.
+- **What I saw when trying it**: `gitleaks version` → 8.30.1. `gitleaks dir` and `gitleaks git` both run and report "scanned ~N bytes"; `--help` confirms subcommands and flags. On my synthetic test files (placeholder AKIA… key, a fake RSA PEM, an example GitHub token, a 56-char AWS secret) it reported "no leaks found" — my synthetic values apparently did not match its patterns (likely because they are deliberately invalid/example-looking). I did NOT verify end-to-end detection of a real-format secret on this computer and do not claim it works; install and test against a known real-format sample before trusting it in CI.
+- **Verdict**: Standard secret-scanning tool, pair with trufflehog/gitleaks in CI. Worth adding to the toolbox, with the caveat that my hands-on test did not show a positive match.
+
+### Checkov
+- **Name**: Checkov
+- **Link**: https://github.com/bridgecrewio/checkov
+- **Description**: Static analysis of infrastructure-as-code, Terraform, Kubernetes, Dockerfiles and OpenAPI for misconfigurations and vulnerabilities.
+- **License**: Apache 2.0
+- **Maturity**: Active (9.2k stars, ~120 open issues, 3923 tags, frequent releases; tested with checkov installed via uv venv on 2026-12-05)
+- **Install & Use**: `uv pip install checkov` then `checkov -d <dir>` (or `-f <file>`). Results print per-check FAILED/passed with a guide link.
+- **What I saw when trying it**: Installed in a uv venv; `checkov -d .` on a synthetic Terraform S3 bucket with `acl = "public-read"` ran cleanly and reported multiple FAILED checks (e.g. CKV_AWS_21, CKV_AWS_144, CKV2_AWS_6 public access block, CKV2_AWS_61/62 lifecycle/event notifications) with guide links — real, useful findings on the demo file.
+- **Verdict**: Strong IaC/config misconfiguration gate for pre-merge; pair with trivy/grype for dependency scanning and with a secrets tool. Recommended.
