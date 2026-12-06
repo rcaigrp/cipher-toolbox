@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Read-only exposure check (own computer only): flag hand-rolled crypto / legacy algorithms / obsolete config in config and code."""
 import os, re, sys
+if len(sys.argv) == 2 and sys.argv[1] in ("-h","--help"):
+    print(__doc__)
+    print("usage: check_crypto_exposure.py [path ...]")
+    sys.exit(0)
 roots = sys.argv[1:] or ["."]
 pats = {
     "hand-rolled md5/sha1": re.compile(r"\b(md5|sha1)\s*\(", re.I),
