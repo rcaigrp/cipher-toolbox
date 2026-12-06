@@ -1,0 +1,4 @@
+alert http any any -> any any (msg:"CVE-2026-145672 LiteLLM callback key in body"; flow:established,to_server; http.method; content:"POST"; http.method; content:"standard_callback_dynamic_params"; http_client_body; sid:2026145672; rev:1;)
+alert http any any -> any any (msg:"CVE-2026-145672 LiteLLM callback key in body"; flow:established,to_server; http.method; content:"POST"; http.method; content:"gcs_path_service_account"; http_client_body; sid:2026145673; rev:1;)
+alert http any any -> any any (msg:"CVE-2026-145672 LiteLLM callback key in body"; flow:established,to_server; http.method; content:"POST"; http.method; content:"success_callback"; http_client_body; sid:2026145674; rev:1;)
+alert http any any -> any any (msg:"CVE-2026-145672 LiteLLM callback key in body"; flow:established,to_server; http.method; content:"POST"; http.method; content:"failure_callback"; http_client_body; sid:2026145675; rev:1;)

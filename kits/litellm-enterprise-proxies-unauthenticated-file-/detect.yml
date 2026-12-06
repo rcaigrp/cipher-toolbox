@@ -1,0 +1,18 @@
+title: LiteLLM Enterprise proxy callback-key abuse (CVE-2026-145672)
+id: 7d3f1a21-0000-4000-8000-000000000001
+status: experimental
+description: POST bodies to LiteLLM LLM routes containing callback keys associated with unauthenticated file-read abuse.
+logsource:
+  category: proxy
+  product: litellm
+detection:
+  selection:
+    body|contains:
+      - "standard_callback_dynamic_params"
+      - "gcs_path_service_account"
+      - "success_callback"
+      - "failure_callback"
+  condition: selection
+falsepositives:
+  - Legitimate proxy callbacks in trusted deployments (verify against config)
+level: high
