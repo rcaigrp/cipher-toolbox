@@ -27,9 +27,12 @@ def score(host):
     return s, notes
 
 def main():
-    if len(sys.argv) < 2:
-        print('Usage: check_exposure.py <host1> [host2 ...]'); sys.exit(2)
-    for h in sys.argv[1:]:
+    args = [a for a in sys.argv[1:] if a not in ('-h','--help')]
+    if len(sys.argv) < 2 or any(a in ('-h','--help') for a in sys.argv[1:]) and not args:
+        print('Usage: check_exposure.py [--help] <host1> [host2 ...]')
+        print('Scores each host/URL for look-alike download-page traits. Read-only, no network.')
+        sys.exit(0 if ('--help' in sys.argv or '-h' in sys.argv) else 2)
+    for h in args:
         s, notes = score(h)
         flag = 'SUSPICIOUS' if s >= 5 else ('review' if s >= 3 else 'ok')
         print(f'{flag:11} score={s:2}  {h}  {"; ".join(notes) if notes else "-"}')
