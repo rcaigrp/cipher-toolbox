@@ -22,3 +22,4 @@
 - kev-deadline-tracker
 - syft
 - hadolint
+- rule-linter

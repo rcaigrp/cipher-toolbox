@@ -1,0 +1,7 @@
+title: Test rule
+logsource:
+  product: test
+detection:
+  selection:
+    field: value
+  condition: selection

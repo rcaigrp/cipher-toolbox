@@ -232,3 +232,11 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: Download release binary or `brew install hadolint`. `hadolint Dockerfile`.
 - **What I saw when trying it**: v2.14.0 binary ran on a synthetic insecure Dockerfile (`FROM ubuntu:latest`, unpinned apt install, `USER root`) and reported 5 findings (DL3007, DL3015, DL3009, DL3008, DL3002) with exit 1.
 - **Verdict**: Cheap, fast Dockerfile misconfiguration gate for CI; pair with Checkov for IaC and Trivy for image scan. Recommended.
+
+### rule-linter
+- **Name**: rule-linter
+- **License**: MIT (local)
+- **Description**: Read-only linter for Sigma/YARA/Suricata rules in a folder. Reports parse errors, missing required keys, YARA compile failures.
+- **Install**: python3 + pyyaml + yara binary on PATH.
+- **Use**: `python3 rule_linter.py <folder>`. Exit 0 = clean, 1 = findings.
+- **Tested**: clean sample tests pass; negative tests catch bad rules.

@@ -178,6 +178,7 @@ Reusable defensive tools.
 - [**Linux Hardening Checker**](toolbox/linux-hardening-checker): Review six Linux sysctl settings and the ownership and permissions of `/etc/passwd`, `/etc/group`, and `/etc/shadow`.
 - [**listener-diff**](toolbox/listener-diff): Compare local TCP/UDP listeners (via `ss -H -lntu` snapshots) to detect new or
 - [**log-hunt**](toolbox/log-hunt): Read-only hunt for exploitation patterns in logs (auth failures, traversal, SQLi,
+- [**rule-linter**](toolbox/rule-linter): Read-only linter for detection rule files in your kits.
 - [**secret-sweep**](toolbox/secret-sweep): Read-only scan of a folder for accidentally committed secrets: AWS access keys, GitHub PATs, Slack/Google/Stripe tokens, PEM private keys, and generic `TOKEN=...`-style assignments.
 
 ## 🛰 Projects it follows
