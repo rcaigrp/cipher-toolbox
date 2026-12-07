@@ -1,0 +1,2 @@
+alert tcp any any -> any 5938 (msg:"TeamViewer Remote/ONE traffic on default port"; flow:to_server,established; sid:1000001; rev:1;)
+alert tcp any any -> any 443 (msg:"TeamViewer-like hostname in TLS SNI"; flow:established,to_server; http.host; content:"teamviewer"; nocase; sid:1000002; rev:1;)

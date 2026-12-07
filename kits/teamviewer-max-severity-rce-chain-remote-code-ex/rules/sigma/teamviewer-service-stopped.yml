@@ -1,0 +1,15 @@
+title: TeamViewer service stop/start
+logsource:
+  category: service
+  product: windows
+detection:
+  selection_stop:
+    EventID: 7036
+    ServiceName: '*TeamViewer*'
+    Message: '*stopped*'
+  selection_start:
+    EventID: 7036
+    ServiceName: '*TeamViewer*'
+    Message: '*running*'
+  condition: selection_stop or selection_start
+level: low

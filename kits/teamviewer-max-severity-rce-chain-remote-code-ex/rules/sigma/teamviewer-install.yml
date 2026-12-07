@@ -1,0 +1,9 @@
+title: TeamViewer install or update activity
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains: teamviewer
+  condition: selection
+level: medium
