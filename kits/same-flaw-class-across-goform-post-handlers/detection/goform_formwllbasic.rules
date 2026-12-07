@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"Edimax /goform/formWlbasic repeaterSSID injection attempt"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/goform/formWlbasic"; http.query; content:"repeaterSSID="; http.query; content:";"; content:"|0A|"; http.query; content:"|0D|"; within:200; classtype:web-application-attack; sid:2026120601; rev:1;)

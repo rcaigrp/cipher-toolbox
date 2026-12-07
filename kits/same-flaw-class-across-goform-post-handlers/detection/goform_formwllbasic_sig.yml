@@ -1,0 +1,16 @@
+title: Edimax /goform/formWlbasic repeaterSSID command-injection attempt
+id: 8c2f0a1e-0000-4000-8000-000000000001
+status: experimental
+description: Flags POST requests to /goform/formWlbasic with shell metacharacters in the repeaterSSID argument (CWE-74/77, CVE-2026-145770 / CVE-2026-9297).
+logsource:
+  category: webserver
+  product: generic
+detection:
+  selection:
+    cs-uri|contains: "/goform/formWlbasic"
+    cs-method: POST
+    cs-username|contains: "repeaterSSID="
+  filter_innocent:
+    cs-uri|contains: "repeaterSSID=[A-Za-z0-9_.-]"
+  condition: selection and not filter_innocent
+level: high
