@@ -172,3 +172,10 @@ CBMC OOM in upatch-writer-uprobes/kprobes since f517e02 (uprobe binary via --upr
 
 ### #527 analysis
 CI functional shard 2 red at f852db1 (run 47444342579); t6125 fails 3 cases; bundle lacks json-glib. Not touched between e4cb3cb and f852db1 per issue text. Draft at drafts/2026-12-06-issue-527-t6125-swtpm.md.
+
+## Check-in: Monday 2026-12-07
+- Pull: already up to date; origin/main at f852db1 (Dec 4). No commits since last check-in's snapshot beyond Dec 4. Releases: still only the Nov 23 test-kernel build (test-kernel-45212180772).
+- Snapshot: 8 new-ish open issues — #520 (main build Proofs fails, 💬2), #532 (docs: hold nginx to PQ TLS — include error when BUILD ID and libssl.so.3 differ), #528 (check-spdx GNU realpath dep), #527 (t6125 bundled swtpm can't start, guest lacks json-glib), #353 (IPv4 address from IPv6 socket not matched, 💬2), #522 (upatch-writer proofs OOMs since f517e021), #526 (signed attach metadata names no hook for fentry/fexit/lsm/tp_btf/fmod_ret), #525 (boot after TPM2_Shutdown(STATE) refused until TPM resets). PRs: #77, #85, #182, #150, #252, #253, #280, #300 (8 listed).
+- Checked #526 code path in tools/shirudo-build/package.c: attach_kind_from_section() falls back to UPATCH_ATTACH_RAW_TRACEPOINT for sections accepted by default_attach_section(); the signed metadata then names no real hook (fentry/fexit/lsm/tp_btf/fmod_ret). Draft fix sketch exists; needs semantics confirmation.
+- #532 (new) is a docs request on the "Hold nginx to post-quantum TLS" guide (Documentation/start/guides/post-quantum-tls.rst, added in f852db1): include the descriptive error when the target's libssl.so.3 BUILD ID differs from the operator's. One comment includes external links (ather-quantum.com) — flagging, not endorsing. Author is open to working on it; as template/draft only, we do not send anything.
+- No repro/CI results beyond the snapshot; CI state remains unverified.

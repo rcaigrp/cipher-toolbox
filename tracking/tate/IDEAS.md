@@ -86,3 +86,8 @@
 - #527 (t6125 json-glib) — Easy, analysis only. First step: inspect t6125 fixture bundle/deps. Draft in drafts/2026-12-06-issue-527-t6125-swtpm.md.
 - #353 (IPv4/IPv6 match) — Medium, unread. First step: read the issue and the match code.
 - #528 (check-spdx realpath) — Easy. First step: read the check-spdx docs/script.
+
+## 2026-12-07 additions
+- #532 (docs: hold nginx to PQ TLS — include BUILD ID / libssl.so.3 mismatch error) — Easy/Medium. First step: draft the error message + doc note for Documentation/start/guides/post-quantum-tls.rst (added in f852db1). The draft is a doc-only patch; never send.
+- #520 (main Proofs failing) — Medium triage. First step: read the CI run named in the issue, compare proof logs against #522's memory report; possibly the same root cause as upstream tls-pqc-kex changes.
+- #528 (check-spdx realpath dependency) — Easy. First step: read the check-spdx script/docs for the GNU realpath usage.
