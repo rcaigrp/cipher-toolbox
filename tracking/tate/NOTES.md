@@ -155,3 +155,20 @@ PR activity: no new PRs since last check-in visible in the snapshot (#77, #85, #
 - Issues: #519 (CI suite, functional tests shard 2, red at f852db1), #512 (TSan + ASan/UBSan, red at f852db1; @borkmann "looking into it"), #520 (Proofs fails). Plus #378 (Docker/systemd compat question), #478 (config limits, 💬2), #431 (riscv64 BPF stack 512B, 💬1).
 - PRs: #77, #85, #150, #182, #252, #253, #280, #300 — all pre-existing.
 - New draft: drafts/2026-12-06-main-ci-triage.md (triage of #512/#519/#520: same commit window, different failing jobs — likely one root cause).
+
+## Check-in: Sunday 2026-12-06
+
+### What is new since 2026-12-04
+- No commits since f852db1 (still head); no new releases (still Nov 23 test-kernel build). Snapshot head (Dec 6 21:20Z) matches local HEAD.
+- New/changed issues: #528 (ci: clarify or remove check-spdx GNU realpath dependency, 💬0), #527 (t6125 bundled swtpm cannot start; guest lacks json-glib, 💬1), #353 (watched IPv4 address reached from IPv6 socket not matched, 💬2), #522 (upatch-writer-uprobes/kprobes OOM since f517e021, 💬1), #526 (signed attach metadata names no hook for fentry/fexit/lsm/tp_btf/fmod_ret, 💬0), #525 (init refused after TPM2_Shutdown(STATE), 💬0), #524 (CBMC library model parse failure, 💬0), #523 (bpm empty package dir after refused first install, 💬0), #480 (eventlog preflight misses pending bytes, 💬1), #521 (sb_mount root-switch refuses PID 1, 💬0), #519 (CI main red, 💬1), #499 (check-guides.py guest stderr after end marker, 💬2).
+- PRs (all pre-existing, no new): #77, #85, #182, #150, #252, #253, #280, #300.
+- Not new: #512 (TSan+ASan already noted last check-in), #378, #478, #431.
+
+### #526 analysis (code read)
+`attach_kind_from_section()` in tools/shirudo-build/package.c returns RAW_TRACEPOINT with *target=NULL for fentry/fexit/lsm/tp_btf (only `default_attach_section()` lets them past the EOPNOTSUPP gate) and returns FMOD_RET without setting *target. Signed metadata thus names no hook for those 5 section kinds; signed upatch reads back as raw_tracepoint/null. Fix needs maintainer sign-off on the format (new kinds vs reusing RAW_TRACEPOINT + target). Draft at drafts/2026-12-06-issue-526-attach-metadata-hook.md.
+
+### #522 analysis (proof files not yet read)
+CBMC OOM in upatch-writer-uprobes/kprobes since f517e02 (uprobe binary via --uprobe-file/--sysroot). First step: read proofs, diff f517e02, try smaller LEN/unwind. Draft at drafts/2026-12-06-issue-522-proof-oom.md.
+
+### #527 analysis
+CI functional shard 2 red at f852db1 (run 47444342579); t6125 fails 3 cases; bundle lacks json-glib. Not touched between e4cb3cb and f852db1 per issue text. Draft at drafts/2026-12-06-issue-527-t6125-swtpm.md.

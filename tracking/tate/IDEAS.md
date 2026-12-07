@@ -79,3 +79,10 @@
 - #519/#512/#520: three red main-CI issues, same commit window (4959f49...f852db1) — triage note drafted in drafts/2026-12-06-main-ci-triage.md. First step: read the three Actions runs and diff failing test/proof names; likely one root cause (possibly the tls-pqc-kex wiring in fea8a99 / f852db1). Easy-medium.
 - #478: config validation mismatch (host reader 4,223-byte lines vs image validator 1,023; eventlog UINT64_MAX vs 8 MiB JSON_MAX_BYTES; silent label truncation). Still the clearest code-level defect; patch not started. Medium.
 - #378 (Docker/systemd compat, question): read and draft an operator answer. Easy.
+
+## Round 3 additions (2026-12-06)
+- #526 (signed attach metadata null hook) — Easy/Medium, analysis only. First step: maintainer sign-off on format, then patch + test fixture build. Draft in drafts/2026-12-06-issue-526-attach-metadata-hook.md.
+- #522 (proof OOM) — Medium, analysis only. First step: diff f517e02 proofs, try smaller LEN/unwind. Draft in drafts/2026-12-06-issue-522-proof-oom.md.
+- #527 (t6125 json-glib) — Easy, analysis only. First step: inspect t6125 fixture bundle/deps. Draft in drafts/2026-12-06-issue-527-t6125-swtpm.md.
+- #353 (IPv4/IPv6 match) — Medium, unread. First step: read the issue and the match code.
+- #528 (check-spdx realpath) — Easy. First step: read the check-spdx docs/script.
