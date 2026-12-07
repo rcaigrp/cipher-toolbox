@@ -9,7 +9,7 @@ rule SecretExfilWorkflowScripts
     $net = /curl|wget|requests.post|fetch|http/i
     $exfil = /webhook.site|lhr.life|pastebin|requestbin|ngrok|burpcollaborator/i
   condition:
-    $secrets and $net and ($exfil or 2 of ($net))
+    $secrets and $net and $exfil
 }
 
 rule TerraformProviderAutoUpgrade
