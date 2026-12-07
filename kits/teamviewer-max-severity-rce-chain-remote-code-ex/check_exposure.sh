@@ -1,6 +1,11 @@
 #!/bin/bash
 # Read-only exposure check for this machine. Exit 0 = no TeamViewer, 2 = findings.
 set -u
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  echo "Usage: check_exposure.sh [--help]"
+  echo "Read-only TeamViewer exposure check. Exit 0 = clean, 2 = findings."
+  exit 0
+fi
 echo "== TeamViewer exposure check (read-only) =="
 reason=0
 

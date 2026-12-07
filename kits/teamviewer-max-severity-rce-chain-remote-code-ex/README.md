@@ -23,3 +23,6 @@ find and harden affected systems today.
 ## Rules and evidence
 No vendor IOCs exist (details withheld). Detection is therefore generic/behavioral, not
 signature-perfect. Validate against your own fleet before relying on it.
+
+## Tests
+- `tests/run_tests.sh`: small smoke tests (help exits, valid exit codes, dry-run). Run: `bash tests/run_tests.sh`.

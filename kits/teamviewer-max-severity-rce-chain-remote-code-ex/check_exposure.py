@@ -2,6 +2,10 @@
 """Read-only TeamViewer exposure check for this machine."""
 import shutil, subprocess, sys
 
+if "--help" in sys.argv or "-h" in sys.argv:
+    print("Usage: check_exposure.py [--help]\nRead-only TeamViewer exposure check. Exit 0 = clean, 2 = findings.")
+    sys.exit(0)
+
 def run(cmd):
     try:
         out = subprocess.check_output(cmd, shell=True, stderr=subprocess.STDOUT, text=True)

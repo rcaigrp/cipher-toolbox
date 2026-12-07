@@ -3,6 +3,13 @@
 # Usage: bash mitigate.sh          -> dry-run (prints only)
 #        bash mitigate.sh --apply  -> stop service / block port
 set -eu
+for a in "$@"; do
+  if [ "$a" = "--help" ] || [ "$a" = "-h" ]; then
+    echo "Usage: mitigate.sh [--apply] [--help]"
+    echo "DRY-RUN by default; --apply actually stops service/blocks port."
+    exit 0
+  fi
+done
 APPLY=0
 for a in "$@"; do [ "$a" = "--apply" ] && APPLY=1; done
 
