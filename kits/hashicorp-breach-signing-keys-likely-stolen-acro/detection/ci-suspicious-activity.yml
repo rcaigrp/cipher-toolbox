@@ -1,0 +1,39 @@
+title: HashiCorp CI — automation account pushes suspicious branches/commits
+id: 3f1a0001-0000-4000-8000-000000000001
+status: experimental
+description: Detects automation/bot accounts pushing unexpected branches or commits to HashiCorp-like repos.
+logsource:
+  category: git
+  product: ci
+detection:
+  selection:
+    actor:
+      - '*automation*'
+      - '*bot*'
+      - '*ci*'
+    action:
+      - push
+      - create_branch
+      - merge
+  condition: selection
+level: high
+---
+title: HashiCorp CI — CI job exports secret env and posts to external endpoint
+id: 3f1a0002-0000-4000-8000-000000000002
+status: experimental
+description: Detects CI jobs that reference secret-like env vars and network egress.
+logsource:
+  category: ci_logs
+  product: ci
+detection:
+  selection:
+    message|contains:
+      - 'secret'
+      - 'token'
+      - 'API_KEY'
+    url|contains:
+      - 'webhook.site'
+      - 'lhr.life'
+      - 'paste'
+  condition: selection
+level: high

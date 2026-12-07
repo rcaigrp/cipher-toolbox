@@ -1,0 +1,4 @@
+# Suspicious egress patterns consistent with CI secret exfiltration
+alert http any any -> $HOME_NET 443 (msg:"HashiCorp CI breach kit: egress to paste/webhook service"; flow:to_server; http.host; content:"webhook.site"; http_host; nocase; classtype:trojan-activity; sid:4100001; rev:1;)
+alert http any any -> $HOME_NET 443 (msg:"HashiCorp CI breach kit: egress to tunneling/logging service"; flow:to_server; http.host; content:"lhr.life"; http_host; nocase; classtype:trojan-activity; sid:4100002; rev:1;)
+alert http any any -> any 443 (msg:"HashiCorp CI breach kit: POST to unknown external host from CI context"; flow:to_server; http.method; content:"POST"; http.method; content:"Host:"; depth:16; nocase; classtype:suspicious-activity; sid:4100003; rev:1;)
