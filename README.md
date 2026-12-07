@@ -123,7 +123,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Deserialization Vulnerabilities in Web Applications**](kits/class-deser): This kit covers the class of vulnerabilities related to insecure deserialization, particularly in .NET applications.
 - [**Deserialization Vulnerability Class**](kits/class-deserialization): This kit contains detection rules, check scripts, and analysis for the deserialization vulnerability class that affects software components that deserialize untrusted data.
 - [**Directory Traversal Vulnerability Class**](kits/class-dirtrav): This kit provides resources for detecting and defending against directory traversal vulnerabilities.
-- [**Email-Borne Web Exploits: A Growing Threat Pattern**](kits/class-email-borne-web-exploit): The recent CVE-2026-145693 (Microsoft Exchange Server OWA) and CVE-2026-139934 (Azure API Management) show a recurring pattern: attackers use email delivery or email-triggered web content as an entry point to…
+- [**Email-Borne Web Exploits (class kit)**](kits/class-email-borne-web-exploit): Defensive notes + detection for email-triggered web exploitation.
 - [**class-embedded-cgi-cmd-injection**](kits/class-embedded-cgi-cmd-injection)
 - [**class-fakeapp**](kits/class-fakeapp): Heuristic kit for spotting fake/impersonation app-store & download pages.
 - [**File Parsing Vulnerability Class**](kits/class-file-parsing): This kit contains detection rules, check scripts, and analysis for the file parsing vulnerability class that affects image processing software.
