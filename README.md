@@ -131,11 +131,13 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Krita File Parsing Vulnerabilities - Class-wide Defense Kit**](kits/class-krta): This kit provides defensive measures against the pattern of file parsing vulnerabilities found in Krita.
 - [**Legacy ASP.NET exposure review**](kits/class-legacy-aspnet): Run `./check_exposure.sh --help` for usage. Run `./check_exposure.sh /path/to/project` to scan local project files, or omit the directory to scan the current directory. The checker reads files without modifying them.
 - [**class-lua-use-after-free**](kits/class-lua-use-after-free)
+- [**class-metaauthorization**](kits/class-metaauthorization): Foresight kit for metadata/catalog authorization & validation class.
 - [**class-mgmt-plane-authz**](kits/class-mgmt-plane-authz)
 - [**Class: Missing authorization in REST/config-management APIs**](kits/class-missing-authz): Detects auth gaps where an endpoint authorizes the container but not the referenced object.
 - [**class-oob**](kits/class-oob)
 - [**Out-of-Bounds Reads in Parsers: A Persistent Vulnerability Class**](kits/class-oob-read): Out-of-bounds (OOB) reads are a class of vulnerability where an application reads memory beyond the intended buffer boundaries. This can happen in parsers, particularly when handling malformed or crafted input.
 - [**class-oom**](kits/class-oom)
+- [**class-ot-plc-implants**](kits/class-ot-plc-implants)
 - [**Class: Out-of-Bounds Read**](kits/class-out-of-bounds-read): This kit contains detection rules, a check script, and foresight analysis for the out-of-bounds read vulnerability class.
 - [**Class: Path / identity confusion (container vs application)**](kits/class-path-confusion): Detection kit for the class where the action the app dispatches on is derived from the raw request path instead of the path the container/proxy decoded and normalized.
 - [**Class: Unauthenticated / weakly-authenticated flaws in PLC/ICS runtime online-service interfaces**](kits/class-plc-runtime-online-services): Embedded/safety-critical runtimes (CODESYS Control, and by analogy other PLC/SCADA runtime stacks and their "online" protocol/engineering interfaces) parse network packets with memory-unsafe code (CWE-787 OOB write,…
