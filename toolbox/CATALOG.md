@@ -212,3 +212,23 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: `uv pip install checkov` then `checkov -d <dir>` (or `-f <file>`). Results print per-check FAILED/passed with a guide link.
 - **What I saw when trying it**: Installed in a uv venv; `checkov -d .` on a synthetic Terraform S3 bucket with `acl = "public-read"` ran cleanly and reported multiple FAILED checks (e.g. CKV_AWS_21, CKV_AWS_144, CKV2_AWS_6 public access block, CKV2_AWS_61/62 lifecycle/event notifications) with guide links — real, useful findings on the demo file.
 - **Verdict**: Strong IaC/config misconfiguration gate for pre-merge; pair with trivy/grype for dependency scanning and with a secrets tool. Recommended.
+
+### Syft
+- **Name**: Syft
+- **Link**: https://github.com/anchore/syft
+- **Description**: Generates Software Bill of Materials (SBOM) from container images and filesystems. Outputs CycloneDX, SPDX, JSON; go packages and many other package types.
+- **License**: Apache 2.0
+- **Maturity**: Active (v1.57.2, build 2026-11-16; schema 16.1.13)
+- **Install & Use**: Download release binary from releases page or `brew install syft`. `syft scan <path|image> -o cyclonedx-json` or `-o spdx-json`.
+- **What I saw when trying it**: v1.57.2 binary; `syft version` reports build date 2026-11-16; `syft scan . -o cyclonedx-json` produced valid CycloneDX 1.7 JSON cataloguing Go modules inside the folder (e.g. cel.dev/expr v0.25.2) with no errors; `-o spdx-json` also worked (SPDX 2.3).
+- **Verdict**: Standard SBOM generator; pairs with Trivy/Grype/OSV-Scanner for vulnerability scanning of the SBOM. Recommended.
+
+### Hadolint
+- **Name**: Hadolint
+- **Link**: https://github.com/hadolint/hadolint
+- **Description**: Linter for Dockerfiles: pins, root user, package versions, apt list cleanup, and other Dockerfile best-practice checks.
+- **License**: MIT
+- **Maturity**: Active (v2.14.0 binary tested 2026-12-06)
+- **Install & Use**: Download release binary or `brew install hadolint`. `hadolint Dockerfile`.
+- **What I saw when trying it**: v2.14.0 binary ran on a synthetic insecure Dockerfile (`FROM ubuntu:latest`, unpinned apt install, `USER root`) and reported 5 findings (DL3007, DL3015, DL3009, DL3008, DL3002) with exit 1.
+- **Verdict**: Cheap, fast Dockerfile misconfiguration gate for CI; pair with Checkov for IaC and Trivy for image scan. Recommended.

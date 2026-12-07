@@ -20,3 +20,5 @@
 - yara
 - velociraptor
 - kev-deadline-tracker
+- syft
+- hadolint
