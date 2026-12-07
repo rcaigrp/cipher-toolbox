@@ -18,8 +18,7 @@ def check_sigma(path):
         import yaml
         d = list(yaml.safe_load_all(path.read_text()))
         if not d or any(not isinstance(x, dict) for x in d):
-            errs.append(f"{path}: not a mapping")
-            return errs
+            return [f"{path}: not a mapping"]
         d = d[0]
     except Exception as e:
         return [f"{path}: YAML parse error: {e}"]
