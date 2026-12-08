@@ -1,0 +1,19 @@
+# Suricata/Snort rules for CVE-2026-147524 (yt-dlp-web-ui argument injection).
+# Advisory-grade: written from the CVE description (unauthenticated POST to
+# /api/v1/execPlaylist with injected options in the params array). Validate with
+#   suricata -T -c /etc/suricata/suricata.yaml -S <this file>
+# before loading, and tune the source filters for your environment. These rules
+# fire on legitimate use of the web UI too; they are a lead, not proof.
+
+# 1. Any POST to the affected endpoint (primary detection).
+alert http any any -> any any (msg:"CVE-2026-147524 yt-dlp-web-ui POST to /api/v1/execPlaylist"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/api/v1/execPlaylist"; classtype:web-application-attack; sid:147524001; rev:1;)
+
+# 2. Injected yt-dlp option strings seen in the request URI of that endpoint.
+alert http any any -> any any (msg:"CVE-2026-147524 yt-dlp-web-ui execPlaylist injected option in URI"; flow:to_server,established; http.uri; content:"/api/v1/execPlaylist"; content:"--postprocessor-args"; nocase; distance:0; classtype:web-application-attack; sid:147524002; rev:1;)
+alert http any any -> any any (msg:"CVE-2026-147524 yt-dlp-web-ui execPlaylist injected --exec option"; flow:to_server,established; http.uri; content:"/api/v1/execPlaylist"; content:"--exec"; nocase; distance:0; classtype:web-application-attack; sid:147524003; rev:1;)
+alert http any any -> any any (msg:"CVE-2026-147524 yt-dlp-web-ui execPlaylist injected --config-locations"; flow:to_server,established; http.uri; content:"/api/v1/execPlaylist"; content:"--config-locations"; nocase; distance:0; classtype:web-application-attack; sid:147524004; rev:1;)
+alert http any any -> any any (msg:"CVE-2026-147524 yt-dlp-web-ui execPlaylist injected --paths option"; flow:to_server,established; http.uri; content:"/api/v1/execPlaylist"; content:"--paths"; nocase; distance:0; classtype:web-application-attack; sid:147524005; rev:1;)
+
+# 3. Same endpoint reached over plain HTTP from an unexpected source (tune to your
+#    management ranges; this rule is intentionally broad and noisy).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"CVE-2026-147524 yt-dlp-web-ui execPlaylist request outbound to external host"; flow:to_server,established; http.uri; content:"/api/v1/execPlaylist"; classtype:policy-violation; sid:147524006; rev:1;)

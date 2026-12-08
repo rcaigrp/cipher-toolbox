@@ -66,6 +66,7 @@ Detection rules, exposure checks, hunting notes and mitigations for threats it i
 - [**Umami SQLi (CVE-2026-138445) Defense Kit**](kits/umami-sqli-cve-2026-138445-9-9-via-reports-filte): This kit defends against CVE-2026-138445, a critical SQL injection vulnerability in Umami versions ≤ 3.5.0.
 - [**Weborf <1.8 — unauthenticated RCE kit**](kits/weborf-1-8-two-unauth-critical-flaws-path-traver): Threat: two unauthenticated critical flaws in Weborf < 1.8 (CVE-2026-142488 path traversal in WebDAV copy_move, CVE-2026-142489 CRLF injection in auth_check_request). Fixed in 1.8.
 - [**websocket-driver draft75/76 — unauth remote DoS / duplicate-message corruption (defensive kit)**](kits/websocket-driver-draft75-76-unauth-remote-dos-co): Critical unauthenticated remote DoS/corruption in websocket-driver draft75/76 handshake handling
+- [**CVE-2026-147524 — yt-dlp-web-ui argument injection (unauthenticated, up to 4.0.0)**](kits/yt-dlp-web-ui-through-4-0-0-argument-injection-c): **Board status:** CRITICAL (9.3 CVSS per VulnCheck / NVD record; NVD status "Deferred").
 
 ## 🤖 AI threat lab
 

@@ -1,0 +1,107 @@
+title: yt-dlp-web-ui unauthenticated access to /api/v1/execPlaylist
+id: 7c1f4b62-0d3a-4f5e-9a21-147524000001
+status: experimental
+description: >
+  Detects requests to the yt-dlp-web-ui /api/v1/execPlaylist endpoint. CVE-2026-147524
+  is an unauthenticated argument-injection flaw in that endpoint (CWE-88), so any
+  unauthenticated request is worth logging and any request from an unexpected source
+  is a lead. Tune the source filter to your environment before alerting.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-147524
+  - https://www.vulncheck.com/advisories/yt-dlp-web-ui-through-4.0.0-argument-injection-rce-via-api-v1-execplaylist
+author: cipher
+date: 2026-12-08
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+  product: generic
+detection:
+  selection_uri:
+    cs-uri-stem|contains: '/api/v1/execPlaylist'
+  selection_method:
+    cs-method: 'POST'
+  condition: selection_uri and selection_method
+falsepositives:
+  - Legitimate use of the yt-dlp-web-ui web UI by an authorised user (same endpoint, authenticated source)
+level: medium
+
+---
+title: yt-dlp-web-ui execPlaylist injected yt-dlp options
+id: 7c1f4b62-0d3a-4f5e-9a21-147524000002
+status: experimental
+description: >
+  Detects yt-dlp command-line option strings appearing inside a request body sent to
+  yt-dlp-web-ui. CVE-2026-147524 describes injected options in the params array of a
+  POST to /api/v1/execPlaylist, bypassing the argsSanitizer allowlist. This is a
+  behaviour pattern, not a payload signature: treat a hit as a probable injection
+  attempt and investigate the source.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-147524
+author: cipher
+date: 2026-12-08
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.t1059
+logsource:
+  category: webserver
+  product: generic
+detection:
+  selection_uri:
+    cs-uri-stem|contains: '/api/v1/execPlaylist'
+  selection_options:
+    cs-uri-query|contains:
+      - '--exec'
+      - '--print'
+      - '--postprocessor-args'
+      - '--paths'
+      - '--output'
+      - '--config-locations'
+      - '--load-pages'
+      - '--import'
+      - '--no-watchlist-removal'
+  condition: selection_uri and selection_options
+falsepositives:
+  - A client that forwards yt-dlp style options for an authorised playlist run (rare; verify the caller)
+level: high
+
+---
+title: yt-dlp-web-ui server spawns unexpected child processes
+id: 7c1f4b62-0d3a-4f5e-9a21-147524000003
+status: experimental
+description: >
+  Post-exploitation behaviour for CVE-2026-147524. Argument injection that reaches the
+  yt-dlp command line can cause the server to write files and execute OS commands as
+  the server user. Detects a web-service user spawning shells or interpreters, or
+  yt-dlp/ffmpeg invoked with arguments the application would not normally pass.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-147524
+author: cipher
+date: 2026-12-08
+tags:
+  - attack.execution
+  - attack.t1059
+  - attack.t1204
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/yt-dlp-web-ui'
+      - 'yt-dlp-web-ui'
+  selection_child:
+    Image|endswith:
+      - '/sh'
+      - '/bash'
+      - '/dash'
+      - '/zsh'
+      - '/python3'
+      - '/perl'
+      - '/ruby'
+  condition: selection_parent and selection_child
+falsepositives:
+  - A legitimate build/test job running under the same service user
+level: high
