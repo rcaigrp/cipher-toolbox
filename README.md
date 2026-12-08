@@ -95,6 +95,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**Assistant output leakage triage**](kits/ai-output-leakage): An assistant can disclose credentials, personal records, confidential documents, or memorized training data through its output.
 - [**AI-assisted phishing triage**](kits/ai-phishing-triage): Threat: AI-written phishing (perfect grammar, personalized lures, scale).
 - [**AI Prompt Injection Detection Kit**](kits/ai-prompt-injection): **Prompt injection** occurs when user inputs are crafted to manipulate an LLM's behavior, potentially bypassing safety constraints or causing unintended actions.
+- [**AI RAG Poisoning / Knowledge-Base Integrity Triage**](kits/ai-rag-poisoning): RAG poisoning: an attacker (or compromised upstream source) injects fabricated or deceptive documents into a retrieval/knowledge base.
 - [**AI-driven Recon Exposure Triage**](kits/ai-recon-exposure): This tool helps teams assess their exposure to **AI-driven reconnaissance attacks** — where attackers use LLMs or other AI systems to automatically scan and profile public-facing assets for vulnerabilities.
 - [**AI Senior Officials Impersonation Triage**](kits/ai-senior-officials-impersonation): This tool uses rule-based text analysis to identify wording patterns commonly associated with impersonation scams targeting senior officials. It helps triage messages for further human review.
 - [**ai-social-engineering**](kits/ai-social-engineering)

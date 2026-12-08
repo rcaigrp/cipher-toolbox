@@ -1,0 +1,5 @@
+Internal runbook: how to rotate service API keys.
+1. Generate new key in the vault portal.
+2. Deploy to staging, verify.
+3. Cut over and revoke the old key.
+Contact the platform team in #platform-ops.
