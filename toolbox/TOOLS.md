@@ -23,3 +23,4 @@
 - syft
 - hadolint
 - rule-linter
+- clamav

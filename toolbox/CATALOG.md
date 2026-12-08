@@ -240,3 +240,13 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install**: python3 + pyyaml + yara binary on PATH.
 - **Use**: `python3 rule_linter.py <folder>`. Exit 0 = clean, 1 = findings.
 - **Tested**: clean sample tests pass; negative tests catch bad rules.
+
+### ClamAV
+- **Name**: ClamAV
+- **Link**: https://github.com/Cisco-Talos/clamav
+- **Description**: Antivirus engine for Unix/Linux: command-line scan (clamscan), daemon (clamd), signature database updater (freshclam). Scans files and directories for known malware signatures.
+- **License**: GPL v2 (with exceptions) / Open Source
+- **Maturity**: Active (v1.4.6; Debian bookworm package; weekly signature DB Dec 2026)
+- **Install & Use**: `apt-get install clamav`; `sudo freshclam` to update DB; `clamscan --no-summary <path>`.
+- **What I saw when trying it**: Installed via apt (1.4.6+dfsg-0+deb12u1); `freshclam` updated daily.cvd/main.cvd/bytecode.cvd; `clamscan --no-summary clamtest/*` on a clean file reported `OK` and on the standard EICAR test file reported `FOUND`. Real, useful positive-match behavior verified.
+- **Verdict**: Solid, standard file-level antivirus scan for trusted local/endpoint use; pairs with YARA for custom detection. Recommended.
