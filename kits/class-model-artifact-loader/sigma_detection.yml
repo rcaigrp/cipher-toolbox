@@ -1,0 +1,18 @@
+title: Untrusted Model Artifact Loader Invoked
+status: experimental
+logsource:
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+      - "mlflow"
+      - "mlserver"
+      - "seldon"
+      - "python"
+    CommandLine|contains:
+      - ".pkl"
+      - ".pt"
+      - ".joblib"
+      - "MLmodel"
+  condition: selection
+level: high
