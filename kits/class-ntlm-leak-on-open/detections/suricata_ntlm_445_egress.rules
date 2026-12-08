@@ -1,0 +1,42 @@
+# Suricata rules for the NTLM-leak-on-parse class
+#
+# Deploy on the egress path between user subnets and the internet / other server segments,
+# plus anywhere you can see east-west SMB. These are behaviour rules: they do not name a CVE
+# and they fire on the next variant in the class.
+#
+# NOTE: replace the placeholder home-net macros in suricata.yaml with your real ranges.
+# The rules below use $HOME_NET as declared. Do not run them with $HOME_NET = any.
+#
+# Tested for syntax with `suricata -T` only if the binary is present; see tests/run_tests.sh.
+
+# ---------------------------------------------------------------- egress: the primitive
+# A user endpoint starting an SMB session outward. This is the channel the class needs.
+
+alert tcp $HOME_NET any -> $EXTERNAL_NET 445 (msg:"NTLM-LEAK egress SMB/445 from internal host to external - possible NTLM capture channel"; flow:to_server,established; classtype:Attempted-Reconnect; sid:20261208; rev:1; metadata:created_at 2026-12-08, former_category POLICY, class NTLM-leak-on-parse; threshold:type both, track by_src, count 3, seconds 300;)
+
+alert tcp $HOME_NET any -> $EXTERNAL_NET 139 (msg:"NTLM-LEAK egress NetBIOS/139 from internal host to external"; flow:to_server,established; sid:20261209; rev:1; metadata:created_at 2026-12-08, class NTLM-leak-on-parse;)
+
+# ---------------------------------------------------------------- east-west: workstation to workstation
+# Neither endpoint should be a file server. This is where a captured relay lands.
+
+alert tcp $HOME_NET 1024:65535 -> $HOME_NET 445 (msg:"NTLM-LEAK workstation-to-workstation SMB - possible relay target"; flow:to_server,established; classtype:Potential-Public-Scan; sid:20261210; rev:1; metadata:created_at 2026-12-08, class NTLM-leak-on-parse;)
+
+alert tcp $HOME_NET any -> $HOME_NET 389,636,3268,3269 (msg:"NTLM-LEAK SMB client host reaching LDAP/Kerberos ports - possible NTLM relay"; flow:to_server,established; sid:20261211; rev:1; metadata:created_at 2026-12-08, class NTLM-leak-on-parse;)
+
+alert tcp $HOME_NET any -> $HOME_NET 9389 (msg:"NTLM-LEAK SMB client host reaching AD Web Services (9389)"; flow:to_server,established; sid:20261212; rev:1; metadata:created_at 2026-12-08, class NTLM-leak-on-parse;)
+
+# ---------------------------------------------------------------- protocol signals
+# SMBv1 negotiation and plaintext NTLM over HTTP proxy are both class-adjacent and both
+# rare in a hardened estate.
+
+alert tcp $HOME_NET any -> any 445 (msg:"NTLM-LEAK SMBv1 dialect negotiation observed"; flow:to_server,established; content:"|00|"; depth:2; isdataat:32,relative; byte_test:2,<,0x0200,33; sid:20261213; rev:1; metadata:created_at 2026-12-08, class NTLM-leak-on-parse;)
+
+alert http $HOME_NET any -> any $HTTP_PORTS (msg:"NTLM-LEAK NTLM Negotiate auth from a file-parsing client context"; flow:to_server,established; content:"NTLMSSP"; distance:0; within:48; sid:20261214; rev:1; metadata:created_at 2026-12-08, class NTLM-leak-on-parse;)
+
+# ---------------------------------------------------------------- the lure over the wire
+# A web server or mail attachment delivering a file whose purpose is the remote reference.
+# Content matches are on the lure shape, not on any single CVE.
+
+alert http $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"NTLM-LEAK HTTP response delivering .LNK with file:// or UNC reference"; flow:to_client,established; content:"Content-Type|3a| application/octet-stream"; nocase; pcre:"/(?:\x5c\x5c[A-Za-z0-9._-]{2,63}\x5c|file:\/\/)/R"; sid:20261215; rev:1; metadata:created_at 2026-12-08, class NTLM-leak-on-parse;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"NTLM-LEAK HTTP response delivering .SCF or .library-ms with remote reference"; flow:to_client,established; content:"[Shell]|0d 0a|"; distance:0; within:16; sid:20261216; rev:1; metadata:created_at 2026-12-08, class NTLM-leak-on-parse;)

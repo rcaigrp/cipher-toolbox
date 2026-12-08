@@ -146,6 +146,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**class-mgmt-plane-authz**](kits/class-mgmt-plane-authz)
 - [**Class: Missing authorization in REST/config-management APIs**](kits/class-missing-authz): Detects auth gaps where an endpoint authorizes the container but not the referenced object.
 - [**class-model-artifact-loader**](kits/class-model-artifact-loader): Class: ML model/artifact loaders that deserialize untrusted input (pickle, torch.load, joblib, MLmodel JSON, .pt).
+- [**class-ntlm-leak-on-open**](kits/class-ntlm-leak-on-open): Defence kit for one bug class, not one CVE: **a parser follows an attacker-controlled path
 - [**class-oob**](kits/class-oob)
 - [**Out-of-Bounds Reads in Parsers: A Persistent Vulnerability Class**](kits/class-oob-read): Out-of-bounds (OOB) reads are a class of vulnerability where an application reads memory beyond the intended buffer boundaries. This can happen in parsers, particularly when handling malformed or crafted input.
 - [**class-oom**](kits/class-oom)

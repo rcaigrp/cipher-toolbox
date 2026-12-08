@@ -1,0 +1,45 @@
+title: Outbound SMB From A Workstation - NTLM Capture Channel
+id: 8f2a1c40-5d1e-4a77-9b2f-0c1d3e6a9001
+status: stable
+description: >
+  A workstation or user endpoint initiated an SMB session (TCP 445 or 139) to a host that is
+  not a declared file server. This is the channel that the NTLM-leak-on-parse class uses:
+  a parser resolves an attacker-controlled UNC/icon/symlink path and the OS resolver starts
+  an SMB authentication exchange. Blocking or alerting here kills the primitive for the whole
+  class, regardless of which parser or file type the next CVE turns out to be.
+references:
+  - https://www.zerodayinitiative.com/advisories/ZDI-26-1214/
+  - https://nvd.nist.gov/vuln/detail/CVE-2025-33053
+  - https://nvd.nist.gov/vuln/detail/CVE-2024-21412
+tags:
+  - attack.credential-access
+  - attack.t1187
+  - attack.t1557
+  - attack.initial-access
+  - attack.t1566
+  - car.2022-03-001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_network:
+    Category: Firewall
+    EventType: 5156
+  filter_smb:
+    DestinationPort|contains:
+      - '445'
+      - '139'
+  filter_direction:
+    Direction: 'Outbound'
+  # Exclude declared file servers. Replace with your real asset group; do not leave empty.
+  filter_known_servers:
+    DestinationHostname|contains:
+      - 'fs01.'
+      - 'fileserver.'
+    DestinationIp|startswith:
+      - '10.0.'
+  condition: selection_network and filter_smb and filter_direction and not filter_known_servers
+falsepositives:
+  - Legitimate admin shares to servers missing from the allow-list; add them explicitly.
+  - Backup or imaging agents; tag those hosts and exclude them by name.
+level: high

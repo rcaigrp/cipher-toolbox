@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<project xmlns="http://www.example.org/archi"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="\\TESTSMB01.invalid\schemas\archi.xsd">
+  <name>synthetic-fixture-do-not-open</name>
+</project>

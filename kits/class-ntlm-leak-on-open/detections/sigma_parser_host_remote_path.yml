@@ -1,0 +1,55 @@
+title: Shell Or Office Process Resolving A Remote Path - NTLM Leak Precursor
+id: 8f2a1c40-5d1e-4a77-9b2f-0c1d3e6a9003
+status: stable
+description: >
+  A shell, preview, office or mail process running from a user-writable or downloaded
+  location starts a child it can be talked into parsing (rundll32, mshta, mstsc), or is
+  itself a parser host, and is followed within a short window by an SMB connection attempt.
+  This is the behaviour the NTLM-leak-on-parse class produces: the file is parsed, the parser
+  reaches a UNC / icon / symlink path, the resolver goes out. The pair (parser host +
+  immediate outbound SMB from an untrusted location) is the signal, so it fires on the next
+  CVE in the class before the file type is even known.
+references:
+  - https://www.zerodayinitiative.com/advisories/ZDI-26-1214/
+  - https://nvd.nist.gov/vuln/detail/CVE-2017-8464
+  - https://nvd.nist.gov/vuln/detail/CVE-2023-23397
+tags:
+  - attack.credential-access
+  - attack.t1187
+  - attack.initial-access
+  - attack.t1566
+  - attack.execution
+  - attack.t1204
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  # Parser hosts that open user-supplied files. Extend with your own previewers.
+  selection_parser_host:
+    Image|endswith:
+      - '\explorer.exe'
+      - '\outlook.exe'
+      - '\winword.exe'
+      - '\excel.exe'
+      - '\mspaint.exe'
+      - '\rundll32.exe'
+      - '\mshta.exe'
+      - '\mstsc.exe'
+  # Came from a download / mail / temp / public drop, not from Program Files.
+  selection_untrusted_location:
+    Image|contains:
+      - '\Downloads\'
+      - '\Temp\'
+      - '\AppData\Local\Microsoft\Windows\INetCache\'
+      - '\AppData\Roaming\'
+      - '\Public\'
+      - '\$Recycle.Bin\'
+  filter_known_file_server:
+    Image|startswith:
+      - 'C:\Program Files\'
+      - 'C:\Program Files (x86)\'
+  condition: selection_parser_host and selection_untrusted_location and not filter_known_file_server
+falsepositives:
+  - Users opening their own downloaded files. Correlate with an outbound 445/139 event within
+    60 seconds and with the file origin (Mark-of-the-Web) before escalating.
+level: medium

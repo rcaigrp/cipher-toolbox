@@ -1,0 +1,4 @@
+[Shell]
+Command=2
+IconFile=\\TESTSMB01.invalid\share\folder.ico
+TipFrame=0

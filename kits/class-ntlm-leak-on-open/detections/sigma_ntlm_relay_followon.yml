@@ -1,0 +1,44 @@
+title: Inbound SMB From A Non-Server Host - Possible NTLM Relay Follow-On
+id: 8f2a1c40-5d1e-4a77-9b2f-0c1d3e6a9002
+status: stable
+description: >
+  Endpoint-to-endpoint SMB, or SMB to an LDAP/Kerberos/RPC port from a host that should not be
+  talking to servers. This is the follow-on activity after an NTLM response is captured: the
+  attacker relays the captured authentication to SMB, LDAP, LDAPS, GC or Web Services. Catching
+  the relay is what stops the captured hash from becoming a domain foothold.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2025-33073
+  - https://nvd.nist.gov/vuln/detail/CVE-2020-1472
+tags:
+  - attack.lateral-movement
+  - attack.t1021
+  - attack.t1557
+  - attack.credential-access
+  - attack.t1187
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventType: 5156
+    Direction: 'Outbound'
+    DestinationPort|contains:
+      - '445'    # SMB
+      - '139'    # NetBIOS
+      - '389'    # LDAP
+      - '636'    # LDAPS
+      - '3268'   # Global Catalog
+      - '3269'   # GC over TLS
+      - '9389'   # AD Web Services
+  # A workstation talking to a directory or file service it does not own.
+  source_not_server:
+    SourceImage|contains:
+      - '\\Program Files\\Microsoft Office\\'
+      - '\\Program Files (x86)\\Microsoft Office\\'
+      - '\\Program Files\\WindowsMail\\'
+      - '\\AppData\\Local\\Programs\\'
+  condition: selection and source_not_server
+falsepositives:
+  - Office and mail clients legitimately reaching file shares; scope by user group and tune.
+  - Print spoolers and scan-to-folder workflows.
+level: high
