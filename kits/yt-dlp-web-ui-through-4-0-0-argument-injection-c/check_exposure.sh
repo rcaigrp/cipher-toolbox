@@ -118,10 +118,16 @@ else
     # Connection attempt to our own loopback only. This is a local check, not a scan.
     # -w prints the HTTP code; on a connection failure curl exits non-zero and
     # prints 000, which we treat as "no answer".
-    code=$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$port$ENDPOINT" 2>/dev/null)
+    #
+    # The affected endpoint is POST-only, so probe with POST: a service that
+    # answers 405/501 to GET but 200 to POST would otherwise look "not present".
+    # The body is an empty JSON object - enough to reach the handler, with no
+    # injected options and nothing that could trigger a download.
+    code=$(curl -s -o /dev/null -m 2 -X POST -H 'Content-Type: application/json' \
+             -d '{}' -w '%{http_code}' "http://127.0.0.1:$port$ENDPOINT" 2>/dev/null)
     [ -z "$code" ] && code="000"
     if [ "$code" != "000" ]; then
-      echo "  http://127.0.0.1:$port$ENDPOINT -> HTTP $code"
+      echo "  POST http://127.0.0.1:$port$ENDPOINT -> HTTP $code"
       reached=1
     fi
   done

@@ -117,6 +117,20 @@ else
   bad "check_exposure.sh (exit $rc, no verdict)"; printf '%s\n' "$out" | tail -20
 fi
 
+# 6b. the endpoint probe must use POST: the affected endpoint is POST-only, so a
+#     GET-only probe would report a vulnerable service as "did not answer".
+if grep -q -- "-X POST" check_exposure.sh; then
+  pass "check_exposure.sh probes the endpoint with POST"
+else
+  bad "check_exposure.sh endpoint probe is not POST (would miss a POST-only service)"
+fi
+# and the probe body must stay empty/harmless: no injected option strings
+if grep -E -- "-d .*--(exec|print|paths|output|postprocessor-args|import)" check_exposure.sh >/dev/null; then
+  bad "check_exposure.sh probe body contains an injected option (must stay empty)"
+else
+  pass "check_exposure.sh probe body carries no injected options"
+fi
+
 # 7. mitigate.sh is dry-run by default and changes nothing
 out=$(bash mitigate.sh 2>&1); rc=$?
 if [ $rc -eq 0 ] && printf '%s' "$out" | grep -q 'DRY-RUN'; then

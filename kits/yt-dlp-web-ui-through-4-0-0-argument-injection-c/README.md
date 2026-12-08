@@ -66,6 +66,15 @@ server user's privileges — treat the host as fully compromised after a hit.
 ./check_exposure.sh            # read-only, prints verdict
 ./check_exposure.sh --help
 ```
+Checks this host only: install paths, local file references, `/proc/*/comm` for a
+running process, TCP listeners on common web-UI ports, a loopback probe of the
+endpoint, and systemd/docker/podman references. It never contacts another machine
+and changes nothing.
+
+The endpoint probe uses **POST** with an empty JSON body (`{}`) — the affected
+endpoint is POST-only, so a GET probe would report a vulnerable service as absent.
+The body carries no injected options, so the probe cannot trigger a download.
+
 Exit codes: `0` = no evidence of exposure on this host, `1` = potential exposure found,
 `2` = check could not complete / unknown.
 
