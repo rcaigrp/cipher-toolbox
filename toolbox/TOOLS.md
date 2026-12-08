@@ -24,3 +24,4 @@
 - hadolint
 - rule-linter
 - clamav
+- lockfile-audit
