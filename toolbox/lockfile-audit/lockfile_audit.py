@@ -57,7 +57,8 @@ def scan_go_sum(p):
     lines = [l for l in txt.splitlines() if l.strip()]
     if not lines:
         return ["empty go.sum"]
-    bad = [l for l in lines if "/go.mod" in l and " " not in l]
+    pat = re.compile(r'^[^\s]+\s+[^\s]+\s+h1:[A-Za-z0-9+/=]+$')
+    bad = [l for l in lines if not pat.match(l.strip())]
     if bad:
         findings.append(f"{len(bad)} suspicious/malformed go.sum lines")
     # count modules vs hashes
