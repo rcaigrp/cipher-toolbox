@@ -1,5 +1,5 @@
 import subprocess, json, sys
-base = "kits/ai-agent-spend-guard"
+import os; base = os.path.dirname(os.path.abspath(__file__))
 r = subprocess.run(["python3", f"{base}/guard.py", f"{base}/samples/benign.jsonl"], capture_output=True, text=True)
 d = json.loads(r.stdout)
 assert d["summary"]["halt"] == 0 and d["summary"]["ok"] == 1, d

@@ -16,11 +16,11 @@ def parse_ts(s):
     try: return float(s)
     except Exception: pass
     try:
-        ms = time.strptime(s, "%Y-%m-%dT%H:%M:%S")
-        return time.mktime(ms)
-    except Exception: pass
-    try: return time.mktime(time.strptime(s, "%Y-%m-%dT%H:%M:%S%z"))
-    except Exception: pass
+        from datetime import datetime
+        return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+    except Exception:
+        try: return time.mktime(time.strptime(s[:19], "%Y-%m-%dT%H:%M:%S"))
+        except Exception: pass
     return None
 
 def rules(events):
@@ -75,6 +75,9 @@ def llm_judge(finding, window_events):
     return None
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+        print("Usage: python3 guard.py <events.jsonl|-> \nReads JSONL agent events (ts, agent, tokens_in, tokens_out, usd, model, task); prints verdict JSON; exit 1 on halt.")
+        sys.exit(0)
     path = sys.argv[1] if len(sys.argv) > 1 else "-"
     lines = sys.stdin if path == "-" else open(path)
     events = []
