@@ -1,0 +1,17 @@
+title: SAP Cloud SDK JS OpenAPI Generator - Risky Codegen Activity
+status: experimental
+logsource:
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: 'npm'
+    CommandLine|contains:
+      - 'openapi-generator'
+      - 'cloud-sdk-js'
+  selection_spec:
+    CommandLine|contains:
+      - '.yaml'
+      - '.yml'
+      - '.json'
+  condition: selection and selection_spec
+level: high

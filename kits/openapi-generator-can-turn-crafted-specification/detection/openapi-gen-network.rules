@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"OpenAPI codegen client outbound call"; flow:established,to_server; http.method; content:"POST"; nocase; file_data; classtype:suspicious-activity; sid:2026121601; rev:1;)
