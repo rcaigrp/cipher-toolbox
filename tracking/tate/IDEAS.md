@@ -91,3 +91,9 @@
 - #532 (docs: hold nginx to PQ TLS — include BUILD ID / libssl.so.3 mismatch error) — Easy/Medium. First step: draft the error message + doc note for Documentation/start/guides/post-quantum-tls.rst (added in f852db1). The draft is a doc-only patch; never send.
 - #520 (main Proofs failing) — Medium triage. First step: read the CI run named in the issue, compare proof logs against #522's memory report; possibly the same root cause as upstream tls-pqc-kex changes.
 - #528 (check-spdx realpath dependency) — Easy. First step: read the check-spdx script/docs for the GNU realpath usage.
+
+## Round 3 (2026-12-08)
+
+- **#542 (config comment, Easy)** — Fixed on branch fix/542-map-export-comment; patch at fixes/542-map-export-comment.patch. gcc syntax check passed; full build unverified.
+- **#543 (beefiles with SLH-DSA/LMS-HSS, Medium/Hard)** — enhancement; review beefile sign/verify code paths before scoping. Not started.
+- **#520 / #522 (proofs, Medium)** — still untriaged; first step is reading #520 comment thread.

@@ -184,3 +184,16 @@ CI functional shard 2 red at f852db1 (run 47444342579); t6125 fails 3 cases; bun
 
 New since last check-in: single commit `262da7a` (Dec 4) "backend: ingest OTLP metrics into ClickHouse" (author Michi Mutsuzaki, Closes #507). Adds tools/backend/sql/15-metrics.sql (~218 lines: sum/gauge/histogram tables, MergeTree, 1-hour TTL, bloom_filter indexes on map keys/values), otelcol.yaml routing, schema.expected updates, and docs (ingest.rst, overview.rst, set-up.rst). Closes the empty issue #507. Snapshot from the fetch shows same open issues (#512/#519/#520/#532) and same PR list as Dec 4 except the backlog line.
 Release set unchanged (only test-kernel-45212180772 from Nov 23).
+
+## Check-in: Tuesday 2026-12-08
+
+### What changed since 2026-12-04
+- ~13 commits Dec 2-8, mostly crypto/TPM: attest switched P-256 endorsement key -> high-range P-384; TPM wire parsing for SHA-384/AES-256 public areas; tpm.c derive/protect credentials with SHA-384; testing: throwaway EC keys P-384; tls: P-384/P-521 offered before 256-bit curves; libbpf: skip host arena mapping in loader gen; proofs: uprobe reader path buffers byte-by-byte; AGENTS/CONTRIBUTING: contributor PR nudges.
+- New issue #543: verify beefiles signed with SLH-DSA or LMS/HSS in addition to ML-DSA (enhancement). New issue #542: config map_export comment stale. PR list unchanged (#77, #85, #150, #252, #253, #280, #300, #310).
+- #520 (main Proofs failing), #522 (upatch-writer proof OOM), #512 (sanitizers) still open.
+
+### Action this cycle
+- Wrote fix for #542: stale "timer idle" comment in builtin-config.c + Documentation/reference/cli/config.rst. Branch fix/542-map-export-comment, patch at fixes/542-map-export-comment.patch. gcc syntax check passed; full build/tests not run.
+
+### Notes
+- #542 fix: verified gcc syntax only; no unit test run (host toolchain gaps).
