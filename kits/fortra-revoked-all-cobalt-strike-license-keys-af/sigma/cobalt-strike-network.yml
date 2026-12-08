@@ -1,0 +1,15 @@
+title: Cobalt Strike Download/Server Hostname Access
+id: 7c3a1f2b-9c4e-4a6f-9a2d-1b3e5f7a9c02
+status: experimental
+level: medium
+logsource:
+  category: network_connection
+  product: linux
+detection:
+  selection:
+    DestinationHostname|contains:
+      - 'cobaltstrike'
+      - 'fortra.com'
+  condition: selection
+falsepositives:
+  - Legitimate download check with validated license
