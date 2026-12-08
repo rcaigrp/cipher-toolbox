@@ -179,3 +179,8 @@ CI functional shard 2 red at f852db1 (run 47444342579); t6125 fails 3 cases; bun
 - Checked #526 code path in tools/shirudo-build/package.c: attach_kind_from_section() falls back to UPATCH_ATTACH_RAW_TRACEPOINT for sections accepted by default_attach_section(); the signed metadata then names no real hook (fentry/fexit/lsm/tp_btf/fmod_ret). Draft fix sketch exists; needs semantics confirmation.
 - #532 (new) is a docs request on the "Hold nginx to post-quantum TLS" guide (Documentation/start/guides/post-quantum-tls.rst, added in f852db1): include the descriptive error when the target's libssl.so.3 BUILD ID differs from the operator's. One comment includes external links (ather-quantum.com) — flagging, not endorsing. Author is open to working on it; as template/draft only, we do not send anything.
 - No repro/CI results beyond the snapshot; CI state remains unverified.
+
+## Check-in: Monday 2026-12-07
+
+New since last check-in: single commit `262da7a` (Dec 4) "backend: ingest OTLP metrics into ClickHouse" (author Michi Mutsuzaki, Closes #507). Adds tools/backend/sql/15-metrics.sql (~218 lines: sum/gauge/histogram tables, MergeTree, 1-hour TTL, bloom_filter indexes on map keys/values), otelcol.yaml routing, schema.expected updates, and docs (ingest.rst, overview.rst, set-up.rst). Closes the empty issue #507. Snapshot from the fetch shows same open issues (#512/#519/#520/#532) and same PR list as Dec 4 except the backlog line.
+Release set unchanged (only test-kernel-45212180772 from Nov 23).
