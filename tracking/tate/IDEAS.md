@@ -107,3 +107,17 @@
   or a review pass once rebased. Info/medium.
 - #544 (java-pqc-tls Java agent) and #533 (replace function/lib from signed upatch) — new security-sensitive attack
   surface (runtime library replacement into processes); worth reading for the feedback section.
+
+## Round 6 (2026-12-09)
+- **#520 CLOSED** — proofs CI green on main since PR #546 (14 GB cap) + 250e955 (tpm-kdf split). Done, no action.
+- **#543** — Borkmann replied Dec 9: kernel module/BPF signing has no SLH-DSA/LMS in-tree, "atm PQC is only ML-DSA".
+  Still open. Our drafts/2026-12-08-issue-543-scoping.md proposed SLH-DSA-first; a follow-up should note that
+  beefile verify is userspace (OpenSSL 3.5+ SLH-DSA applies now) even though kernel signing can't use it yet.
+  Medium-hard; only worth a draft if Ryan wants to send it.
+- **#542** — still open/unlanded; fixes/542-map-export-comment.patch remains available.
+- **#552** (docs: google analytics, +10/-0 layout.html) — worth a short note if asked: third-party tracker in
+  docs served from a security project's site. Not drafted.
+- **#550** (klp upatches RFC, draft, huge) — interesting design read for the feedback section; observer half
+  doesn't work with BTF-less klp modules yet. The "CVE-2026-63984" id in its example is UNVERIFIED (not checked vs NVD).
+- **#548/#549/#551** (utaal backend stack, draft-based) — good async-correctness work; review-read once #540 is rebased.
+- #478 (config validation mismatch) — still the clearest open code-level defect if Ryan wants a real patch.

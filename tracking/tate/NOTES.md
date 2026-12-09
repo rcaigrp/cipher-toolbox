@@ -1,3 +1,46 @@
+### Check-in: Wednesday 2026-12-09
+
+#### New since 2026-12-08
+
+Commits (origin/main ebf1751 -> e0d0ae1, 17 commits):
+- **P-384/TPM transition follow-ups (PR #547, 14 commits, merged Dec 9 10:41)** — mostly Daniel Borkmann:
+  - `54fbf1e` tls: send listed hosts a secp384r1 key share and **drop secp256r1** (completes the
+    "move off P-256" #529: the TLS fallback curve is now gone, only hybrid secp384r1/ML-KEM remains).
+  - `648d73b` tpm: sign with SHA-384 on the P-384 attestation key; `e9bc2ff` KDFa/credential protection
+    take the hash instead of a copy each; `e9c6d6c` evidence public area limited to the three keys.
+  - `0f278e2` attest: refuse a challenge made for another endorsement key (anti-confusion hardening);
+    `a35b4ec`/`b333ea6` attest+end2end testing: report and require the endorsement key to be on P-384.
+  - Two docs commits (`2086f29`, `f49313e`) renaming session-key terms in the TPM docs.
+- **Proofs CI finally green.** #520 closed Dec 9 10:42 after PR #546 ("ci: cap a proof at 14 GB of the
+  runner's 16", by Martynas Pumputis, signed-off Borkmann) merged Dec 9 08:57. The P-384/SHA-384 work
+  grew tpm-kdf past the 6 GB cap (peak 7.7 GB); `250e955` split tpm-kdf to one proof per function and
+  #546 raised the cap to 14 GB (runners are now 4 CPU/16 GB). Proofs runs: failure on ea2ab37 (Dec 8),
+  success on 094919d and e0d0ae1 (Dec 9). The 4+ day red streak on main is over.
+- Dec 9 commits also: `b1191e7` keys: clear the JSON-emitter pointer unconditionally (dead-frame hygiene,
+  Coccinelle-visible), `e0d0ae1` coccinelle: refuse a local's address kept by a callee or static object.
+- PR #547 merged without body; #182 ("bind the full task role to the runtime image executables",
+  KP Singh's exec-boundary work) merged Dec 8 18:32.
+
+#### PRs / issues
+- **#543 got its first real reply** (Borkmann, Dec 9 10:31): likes the idea, but kernel module and BPF
+  signing have no SLH-DSA/LMS in the kernel tree, so "atm PQC is only ML-DSA". Issue remains open.
+  Our scoping draft proposed SLH-DSA-first; this reply reframes it — worth answering with a userspace-only
+  scope (beefile verify is userspace; kernel-signing constraint doesn't bind it) or closing it out.
+- **New open PRs**: #550 (RFC, draft, 149 files, +7576: ship kernel livepatches as klp upatches with a
+  BPF fentry/fexit observer; worked example "CVE-2026-63984" RPL header fix — note: that CVE id has not
+  been verified against NVD), #549/#551/#548 (utaal backend stack on top of draft #540: tokio::fs off
+  the async workers, scratch-dir removal on a blocking thread, one-command-at-a-time slot — all careful
+  async-correctness work), #545 (draft, usdt), #531 dep bump.
+- **#552** "docs: add google analytics tracking" — +10/-0 one file (`Documentation/_themes/shirudo/layout.html`):
+  third-party tracking JS injected into the docs. Privacy/security smell; expect maintainers to push back.
+- #542 (map_export comment) — still open, no comments; our patch (fixes/542-map-export-comment.patch) still unlanded.
+- Releases: still just the Nov 23 test-kernel build. Open issues+PRs total: 197 (API: 80 open PRs).
+- Note: Sanitizers run on 1ecf4ee (not a main SHA) failed Dec 9; main-status on e0d0ae1 succeeded. Not chased.
+
+#### Local
+- `git pull` in src/: stashed leftover local edits (config.rst/builtin-config.c, kept in stash "pre-2026-12-09 leftovers")
+  and fast-forwarded main to e0d0ae1.
+
 ### Check-in: Tuesday 2026-12-08
 
 #### New since 2026-12-07
