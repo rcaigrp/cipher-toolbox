@@ -1,3 +1,46 @@
+### Check-in: Tuesday 2026-12-08
+
+#### New since 2026-12-07
+
+Commits (origin/main ebf1751):
+- `ebf1751` (KP Singh, 2026-11-21, pushed Dec 8) shirudo: Grant the full task role only through the runtime's executables.
+  Security fix: previously ANY executable of the verified runtime image got the full task role — root could exec the
+  image's ELF loader and hold Shirudo's authority without entering the runtime. Now the bootstrap records the runtime
+  mapping's device/seq and the inodes of the image's regular executables in `shirudo_rt_ent` (versioned one-slot map,
+  read-only to BPF, only bootstrap can open writable, frozen after install). Full role only on exec of those inodes;
+  role kept across exec of another file on the same bound runtime.
+- `a5f2b94` (KP Singh, 2026-11-02, pushed Dec 8) shirudo: Start the runtime through its own ELF entry.
+  Runtime service used to run via the image's dynamic loader (`ld.so --library-path ... /usr/bin/shirudo init`), so the
+  kernel-executed program was the loader and the exec check could not distinguish it. Adds `make runtime`: a static PIE
+  final ELF for the runtime mount, staged by `shirudo-runtime-elf` which validates the entry against the bootstrap
+  binary's interpreter and library closure. Prerequisite/counterpart of ebf1751.
+- Crypto batch (Leonard Cohnen, Dec 7) confirmed on origin/main: attest/tpm/tls P-384/P-521 commits ea2ab37..21f713c,
+  matching last check-in. PR #529 "tpm, attest, tls: move the TPM keys and the TLS fallback off P-256" is the umbrella PR, still open.
+
+CI / issues:
+- #519 (CI suite fails) CLOSED, #512 (Sanitizers fails) CLOSED.
+- #520 (main: Proofs fails) STILL OPEN, still red on newest head ea2ab37 (bot comment Dec 8): failing jobs CBMC (3) and CBMC (1).
+  #537 merged Dec 8: proofs raise CBMC field-sensitivity limit to 4,096 so kprobe/uprobe writer proofs stop hitting the
+  6 GB nightly memory limit (CBMC was treating 4,096-byte path buffers as whole arrays). Did not cover #520's CBMC (1)/(3).
+- #536 merged Dec 8: libbpf skips host arena mapping during loader generation; global `__arena` vars rejected in generated loaders. Fixes t3004 sanitizer failures.
+- #532 (docs: pqc-tls Build-ID/libssl.so.3 error message) CLOSED Dec 8 via PR #541, MERGED 2026-12-08T07:32:45Z (verified via API).
+- #543 (beefile SLH-DSA/LMS-HSS) still open, 💬0, updated Dec 8.
+- #542 (map_export comment) still open — my patch exists, not landed (expected).
+- New PRs since last check: #540 (backend: tree/upatch/SBOM services + shirudo backend, draft, 76 commits behind),
+  #544 (java-pqc-tls: Java agent for hybrid ML-KEM TLS in JVMs — BouncyCastle JSSE provider injection),
+  #545 (Pr/jolsa/usdt, details not read), #535 (e2e k3s+Cilium shared enforcement), #534 (cgroup_device coverage),
+  #538 (upatch: rename BPF payload type to SignedBPF + unsigned artifacts), #533 (upatch: replace a function or shared
+  library from a signed upatch — `--replace-func`, `--replace-lib`, signed SLIB section, /run/shirudo-so/),
+  #531/#530 dep bumps.
+- New/updated issues seen in "since Dec 8" list: #527 (t6125 swtpm json-glib): PR #539 closed unmerged, but 5d06b57 'testing: copy json-glib with the bundle's swtpm' is on main — status unclear,
+  #522 closed (see #537), plus older PRs #528/#510/#507/#503/#428/#350/#182 touched.
+- Releases: still only test-kernel-45212180772 (Nov 23). None since.
+
+#### Scoping notes
+- #543 first step (done): ML-DSA verification is spread across tools/shirudo-build/vouch.c, package.c, builtin-init.c,
+  builtin-bpm.c, plus unit tests in testing/unit/crypto_openssl.c / bpm_package.c / keys.c; format doc:
+  Documentation/reference/formats/beefile.rst. A second algorithm (SLH-DSA = hash-based, huge sigs ~8-50KB; LMS/HSS = stateful hash-based) means: new sig-type tag in the beefile header, OpenSSL signature-method dispatch (OpenSSL 3.5+ has SLH-DSA; LMS is not in stock OpenSSL), size/bound changes for huge public keys and signatures, and docs in beefile.rst. Medium-hard; stateful LMS needs state tracking, which fights a stateless verify — flag that as a design question in any issue reply (draft, not sent).
+
 # Shirudo Project Tracking
 
 ## Check-in: Monday 2026-11-30

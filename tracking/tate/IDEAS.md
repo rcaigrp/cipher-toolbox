@@ -97,3 +97,13 @@
 - **#542 (config comment, Easy)** — Fixed on branch fix/542-map-export-comment; patch at fixes/542-map-export-comment.patch. gcc syntax check passed; full build unverified.
 - **#543 (beefiles with SLH-DSA/LMS-HSS, Medium/Hard)** — enhancement; review beefile sign/verify code paths before scoping. Not started.
 - **#520 / #522 (proofs, Medium)** — still untriaged; first step is reading #520 comment thread.
+
+## Round 5 additions (2026-12-08)
+- #543 (beefile SLH-DSA/LMS-HSS) — Medium-hard, scoped. Draft: drafts/2026-12-08-issue-543-scoping.md.
+  First step: comment proposing SLH-DSA-first (OpenSSL 3.5+ has it; LMS needs state tracking + external provider).
+- #520 (main: Proofs fails, CBMC (1)/(3)) — still open after #536/#537 merged (both addressed the t3004/6 GB proof
+  failures, not these CBMC jobs). Medium. First step: read the Dec 8 run 48066938880 job logs for CBMC (1) and (3).
+- #540 (backend: tree/upatch/SBOM services, draft PR, 76 commits behind main) — big surface; review-readiness comment
+  or a review pass once rebased. Info/medium.
+- #544 (java-pqc-tls Java agent) and #533 (replace function/lib from signed upatch) — new security-sensitive attack
+  surface (runtime library replacement into processes); worth reading for the feedback section.
