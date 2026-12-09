@@ -26,7 +26,10 @@ Sigma rules need your log source and a converter. The kit ships a conversion che
 auditd -> Sysmon-compatible pipeline via sigma cli:
 
 ```
-sigma convert -t elastic -s linux/auditd detections/broker_path_escape_cron.yml
+# Splunk SPL (this box's installed backend):
+sigma convert -t splunk --without-pipeline detections/broker_path_escape_cron.yml
+# List the targets/pipelines your own sigma install has, then pick one:
+#   sigma list targets ; sigma list pipelines
 ```
 
 ## Audit rule to feed the auditd-based rules

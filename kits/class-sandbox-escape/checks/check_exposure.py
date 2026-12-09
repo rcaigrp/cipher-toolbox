@@ -254,7 +254,12 @@ def check_broker_daemons(findings):
 
 
 # --- R5: device nodes outside /dev ----------------------------------------------
-def iter_device_nodes(root, max_items=200000):
+def iter_device_nodes(root, max_items=200000, lstat=None):
+    # `lstat` is injectable (like `exists`/`statf` elsewhere) so the tests can exercise
+    # the device-node logic without needing privileges to mknod a real node.
+    # Bound here, never as a default: a mutable default would hide the injection.
+    if lstat is None:
+        lstat = os.lstat
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         # never descend into the real /dev
         if os.path.realpath(dirpath) == os.path.realpath(DANGEROUS_DEVICE_DIR):
@@ -263,7 +268,7 @@ def iter_device_nodes(root, max_items=200000):
         for fn in filenames:
             p = os.path.join(dirpath, fn)
             try:
-                st = os.lstat(p)
+                st = lstat(p)
             except OSError:
                 continue
             if stat.S_ISCHR(st.st_mode) or stat.S_ISBLK(st.st_mode):
@@ -273,13 +278,13 @@ def iter_device_nodes(root, max_items=200000):
             return
 
 
-def check_device_nodes(findings, roots, exists=None):
+def check_device_nodes(findings, roots, exists=None, lstat=None):
     exists = exists or os.path.exists
     total = 0
     for root in roots:
         if not exists(root):
             continue
-        for p, st in iter_device_nodes(root):
+        for p, st in iter_device_nodes(root, lstat=lstat):
             total += 1
             base = os.path.basename(p)
             note = INTERESTING_DEVICES.get(base)

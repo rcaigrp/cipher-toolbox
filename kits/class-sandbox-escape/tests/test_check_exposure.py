@@ -127,6 +127,59 @@ class DeviceNodeTests(unittest.TestCase):
         self.assertTrue(all(f.severity == "INFO" for f in findings),
                         f"expected only INFO, got {[f.severity for f in findings]}")
 
+    # The three tests above need privileges to mknod a real node and skip otherwise, so
+    # on an ordinary non-root host the whole R5 HIGH path would go untested. These run
+    # anywhere: they hand check_device_nodes a fake lstat that reports device nodes,
+    # exercising the same severity logic. Nothing is created on the host.
+    @staticmethod
+    def _fake_lstat(nodes):
+        """Return an lstat stand-in: paths in `nodes` look like char/block devices."""
+        class FakeStat:
+            def __init__(self, mode, rdev):
+                self.st_mode = mode
+                self.st_rdev = rdev
+        table = {p: FakeStat(m, d) for p, m, d in nodes}
+        # paths not listed fall through to the real lstat (a real file is never a device node)
+        return lambda p: table[p] if p in table else os.lstat(p)
+
+    def test_cuse_node_is_high_without_privileges(self):
+        """R5 HIGH for a /dev/cuse-shaped node, via injected lstat (no root needed)."""
+        plain = os.path.join(self.tmp, "plain")
+        os.makedirs(plain, exist_ok=True)
+        node = os.path.join(plain, "cuse")
+        open(os.path.join(plain, "f"), "w").write("x")
+        findings = []
+        ce.check_device_nodes(
+            findings, [plain],
+            lstat=self._fake_lstat([(node, stat.S_IFCHR | 0o600, os.makedev(10, 200))]))
+        highs = [f for f in findings if f.severity == "HIGH"]
+        self.assertEqual(len(highs), 1, f"expected 1 HIGH, got {[f.severity for f in findings]}")
+        self.assertIn("CVE-2026-96812", highs[0].detail)
+
+    def test_unlisted_device_is_medium_without_privileges(self):
+        plain = os.path.join(self.tmp, "plain2")
+        os.makedirs(plain, exist_ok=True)
+        node = os.path.join(plain, "mysterydev")
+        open(os.path.join(plain, "f"), "w").write("x")
+        findings = []
+        ce.check_device_nodes(
+            findings, [plain],
+            lstat=self._fake_lstat([(node, stat.S_IFCHR | 0o600, os.makedev(99, 1))]))
+        self.assertEqual(len([f for f in findings if f.severity == "MEDIUM"]), 1)
+        self.assertEqual([f for f in findings if f.severity == "HIGH"], [])
+
+    def test_no_devices_is_info_without_privileges(self):
+        plain = os.path.join(self.tmp, "plain3")
+        os.makedirs(plain, exist_ok=True)
+        plainfile = os.path.join(plain, "f")
+        open(plainfile, "w").write("x")
+        findings = []
+        ce.check_device_nodes(
+            findings, [plain],
+            lstat=self._fake_lstat([(plainfile, stat.S_IFREG | 0o644, 0)]))
+        self.assertTrue(all(f.severity == "INFO" for f in findings),
+                        f"expected only INFO, got {[f.severity for f in findings]}")
+
 
 class ImageScanTests(unittest.TestCase):
     """Positive path: an image whose layers contain a /dev/cuse node must be HIGH."""

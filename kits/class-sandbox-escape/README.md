@@ -43,11 +43,20 @@ python3 checks/check_exposure.py --yara detections/broker_strings.yar
 
 # 2. Mitigation plan — prints what it WOULD do and changes nothing
 python3 mitigate.py
+python3 mitigate.py --report /tmp/plan.txt              # also save the plan to a file
 python3 mitigate.py --apply-audit                       # only if you actually want the audit rules
 
 # 3. Detections
-sigma convert -t elastic -s linux/auditd detections/broker_path_escape_cron.yml
+# Splunk SPL (this box's installed backend):
+sigma convert -t splunk --without-pipeline detections/broker_path_escape_cron.yml
+# List the targets/pipelines your own sigma install has, then pick one:
+#   sigma list targets ; sigma list pipelines
 ```
+
+Dependencies: `check_exposure.py` and `mitigate.py` run on the Python standard library
+alone (3.8+). The optional R9 check (`--yara`) needs `yara-python`, listed in
+`checks/requirements.txt` (`uv pip install -r checks/requirements.txt`). The Sigma rules
+are plain YAML; converting them needs pySigma plus a backend.
 
 `check_exposure.py` exit codes: `0` = no HIGH findings, `1` = at least one HIGH (or device
 nodes found in scanned images), `2` = usage error. It never writes, never runs a container,

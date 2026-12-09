@@ -75,7 +75,7 @@ def audit_state() -> str:
     return "audit rules present: " + (", ".join(present) if present else "NONE of the kit keys")
 
 
-def propose(apply_audit: bool) -> int:
+def propose(apply_audit: bool, report_path: str | None = None) -> int:
     actions = []
     actions.append(("auditd rules", audit_state()))
     actions.append(("container runtime", "check versions with detections/hunt_queries.md H7"))
@@ -109,6 +109,25 @@ def propose(apply_audit: bool) -> int:
     else:
         print("\nDRY RUN complete. Re-run with --apply-audit to install the audit rules.")
     print("\nThis script started no container and made no network connection.")
+
+    if report_path:
+        # The only write this script ever does, and only because you asked for it.
+        try:
+            with open(report_path, "w", encoding="utf-8") as fh:
+                fh.write("sandbox-escape mitigation plan (dry run — nothing changed)\n")
+                fh.write("=" * 60 + "\n\nObserved state:\n")
+                for label, state in actions:
+                    fh.write(f"  - {label}: {state}\n")
+                fh.write("\nAudit rules that would be installed with --apply-audit:\n")
+                for r in AUDIT_RULES:
+                    fh.write(f"  {r}\n")
+                fh.write("\nManual actions (NEVER automated by this script):\n")
+                for i, a in enumerate(MANUAL_ACTIONS, 1):
+                    fh.write(f"  {i}. {a}\n")
+        except OSError as e:
+            print(f"could not write report to {report_path}: {e}", file=sys.stderr)
+            return 2
+        print(f"\nwrote report: {report_path}")
     return 0
 
 
@@ -116,11 +135,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--apply-audit", action="store_true",
                     help="actually install the auditd rules (default is dry run)")
+    ap.add_argument("--report", metavar="PATH",
+                    help="also write the proposed plan to PATH (read-only otherwise; "
+                         "this is the only file mitigate.py ever writes)")
     args = ap.parse_args(argv)
     if os.geteuid() != 0 and args.apply_audit:
         print("NOTE: installing audit rules needs root; you will likely see permission errors.",
               file=sys.stderr)
-    return propose(args.apply_audit)
+    return propose(args.apply_audit, report_path=args.report)
 
 
 if __name__ == "__main__":

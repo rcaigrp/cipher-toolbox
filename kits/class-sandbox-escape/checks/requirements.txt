@@ -1,0 +1,12 @@
+# class-sandbox-escape — optional dependencies for checks/check_exposure.py
+#
+# check_exposure.py has NO required third-party dependencies: it runs on the
+# Python standard library alone (Python 3.8+). Install this file only if you
+# want the optional R9 check.
+#
+#   uv venv && uv pip install -r checks/requirements.txt
+#   # or: python3 -m pip install -r checks/requirements.txt
+#
+# R9 (--yara RULE.YAR) scans runtime/broker binaries with a YARA rule file.
+# Without it the rest of the check still runs and R9 is simply not available.
+yara-python>=4.0
