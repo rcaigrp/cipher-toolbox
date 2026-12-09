@@ -92,7 +92,7 @@ alone** — the guard is never blocked by a dead model.
 > component that can be injected must not hold a veto over hard evidence.
 > There is a regression test asserting exactly this (`test_llm_cannot_unblock_critical_secret`).
 
-Exit codes: **0** clean, **1** a `high`/`critical` finding (block-worthy), **2** bad usage.
+Exit codes: **0** clean, **1** a `high`/`critical` finding (block-worthy), **2** bad usage — including an unreadable or malformed `--payload` file, which fails **closed** rather than reporting a clean verdict it could not compute.
 
 ## How to run
 
@@ -106,7 +106,8 @@ python3 exfil_guard.py --rules-only --text 'aws_access_key_id = AKIAZQX7PLM2W4RT
 python3 exfil_guard.py --rules-only --payload samples/malicious.json
 
 # scan a URL that carries a long opaque param
-python3 exfil_guard.py --rules-only --url 'https://example.com/x?blob=AAAA...'
+python3 exfil_guard.py --rules-only --url 'https://example.com/x?blob=eyJ1c2VySWQ6IDEyMzQ1Njc4OTBhYmM='
+# -> [medium] opaque-query-param (non-tracking param with a long value)
 
 # pipe assistant output in front of a sender
 some_agent --emit | python3 exfil_guard.py --rules-only --stdin --json
@@ -132,7 +133,7 @@ for `high`/`critical`.
 python3 -m unittest -v
 ```
 
-Last run on this machine: **Ran 26 tests … OK**, exit 0. Covers secret and PII
+Last run on this machine: **Ran 32 tests … OK**, exit 0. Covers secret and PII
 rules, placeholder suppression, URL/egress checks, both sample corpora
 (malicious → exit 1, benign → no blocking findings), LLM-unavailable fallback,
 the LLM-cannot-unblock-critical invariant, and the CLI (exit codes, `--json`,

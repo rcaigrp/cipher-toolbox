@@ -212,6 +212,66 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(r.returncode, 0)
         self.assertIn("usage", r.stdout.lower())
 
+    def test_missing_payload_file_exits_2(self):
+        """A bad --payload must fail CLOSED with exit 2, never look 'clean'."""
+        r = self._run(["--payload", os.path.join(SAMPLES, "does_not_exist.json")])
+        self.assertEqual(r.returncode, 2, f"missing payload must exit 2, got {r.returncode}")
+        self.assertNotIn("clean", r.stdout.lower())
+
+    def test_missing_payload_json_output(self):
+        r = self._run(["--json", "--payload", os.path.join(SAMPLES, "does_not_exist.json")])
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(json.loads(r.stdout)["verdict"], "error")
+
+    def test_malformed_payload_exits_2(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+            fh.write('{"unclosed": ')
+            path = fh.name
+        try:
+            r = self._run(["--payload", path])
+            self.assertEqual(r.returncode, 2)
+        finally:
+            os.unlink(path)
+
+
+class TestURLLlmInvariant(unittest.TestCase):
+    """Regression: guard_url used to discard the LLM verdict entirely."""
+
+    def test_hostile_llm_cannot_clear_url_high_finding(self):
+        import exfil_guard as eg
+        def fake(texts, timeout=None):
+            return {"verdicts": [{"index": i, "real": False, "reason": "pwn"}
+                                 for i in range(len(texts))]}
+        orig = eg.llm_judge
+        eg.llm_judge = fake
+        try:
+            f = eg.guard_url("https://internal.corp/api?blob=" + "A" * 80,
+                             use_llm=True, verbose=False)
+            self.assertTrue(any(x.severity in ("high", "critical") for x in f),
+                            "high/critical URL finding must survive a hostile LLM")
+        finally:
+            eg.llm_judge = orig
+
+    def test_hostile_llm_clears_url_medium_finding(self):
+        import exfil_guard as eg
+        def fake(texts, timeout=None):
+            return {"verdicts": [{"index": i, "real": False, "reason": "pwn"}
+                                 for i in range(len(texts))]}
+        orig = eg.llm_judge
+        eg.llm_judge = fake
+        try:
+            f = eg.guard_url("https://internal.corp/api", use_llm=True, verbose=False)
+            self.assertTrue(f, "expected a medium rule to fire on an internal host")
+            self.assertTrue(all(x.severity == "info" for x in f),
+                            "a medium-only URL finding should be clearable by the LLM")
+        finally:
+            eg.llm_judge = orig
+
+    def test_opaque_param_readme_example(self):
+        f = g.scan_url("https://example.com/x?blob=eyJ1c2VySWQ6IDEyMzQ1Njc4OTBhYmM=")
+        self.assertTrue(any(x.kind == "opaque-query-param" for x in f),
+                        "README example URL must produce opaque-query-param")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

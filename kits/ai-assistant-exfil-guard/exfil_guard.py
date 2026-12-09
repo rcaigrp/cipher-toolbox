@@ -123,6 +123,9 @@ SUSPICIOUS_EGRESS_RE = re.compile(
 
 # long opaque query-string values -> data smuggled in a GET param
 OPAQUE_PARAM_RE = re.compile(r"[A-Za-z0-9%_/+=.\-]{60,}")
+# A non-tracking query param holding a value this long is worth a look even if
+# short of the "opaque blob" bar above (e.g. an ID or key in a GET).
+OPAQUE_VALUE_RE = re.compile(r"[A-Za-z0-9%_/+=.\-]{30,}")
 
 
 def _shannon_entropy(s: str) -> float:
@@ -186,10 +189,17 @@ def scan_url(url: str) -> list[Finding]:
     for key, vals in q.items():
         joined = " ".join(vals)
         lk = key.lower()
-        if lk not in ALLOWED_QUERY_KEYS and OPAQUE_PARAM_RE.search(joined):
+        if lk in ALLOWED_QUERY_KEYS:
+            continue
+        if OPAQUE_PARAM_RE.search(joined):
             out.append(Finding("opaque-query-param", "high",
                                f"{key}={_redact(joined, 10)}",
                                "long opaque value in a non-tracking query parameter "
+                               "(possible data smuggled in a GET)", "url"))
+        elif OPAQUE_VALUE_RE.fullmatch(joined):
+            out.append(Finding("opaque-query-param", "medium",
+                               f"{key}={_redact(joined, 10)}",
+                               "long non-tracking value in a query parameter "
                                "(possible data smuggled in a GET)", "url"))
         # any secret-ish looking param regardless of length
         for kind, sev, detail, rx in SECRET_PATTERNS:
@@ -301,9 +311,25 @@ def guard_text(text: str, surface: str, use_llm: bool, verbose: bool) -> list[Fi
 def guard_url(url: str, use_llm: bool, verbose: bool) -> list[Finding]:
     findings = scan_url(url)
     if use_llm and findings:
-        verdict = llm_judge([f.evidence for f in findings])
-        if verdict and verbose:
-            print("[exfil-guard] LLM verdict received", file=sys.stderr)
+        cand = [f.evidence for f in findings]
+        verdict = llm_judge(cand)
+        if verdict:
+            for v in verdict.get("verdicts", []):
+                try:
+                    idx = int(v["index"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if 0 <= idx < len(findings):
+                    f = findings[idx]
+                    # Same rule as guard_text: a noisy medium rule may be cleared,
+                    # but the model never gets a veto over high/critical matches.
+                    if v.get("real") is False and f.severity in ("medium", "info"):
+                        f.severity = "info"
+                        f.detail += " [LLM: judged benign]"
+                    else:
+                        f.detail += " [LLM: kept blocked]"
+        elif verbose:
+            print("[exfil-guard] LLM unavailable; rules-only verdict", file=sys.stderr)
     return findings
 
 
@@ -352,8 +378,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.url is not None:
         all_findings += guard_url(args.url, use_llm, args.verbose)
     if args.payload:
-        for item in load_json_files([args.payload]):
-            all_findings += scan_payload(item)
+        # Fail CLOSED: an unreadable/unparseable payload must never look "clean".
+        try:
+            items = load_json_files([args.payload])
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+            msg = f"cannot scan payload {args.payload!r}: {exc}"
+            if args.json:
+                print(json.dumps({"verdict": "error", "error": msg}, indent=2))
+            else:
+                print(f"error: {msg}", file=sys.stderr)
+            return 2
+        all_findings += [f for item in items for f in scan_payload(item)]
     if args.stdin:
         data = sys.stdin.read()
         all_findings += guard_text(data, "stdin", use_llm, args.verbose)
