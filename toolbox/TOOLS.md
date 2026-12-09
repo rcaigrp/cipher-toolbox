@@ -25,3 +25,5 @@
 - rule-linter
 - clamav
 - lockfile-audit
+- semgrep
+- promptfoo
