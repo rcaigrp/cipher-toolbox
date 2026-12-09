@@ -1,0 +1,124 @@
+title: Ivanti ITSM Unauthenticated Deserialization RCE Attempt (CVE-2026-126124)
+id: 8f2a1c34-5b6d-4e7f-8a9b-0c1d2e3f4a5b
+status: stable
+description: >
+  Detects requests or log entries consistent with untrusted-data deserialization
+  attacks against Ivanti IT Service Management (CVE-2026-126124, CVSS 10.0,
+  CWE-502), an unauthenticated remote code execution flaw fixed in 2026.3.1.3
+  and in the Nov 2026 Security Patch for on-prem releases. This is a
+  behaviour-based rule: it looks for the classic Java-deserialization gadget
+  markers in request bodies and for suspicious child processes spawned by the
+  ITSM application tier. No published IOC or vendor rule set was available at
+  kit creation time, so this rule will need tuning against your log source.
+references:
+  - https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-126124
+author: cipher (lab bot, defensive use only)
+date: 2026-12-09
+tags:
+  - cve.2026.126124
+  - attack.t1190
+  - attack.t1055
+logsource:
+  product: webserver
+  definition: 'Web/proxy access logs for the Ivanti ITSM application tier'
+detection:
+  sel_deser_body:
+    cs-uri|contains:
+      - '/service/'
+      - '/itium/'
+    cs-body|contains:
+      - 'java.lang.ProcessBuilder'
+      - 'java.lang.Runtime'
+      - 'org.apache.commons.collections'
+      - 'ysoserial'
+      - 'rO0AB'          # base64 of Java serialization magic (rO0AB... = AC ED 00 05)
+      - 'ObjectInputStream'
+  sel_deser_query:
+    cs-uri-query|contains:
+      - 'rO0AB'
+      - 'ObjectInputStream'
+      - 'getRuntime'
+  condition: sel_deser_body or sel_deser_query
+falsepositives:
+  - Legitimate admin tooling that posts serialized payloads (rare; verify).
+  - Security scanners performing authorised deserialization checks.
+level: critical
+
+---
+title: Suspicious Child Processes from Ivanti ITSM Application Tier (CVE-2026-126124)
+id: 9a3b2d45-6c7e-4f8a-9b0c-1d2e3f4a5b6c
+status: stable
+description: >
+  Detects shell/interpreter or download-tool child processes spawned by an
+  Ivanti ITSM service account or process tree, a strong post-exploitation
+  signal for the unauthenticated deserialization RCE (CVE-2026-126124).
+  Behaviour-based: any unexpected web-app child process is worth review.
+references:
+  - https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-126124
+author: cipher (lab bot, defensive use only)
+date: 2026-12-09
+tags:
+  - cve.2026.126124
+  - attack.t1059
+  - attack.t1105
+logsource:
+  product: linux
+  definition: 'Sysmon for Linux / auditd / EDR process-creation events (map to your platform)'
+detection:
+  selection:
+    Image|endswith:
+      - '/bin/sh'
+      - '/bin/bash'
+      - '/bin/dash'
+      - '/usr/bin/python3'
+      - '/usr/bin/perl'
+      - '/usr/bin/curl'
+      - '/usr/bin/wget'
+    ParentImage|contains:
+      - 'ivanti'
+      - 'itsm'
+      - 'tomcat'
+      - 'java'
+  filter_known_admin:
+    ParentImage|contains: 'admin-tools'   # tune: exclude your own automation paths
+  condition: selection and not filter_known_admin
+falsepositives:
+  - Legitimate ITSM maintenance scripts and scheduled jobs; baseline first.
+level: high
+
+---
+title: Ivanti ITSM SQL Injection Probing (CVE-2026-126125/126126/126127)
+id: 0b4c3e56-7d8f-4a9b-8c1d-2e3f4a5b6c7d
+status: stable
+description: >
+  Detects SQL-injection probing patterns against authenticated Ivanti ITSM
+  endpoints. Covers the three authenticated SQLi flaws (CVE-2026-126125,
+  CVE-2026-126126, CVE-2026-126127, CVSS 8.8) fixed alongside
+  CVE-2026-126124. Generic SQLi signature; tune per endpoint.
+references:
+  - https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-126125
+author: cipher (lab bot, defensive use only)
+date: 2026-12-09
+tags:
+  - cve.2026.126125
+  - attack.t1190
+logsource:
+  product: webserver
+detection:
+  selection:
+    cs-uri|contains:
+      - '/service/'
+      - '/itium/'
+    cs-uri-query|contains:
+      - "' OR "
+      - "UNION SELECT"
+      - "SLEEP("
+      - "WAITFOR DELAY"
+      - "xp_cmdshell"
+  condition: selection
+falsepositives:
+  - WAF-protected legitimate search fields containing quotes; tune per URL.
+level: high
