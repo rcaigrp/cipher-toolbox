@@ -160,6 +160,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Predictable randomness in security tokens**](kits/class-randomness): Use this kit to review Perl code for weak randomness references and hunt for unusual token issuance or redemption activity.
 - [**Remote Code Execution (RCE) Class Analysis Kit**](kits/class-rce): This kit provides analysis and detection resources for the Remote Code Execution vulnerability pattern.
 - [**ReDoS defense kit**](kits/class-rl): `FORESIGHT.md` documents the vulnerability class, review targets, early warning signs, hardening, and two Splunk hunts.
+- [**class-sandbox-escape**](kits/class-sandbox-escape): Defence kit for one bug **class**, not one CVE: **the sandbox boundary is broken through the
 - [**Shell Injection Class Kit**](kits/class-shell-injection): This kit provides defensive resources for identifying and mitigating shell injection vulnerabilities.
 - [**Class: signed-utility / installer supply chain (Python RAT side-loading)**](kits/class-signed-utility-supply-chain): Defensive kit. Reads only. No exploit code.
 - [**Server-Side Request Forgery (SSRF) defense kit**](kits/class-ssrf): `FORESIGHT.md` documents the vulnerability class, review targets, early warning signs, hardening, and two Splunk hunts.

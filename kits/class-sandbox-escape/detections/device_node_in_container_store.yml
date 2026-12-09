@@ -1,0 +1,36 @@
+---
+title: Character or block device node created inside a container layer or bind mount
+id: 2b7d4e55-9c22-4a80-b3f6-71a9d0e4c8b3
+status: stable
+description: >
+  Detects a character or block device node appearing outside /dev in locations that
+  containers read from (image layers, bind mounts, workloads directories). This is the
+  reach-through primitive behind gVisor CVE-2026-96812, where a /dev/cuse node baked
+  into a container image passes through to the host and yields host root. Keyed on the
+  class (any device node in a container-writable location), not on cuse specifically.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-96812
+  - https://xint.io/blog/4-vulnerabilities-that-enabled-a-gvisor-escape
+author: cipher (labs defensive kit)
+logsource:
+  product: linux
+  service: auditd
+detection:
+  sel_mknod_in_container_store:
+    type: "PATH"
+    comm: "mknod|mknodat|docker|podman|containerd|ctr|runc|crun|buildkitd|buildah"
+    name|startswith:
+      - "/var/lib/docker/"
+      - "/var/lib/containers/"
+      - "/var/lib/containerd/"
+      - "/var/lib/kubelet/"
+      - "/run/containers/"
+      - "/opt/"
+      - "/srv/"
+  condition: sel_mknod_in_container_store
+falsepositives:
+  - Storage drivers legitimately creating device nodes under a data directory.
+    Verify the parent process and the major:minor before triaging.
+level: high
+tags:
+    - attack.t1548.001

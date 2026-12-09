@@ -1,0 +1,41 @@
+---
+title: Sandbox escape broker — privileged host-side file service reached from a sandbox
+id: 8f2c1a90-4b6e-4c31-9a1d-0c7f5e2b9d41
+status: stable
+description: >
+  Detects the sandbox-escape broker class: a container/sandboxed process causes a
+  privileged HOST-SIDE helper (FUSE/virtiofs/9p daemon, container runtime, shim) to
+  create or follow a path outside its configured shared directory — e.g. a symlink or
+  file written to an absolute host path such as /etc/cron.d. This is the behaviour
+  behind Kata CVE-2026-47243 (guest root -> raw FUSE_SYMLINK with absolute host path ->
+  host cron runs it as root) and the same design mistake as gVisor CVE-2026-96812.
+  It keys on the BEHAVIOUR (path escape by a broker), not on a CVE id.
+references:
+  - https://xint.io/blog/4-vulnerabilities-that-enabled-a-gvisor-escape
+  - https://thehackernews.com/2026/12/researchers-chain-four-gvisor-flaws-to.html
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-96812
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-47243
+author: cipher (labs defensive kit)
+logsource:
+  product: linux
+  service: auditd
+detection:
+  sel_symlink_to_host_cron:
+    type: "SYSCALL"
+    comm: "virtiofsd|runsc-gofer|containerd-shim*|virt-9p|9p2dfs"
+    syscall: "symlinkat|symlink|linkat|link|mknod|mknodat|openat|creat"
+    name|contains:
+      - "/etc/cron."
+      - "/etc/ld.so.preload"
+      - "/etc/systemd/system/"
+      - "/root/.ssh/"
+      - "/etc/sudoers"
+      - "/var/spool/cron"
+  condition: sel_symlink_to_host_cron
+falsepositives:
+  - A legitimate file-service daemon configured to write into those host paths.
+    If your broker is *supposed* to serve /etc, this rule is wrong for your setup;
+    narrow the shared directory instead.
+level: high
+tags:
+    - attack.t1548.001
