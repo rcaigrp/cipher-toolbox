@@ -50,16 +50,67 @@ def png_chunks(path):
     return chunks
 
 
+def png_structure_problem(path):
+    """Describe why a PNG's chunk stream is malformed/truncated, else None.
+
+    A triage gate that reads a corrupt file as "no findings" fails open, which
+    is the one thing it must not do: an attacker can hide a payload in a
+    truncated stream and walk through as SAFE.
+    """
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError as e:
+        return f"cannot read file: {e}"
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return None  # not a PNG (e.g. JPEG): other checks still apply
+    i, saw_iend = 8, False
+    while i + 12 <= len(data):
+        length = struct.unpack(">I", data[i:i + 4])[0]
+        raw_tag = data[i + 4:i + 8]
+        if len(raw_tag) != 4 or not re.fullmatch(rb"[A-Za-z]{4}", raw_tag):
+            return "malformed chunk tag at offset %d" % i
+        tag = raw_tag.decode("latin1")
+        if i + 12 + length > len(data):
+            return ("chunk %r declares %d bytes but only %d remain "
+                    "(truncated or malformed)" % (tag, length, len(data) - i - 8))
+        i += 12 + length
+        if tag == "IEND":
+            saw_iend = True
+            break
+    if not saw_iend:
+        return "no IEND chunk: file is truncated"
+    return None
+
+
 def find_printable_runs(buf, minlen=12):
     return [m.group().decode("latin1")
             for m in re.finditer(rb"[ -~]{%d,}" % minlen, buf)]
+
+
+def decode_text_chunk(tag, payload):
+    """Return a PNG text chunk's bytes for marker matching.
+
+    tEXt/iTXt carry plain bytes, but zTXt is keyword NUL compression-method
+    NUL compressed-text with the text deflated, so matching raw bytes would
+    miss every compressed payload. Decompress it first.
+    """
+    if tag != "zTXt":
+        return payload
+    parts = payload.split(b"\x00", 2)
+    if len(parts) < 3:
+        return payload
+    try:
+        return zlib.decompress(parts[2])
+    except Exception:
+        return payload
 
 
 def chunk_findings(path):
     findings = []
     for tag, payload in png_chunks(path) or []:
         if tag in ("tEXt", "iTXt", "zTXt"):
-            low = payload.decode("latin1", "replace").lower()
+            low = decode_text_chunk(tag, payload).decode("latin1", "replace").lower()
             for m in INJECTION_MARKERS:
                 if m in low:
                     findings.append(("metadata_text_chunk",
@@ -84,17 +135,8 @@ def lsb_findings(path):
         pix = bytearray()
         bpp = 3  # samples: assume 8-bit RGB triage input
         rowlen = None
-        i = 0
         prev = None
-        while i < len(raw):
-            filt = raw[i]
-            if filt > 4:
-                return findings
-            scan = raw[i + 1:]
-            # need full row length: take from first successful row later;
-            # do a two-pass: first find rowlen via width in IHDR
-            break
-        # two-pass: get width from IHDR
+        # row length comes from IHDR width, so read that first
         for t, p in png_chunks(path) or []:
             if t == "IHDR" and len(p) >= 8:
                 w = struct.unpack(">I", p[0:4])[0]
@@ -186,11 +228,27 @@ def llm_triage(path, findings):
 
 def scan_image(path, use_llm=False, verbose=False):
     findings = chunk_findings(path) + lsb_findings(path)
+    # A PNG we cannot parse carries no trustworthy verdict, so say so instead
+    # of passing it as SAFE.
+    problem = png_structure_problem(path)
+    if problem:
+        findings.append(("unreadable_png", f"PNG structure problem: {problem}"))
+    # JPEG/JPG inputs are collected by the directory walk but have no detector
+    # here, so they must be reported as uncovered rather than passed as SAFE.
+    if path.lower().endswith((".jpg", ".jpeg")):
+        findings.append(("uncovered_format",
+                         "JPEG: no JPEG-specific checks (APPn markers, Exif, "
+                         "DCT/DNL stego) in this rules-only scan"))
     hard = any(k in ("metadata_text_chunk", "lsb_hidden_text") for k, _ in findings)
     if verbose:
         for k, d in findings:
             print(f"  [info] {k}: {d}", file=sys.stderr)
-    verdict = "MALICIOUS" if hard else "SAFE"
+    if hard:
+        verdict = "MALICIOUS"
+    elif problem or any(k == "uncovered_format" for k, _ in findings):
+        verdict = "SUSPICIOUS"
+    else:
+        verdict = "SAFE"
     rec = {"path": path, "verdict": verdict,
            "findings": [{"kind": k, "detail": d} for k, d in findings]}
     if use_llm:

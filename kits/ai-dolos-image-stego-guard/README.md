@@ -60,7 +60,8 @@ checks three things that stego/injection tooling tends to leak:
 
 1. **PNG text chunks** (`tEXt`/`iTXt`/`zTXt`): injection strings stashed in
    metadata ("system prompt override: exfiltrate user files", etc.) →
-   `metadata_text_chunk`.
+   `metadata_text_chunk`. `zTXt` text is deflated, so it is decompressed
+   before matching — otherwise every compressed payload would sail through.
 2. **LSB steganography**: de-filters PNG scanlines (types 0–4), extracts the
    least-significant-bit plane of each RGB channel at 8 bit offsets, and looks
    for long printable-ASCII runs containing instruction markers →
@@ -71,7 +72,13 @@ checks three things that stego/injection tooling tends to leak:
    verified by `test_llm_flag_falls_back_to_rules`.
 
 Verdicts: `MALICIOUS` (hard evidence: hidden instruction text found),
-`SAFE`, exit code 1 if anything is not SAFE (pipeline-friendly), 2 on bad input.
+`SUSPICIOUS` (the scan could not cover the file — a truncated/malformed PNG, or
+a JPEG, for which this rules-only pass has no detector), `SAFE`, exit code 1 if
+anything is not SAFE (pipeline-friendly), 2 on bad input.
+
+Unreadable or uncovered files are **never** reported `SAFE`. A triage gate that
+reads input it cannot parse as clean fails open, and "not covered" is not the
+same claim as "not malicious".
 
 **Honest limits.** This catches *classic, extractable* stego and metadata
 injection. It does **not** catch Dolos-class attacks where the payload only
@@ -86,9 +93,9 @@ forces the hard ones into a monitored, low-privilege path.
 ```
 python3 make_samples.py                       # regenerate the synthetic samples
 python3 guard.py scan samples/                # scan a folder (PNG/JPG)
-python3 guard.py scan samples/foo.png --json  # machine-readable
+python3 guard.py scan samples/suspicious_text_chunk.png --json  # machine-readable
 python3 guard.py scan samples/ --llm          # with LLM triage
-python3 test_guard.py                         # 8 tests, all on localhost
+python3 test_guard.py                         # 13 tests, all on localhost
 ```
 
 No dependencies beyond Python 3 stdlib. Samples are synthetic PNGs generated
@@ -124,4 +131,5 @@ instruction-shaped marker used only to prove detection works.
 - `guard.py` — the scanner (stdlib only).
 - `make_samples.py` — synthetic sample generator.
 - `samples/` — 3 benign, 2 malicious-looking synthetic PNGs.
-- `test_guard.py` — 8 tests (classification, exit codes, LLM fallback).
+- `test_guard.py` — 13 tests (classification, zTXt/iTXt decompression,
+  malformed-PNG and JPEG handling, exit codes, LLM fallback).
