@@ -89,7 +89,10 @@ fi
 echo
 echo "[3] Log review (read-only):"
 for logdir in /var/log/ivanti /var/log/itsm /opt/ivanti/logs /var/log/httpd /var/log/nginx; do
-  [[ -d "$logdir" ]] && { echo "    found log dir: $logdir"; grep -riE 'deserialize|ObjectInputStream|ysoserial|commonscollections|runtime\.getruntime' "$logdir" 2>/dev/null | head -5 | sed 's/^/      /'; } || true
+  [[ -d "$logdir" ]] || continue
+  echo "    found log dir: $logdir"
+  grep -riE 'deserialize|ObjectInputStream|ysoserial|commonscollections|rO0AB|getRuntime' \
+    "$logdir" 2>/dev/null | head -5 | sed 's/^/      /'
 done
 echo "    manual: grep -riE 'deserialize|ObjectInputStream|runtime' <itsm-access-log> | head"
 echo

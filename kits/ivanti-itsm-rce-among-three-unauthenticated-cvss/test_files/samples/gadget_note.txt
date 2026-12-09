@@ -1,0 +1,1 @@
+analyst note: chain used org.apache.commons.collections.functors.InvokersTransformer via ysoserial; no payload retained.

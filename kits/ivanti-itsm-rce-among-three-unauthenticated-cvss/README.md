@@ -39,9 +39,10 @@ available** — everything below is behaviour-based and needs tuning.
 ### `check_exposure.sh` — read-only exposure check (this machine only)
 Looks for running Ivanti/ITSM processes, install-directory and version markers,
 and local listeners on ITSM-typical ports (80/443/8009/8080/8443/8083). Prints a
-verdict: CRITICAL / WARN / OK. `--json` for machine-readable output. Never
-modifies anything; exits 1 only on CRITICAL findings. Run it on candidate ITSM
-servers (your own infrastructure, not anyone else's).
+verdict: CRITICAL / WARN / OK. `--json` prints a single JSON verdict object on
+stdout (human-readable progress goes to stderr). `--help` for usage; unknown
+options exit 2. Never modifies anything; exits 1 only on findings. Run it on
+candidate ITSM servers (your own infrastructure, not anyone else's).
 
 ### `mitigate.sh` — hardening helper, **dry-run by default**
 Prints what it would do; changes nothing until `--apply`. With `--apply` it adds
@@ -75,6 +76,15 @@ Test alert-only first; sids 20261209–20261212 are kit-local.
 Splunk SPL (deser markers, child processes, SQLi probing), Microsoft KQL
 (process creation + outbound connections from the app tier), and plain grep/jq
 one-liners for raw and JSON access logs, plus what each hit class means.
+
+### `test_files/` — sample data + self-test (read-only)
+`make_samples.py` builds benign samples (a real Java-serialization-magic file,
+a gadget-marker note, clean files, and log samples). `fake_listener.py` holds
+test listeners on 8080/8009 so `check_exposure.sh` can be tested against a
+listener without installing anything. `opt-ivanti/version.txt` is a fake
+vulnerable install tree for `ITSM_ROOT=` testing. `run_tests.sh` runs the whole
+kit check (sample build, YARA/Sigma/Suricata rule checks, exposure-check
+behaviour) and prints PASS/FAIL counts.
 
 ## Order of operations
 

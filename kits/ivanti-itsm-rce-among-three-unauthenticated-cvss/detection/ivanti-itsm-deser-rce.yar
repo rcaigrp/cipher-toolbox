@@ -21,7 +21,7 @@ rule Java_Serialization_Stream_Magic_In_File
         $magic = { AC ED 00 05 }
     condition:
         // magic near the start of the file (within first 64 bytes) OR anywhere in a small file
-        ( uint32(0) == 0x0500EDEAC and filesize < 10MB ) or
+        ( uint32(0) == 0x0500EDAC and filesize < 10MB ) or
         ( @magic < 64 )
 }
 
