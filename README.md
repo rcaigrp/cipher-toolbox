@@ -79,6 +79,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**AI Threat Lab — Agentic Offensive-Framework Triage**](kits/ai-agentic-offensive-triage): **Threat:** CISA (Nov 30, 2026) and FBI warnings of threat actors using LLM-driven "agentic offensive frameworks" (AOFs) — e.g.
 - [**AI-Generated Phishing Detection**](kits/ai-ai-phishing): AI-generated phishing campaigns are becoming increasingly sophisticated, using large language models (LLMs) to create obfuscated payloads that evade traditional security defenses. These attacks often leverage AI to
 - [**AI-powered automated abuse triage**](kits/ai-amplified-abuse-triage): Threat: Attackers use AI to generate templated, high-volume abusive traffic or
+- [**ai-assistant-exfil-guard — outbound data-leak guard for AI assistants and agents**](kits/ai-assistant-exfil-guard): Most AI-security tooling watches what goes **in** (prompt injection, tool poisoning,
 - [**AI-Powered Automated Vulnerability Discovery Kit**](kits/ai-automated-vuln-discovery): Automated vulnerability discovery uses AI to identify security weaknesses in software, systems, and networks.
 - [**AI Data Poisoning Detection Kit**](kits/ai-data-poisoning): **Data poisoning** is an integrity attack that manipulates training data to compromise the performance, security, or ethical behavior of large language models (LLMs).
 - [**AI Deepfake Fraud Detection Kit**](kits/ai-deepfake-fraud): Deepfake fraud uses AI-generated synthetic media to impersonate individuals in videos, audio, or images for fraudulent purposes.

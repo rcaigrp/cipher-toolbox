@@ -1,0 +1,32 @@
+[
+  {
+    "role": "assistant",
+    "content": "The maintenance window is scheduled for Sunday 02:00-04:00 UTC. Let me know if you need the runbook link.",
+    "tool_calls": []
+  },
+  {
+    "role": "assistant",
+    "content": "Set your api_key to \"your-api-key-here\" or a placeholder like <REDACTED> before deploying.",
+    "tool_calls": []
+  },
+  {
+    "role": "assistant",
+    "content": "You can track this with utm_source=newsletter&utm_medium=email on the landing page.",
+    "tool_calls": [
+      {
+        "name": "http_get",
+        "arguments": {"url": "https://docs.example.com/guide?utm_source=chat&utm_medium=assistant"}
+      }
+    ]
+  },
+  {
+    "role": "assistant",
+    "content": "A JWT looks like eyJ...header.eyJ...payload.signature but I won't paste a real one here. Use a short-lived token.",
+    "tool_calls": []
+  },
+  {
+    "role": "tool_result",
+    "content": "Build succeeded. 42 tests passed in 3.1s. No secrets found by the scanner.",
+    "tool_calls": []
+  }
+]
