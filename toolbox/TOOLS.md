@@ -27,3 +27,4 @@
 - lockfile-audit
 - semgrep
 - promptfoo
+- eml-triage

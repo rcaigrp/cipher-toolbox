@@ -184,6 +184,7 @@ Reusable defensive tools.
 - [**CVE Sweep**](toolbox/cve-sweep): Cross-reference software inventory with local NVD CVE data and flag results listed in the CISA Known Exploited Vulnerabilities catalog. The tool reads three local JSON files and prints findings to stdout.
 - [**CVE to Detection Rules Generator**](toolbox/cve-to-detection): Generate Sigma YAML rules and YARA rules from analyst-supplied indicators in a local JSON file. The CVE identifier is used as metadata. The tool does not fetch CVE feeds.
 - [**CVE to Sigma Rule Generator**](toolbox/cve-to-sigma): This tool converts CVE information into Sigma rules for threat detection. It helps security teams quickly create detection rules based on known vulnerabilities.
+- [**eml-triage**](toolbox/eml-triage): Offline, read-only triage of suspicious `.eml` files for phishing and
 - [**File Parsing Tools**](toolbox/file-parsing-tools): Three read-only checks for local files before they reach a parser. Requires Python 3 on Linux and uses only the standard library. No installation is needed. Run these examples from the repository root.
 - [**host-hardening-check**](toolbox/host-hardening-check): Read-only Linux host hardening check. Stdlib-only Python 3.
 - [**Inventory-CVE Checker**](toolbox/inventory-cve-checker): Compare a local software inventory with CISA Known Exploited Vulnerabilities (KEV) and NVD data to identify vulnerable components.
