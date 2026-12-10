@@ -72,3 +72,12 @@ falsepositives:
   - Normal multi-host admin access (the design flaw makes this indistinguishable
     from abuse by design — that is the point; investigate every alert).
 level: medium
+
+---
+# NOTE ON THE MGMT-NETWORK FILTER (kept in SPL, not in the YAML on purpose):
+# The "source is outside the management segment" test is NOT expressed above,
+# because the Splunk backend of pySigma 2.4.0 renders `src_ip|cidr` as an
+# exact-match `src_ip="10.0.0.0/8"`, which silently never matches. Add it in
+# SPL where cidrmatch actually works, e.g. on rule 1's result:
+#   | where NOT (cidrmatch("10.0.0.0/8", src_ip) OR cidrmatch("192.168.0.0/16", src_ip))
+# The Kusto backend renders it correctly (ipv4_is_in_range). See README.

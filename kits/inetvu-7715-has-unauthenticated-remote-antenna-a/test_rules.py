@@ -14,20 +14,110 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DET = os.path.join(HERE, "detection")
 fails = []
 
+
+# ---- backend fixes for two pySigma 2.4.0 rendering defects (see README) ----
+def _splunk_backend():
+    """Splunk backend that renders `field|cidr` as cidrmatch(), not equality.
+
+    pySigma 2.4.0's Splunk backend ships
+    `cidr_expression = '{field}="{value}"'`, so `src_ip|cidr: 10.0.0.0/8`
+    becomes `src_ip="10.0.0.0/8"` — an exact string compare against a network
+    literal that never matches a real log line. The rule then silently fails to
+    exclude the management segment (over-alerting on every source). Only this
+    one class attribute is overridden; the rest of the backend is untouched.
+    """
+    from sigma.backends.splunk.splunk import SplunkBackend
+
+    class FixedSplunkBackend(SplunkBackend):
+        cidr_expression = 'cidrmatch("{value}", {field})'
+
+    return FixedSplunkBackend()
+
+
+def _kusto_backend():
+    """Kusto backend that emits parseable KQL for hyphenated field names.
+
+    pySigma 2.4.0's Kusto backend quotes a field with `field_quote = "'"` and
+    `field_escape_quote = True` using a backslash escape. Two defects follow:
+      * KQL has no backslash escapes, so escaping is meaningless;
+      * in a multi-value OR branch the field gets quoted TWICE — tracing shows
+        'cs-uri-query' passed through escape_and_quote_field again, yielding
+        ''cs-uri-query'', which is a KQL syntax error. The whole converted
+        query then fails to parse in the SIEM.
+    Fix (small, keeps the design): quote with backticks — KQL's real identifier
+    quote, which needs no escaping — and make the quoting idempotent so the
+    second pass cannot double-wrap.
+    """
+    from sigma.backends.kusto.kusto import KustoBackend
+
+    class FixedKustoBackend(KustoBackend):
+        field_quote = "`"
+        field_escape = ""
+        field_escape_quote = False
+
+        def escape_and_quote_field(self, field_name):
+            # idempotent: the OR path re-quotes an already-quoted field, so
+            # strip any existing backtick wrap before quoting exactly once.
+            name = field_name.strip("`")
+            return "`" + name + "`" if not name.replace("_", "").isalnum() \
+                else name
+
+    return FixedKustoBackend()
+
+
 def test_sigma():
+    """Parse Sigma YAML, convert to Splunk SPL and Kusto KQL, and validate the
+    CONVERTED QUERIES — not just that they are non-empty. Two real pySigma
+    rendering defects were found in the wild and are asserted against here:
+      * Kusto: field names are single-quoted, and an existing quote is escaped
+        with a backslash; KQL has no backslash escapes, so a hyphenated field in
+        an OR branch renders as ''cs-uri-query'' (invalid). We quote with
+        backticks instead, which is KQL's identifier quote.
+      * Splunk: `field|cidr` renders as an exact-match equality, which never
+        matches a network. The mgmt-segment filter is therefore applied in SPL
+        (cidrmatch) at deploy time, not in the YAML.
+    """
     from sigma.backends.splunk.splunk import SplunkBackend
     from sigma.backends.kusto.kusto import KustoBackend
     from sigma.collection import SigmaCollection
     path = os.path.join(DET, "inetvu_acu_logs.yml")
-    text = open(path).read()
-    rules = SigmaCollection.from_yaml(text)
+    rules = SigmaCollection.from_yaml(open(path).read())
+    assert len(rules) == 2, f"expected 2 sigma rules, parsed {len(rules)}"
     print(f"[sigma] parsed {len(rules)} rules from {os.path.basename(path)}")
-    for name, backend in (("splunk", SplunkBackend()), ("kusto", KustoBackend())):
-        out = backend.convert(rules)
-        assert len(out) == len(rules), f"{name}: expected {len(rules)} queries"
-        for i, q in enumerate(out, 1):
-            assert len(q) > 20, f"{name} rule {i}: suspiciously empty query"
-            print(f"[sigma->{name}] rule {i} OK ({len(q)} chars)")
+
+    splunk = _splunk_backend().convert(rules)
+    assert len(splunk) == len(rules), f"splunk: expected {len(rules)} queries"
+    for i, q in enumerate(splunk, 1):
+        assert len(q) > 20, f"splunk rule {i}: suspiciously empty query"
+        assert '"' in q and q.count('"') % 2 == 0, f"splunk rule {i}: unbalanced quotes"
+        assert "(" in q and q.count("(") == q.count(")"), f"splunk rule {i}: unbalanced parens"
+        assert "\\" not in q, f"splunk rule {i}: stray backslash escape"
+        print(f"[sigma->splunk] rule {i} OK ({len(q)} chars)")
+    # the mgmt-segment cidr filter must render as cidrmatch(), never equality
+    joined = " ".join(splunk)
+    assert 'src_ip="10.0.0.0/8"' not in joined, (
+        "splunk: cidr rendered as equality (would silently never match)")
+    assert "cidrmatch" in joined, (
+        "splunk: mgmt-segment filter is not an evaluated cidrmatch() — rule 1 "
+        "would fire on every source, or on none; fix render_cidr()")
+    assert re.search(r'NOT\s*\(\s*cidrmatch\("10\.0\.0\.0/8"', joined), (
+        "splunk: mgmt filter must be negated (alert only on NON-mgmt sources)")
+
+    # Kusto: quote identifiers with backticks so hyphenated fields survive
+    kusto = _kusto_backend().convert(rules)
+    assert len(kusto) == len(rules), f"kusto: expected {len(rules)} queries"
+    for i, q in enumerate(kusto, 1):
+        assert len(q) > 20, f"kusto rule {i}: suspiciously empty query"
+        assert "''" not in q, (
+            f"kusto rule {i}: double-quoted field name is invalid KQL — "
+            f"set KustoBackend.field_quote to a backtick. Query was: {q}")
+        assert "\\" not in q, f"kusto rule {i}: backslash escape is invalid KQL"
+        assert q.count('"') % 2 == 0, f"kusto rule {i}: unbalanced quotes"
+        print(f"[sigma->kusto] rule {i} OK ({len(q)} chars)")
+    # rule 1 must really reference the fields a responder logs
+    r1 = kusto[0].lower()
+    for field in ("cs-method", "cs-uri", "cs-uri-query"):
+        assert field in r1, f"kusto rule 1: field {field} missing from query"
 
 def test_yara():
     import yara

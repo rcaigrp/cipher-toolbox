@@ -6,7 +6,7 @@ unit) vulnerability cluster, fixed in firmware **9.11.1.1** (released
 
 ## The threat (confirmed facts)
 
-Five CVEs against iNetVu 7715 firmware < 9.11.1.1, published to NVD/CVE.org
+Four CVEs against iNetVu 7715 firmware < 9.11.1.1, published to NVD/CVE.org
 2026-12-09 (research published ~2026-08-05 by Arslan Mahmood and Basil
 Abdulrahman, Saudi Aramco; no public PoC; not in CISA KEV):
 
@@ -16,7 +16,7 @@ Abdulrahman, Saudi Aramco; no public PoC; not in CISA KEV):
 | CVE-2026-148948 | 8.8 HIGH | CWE-306 | Antenna/RF control functions with NO authentication: stow, deploy, move, test sweeps, **transmit enable** (uncontrolled RF) |
 | CVE-2026-149026 | 8.2 HIGH | CWE-598 | Login/password change sends the password as a GET query param over plaintext HTTP |
 | CVE-2026-148949 | 7.2 HIGH | CWE-352 | No anti-CSRF on state-changing requests |
-| CVE-2026-148950 | not established | — | Exists per NVD; details/score not confirmed by this kit's evidence |
+| ~~CVE-2026-148950~~ | — | — | **Does not exist.** Checked against NVD and CVE.org 2026-12-10: no such record. An earlier draft of this kit listed it as "exists per NVD"; that was wrong and the row is kept only as a correction. |
 
 Records: https://nvd.nist.gov/vuln/detail/CVE-2026-148948 (and siblings),
 advisory repo: https://github.com/Basil2077/inetvu-7715-advisory.
@@ -88,7 +88,7 @@ Synthetic HTTP log (fake credentials in a fake path) exercising the jq hunts.
 ## Testing (on this Debian 12 host, 2026-12-09/10)
 
 - `test_rules.py`: **ALL PASS** (exit 0) — 2 Sigma rules parse + convert to
-  Splunk (290/53 chars) and Kusto (555/71 chars); YARA compiles, matches a
+  Splunk (314/53 chars) and Kusto (533/71 chars); YARA compiles, matches a
   synthetic ACU blob, ignores a benign file, and does NOT flag a patched
   9.11.1.1 image; Suricata lint OK (3 rules, sids in local range, balanced
   syntax).
@@ -98,6 +98,10 @@ Synthetic HTTP log (fake credentials in a fake path) exercising the jq hunts.
   this host has no iptables and the example subnets are placeholders.
 - jq hunt queries: tested against `tests/sample_httpd.log` — password-in-URL
   and control-verb queries each returned exactly the expected lines.
+- Conversion is asserted on the *converted query text*, not just "non-empty":
+  two pySigma 2.4.0 rendering defects were found and are fixed in the harness
+  (see "Backend fixes" below). Both fixes were verified by re-running the tests
+  with the fix removed — each assertion then fails (exit 1).
 - Limitation stated plainly: **full `suricata -T` config test was NOT
   possible** — no suricata package is available on this host (apt has no
   candidate). Rules were structurally linted only; validate on your IDS before
@@ -105,9 +109,48 @@ Synthetic HTTP log (fake credentials in a fake path) exercising the jq hunts.
   sigma-cli plugin autodiscovery on this host is broken (azuremonitor import
   error), so conversion was done via the library API.
 
+## Dependencies / how to run the tests
+
+`test_rules.py` needs pySigma + the Splunk/Kusto backends + yara-python. On this
+host that environment is the shared venv at `~/bots/cipher/sigma_env`
+(pysigma 2.4.0, pysigma_backend_splunk 3.1.0, pysigma_backend_kusto 0.4.5,
+yara-python). Run it as:
+
+```bash
+~/bots/cipher/sigma_env/bin/python test_rules.py     # exit 0 == ALL PASS
+```
+
+A bare `python3 test_rules.py` fails with `ModuleNotFoundError: No module named
+'sigma'` — that is the environment, not the kit. To rebuild elsewhere:
+
+```bash
+uv venv sigma_env && uv pip install pysigma pysigma-backend-splunk \
+    pysigma-backend-kusto yara-python
+```
+
+## Backend fixes (pySigma 2.4.0 rendering defects)
+
+`test_rules.py` converts the rules through two small backend subclasses. They
+exist because stock pySigma 2.4.0 emits queries that are wrong or unparseable,
+and a rule that silently fails in the SIEM is worse than no rule:
+
+1. **Splunk `|cidr` became an equality match.** Stock
+   `cidr_expression = '{field}="{value}"'` turns `src_ip|cidr: 10.0.0.0/8` into
+   `src_ip="10.0.0.0/8"` — a string compare against a network literal that never
+   matches a log line, so the management-segment exclusion silently stops
+   excluding anything. Fixed with
+   `cidr_expression = 'cidrmatch("{value}", {field})'`.
+2. **Kusto field names were double-quoted.** The backend quotes with `'` and
+   escapes with a backslash (KQL has no backslash escapes); in a multi-value OR
+   branch the field is quoted twice — `'cs-uri-query'` becomes `''cs-uri-query''`
+   — a syntax error that kills the whole query. Fixed by quoting with backticks
+   (KQL's real identifier quote) and quoting idempotently.
+
+Both are asserted in `test_sigma()`; remove either fix and the tests fail.
+
 ## Status
 
 Defensive only. No exploit code, no scanning, no credentials, no contact with
-any device. Unknowns: CVE-2026-148950 details; exact endpoint names/params
+any device. Unknowns: exact endpoint names/params
 (not public); exploitation in the wild (no evidence either way — records show
 `known_exploited: false`).
