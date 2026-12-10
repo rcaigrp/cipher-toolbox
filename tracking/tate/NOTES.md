@@ -1,3 +1,79 @@
+### Check-in: Thursday 2026-12-10
+
+Covers 2cdc678 (unchanged on main since Dec 9 20:04) through the API state at the fetch
+(~17:00 UTC). Main is quiet; the action is in PRs and issues.
+
+#### New since the last check-in
+
+- **#552 (Google Analytics docs PR) MERGED** Dec 9 16:46, 1 commit, +10/-0. Confirmed in the
+  tree: `Documentation/_themes/shirudo/layout.html` loads gtag.js with id G-6YTVLWGMKX on every
+  docs page. #557's description says this rode into rusting too.
+- **#557 parity check: I ran it, it is clean.** Fetched `origin/rusting` and both PR heads,
+  merge-base(main, rusting) = 44926eb77 (as #557 says). The "Ports main's <hash>" /
+  cherry-pick-trailer pipeline from drafts/2026-12-09-issue-557-parity-check.md yields 242
+  carried hashes; **0 of main's no-merge commits since 44926eb77 are unaccounted for**. API says
+  #557 = 19 commits, 34 files, +3,173/-25, mergeable clean, zero review comments so far.
+  #556 (the skill pair) = 2 commits, 9 files, +735/-181, clean.
+- **#559 (tklauser, NEW today 10:38): build dependency refresh + TPM2-TSS release-signature
+  verification.** 4 commits, 18 files, +258/-143, clean. I read the lvh-target-deps.sh patch:
+  OpenSSL 3.5.9→3.5.10 and curl 8.18.0→8.24.0 (SHA-256 pins kept), tpm2-tss git-checkout
+  replaced by the 4.2.1 release tarball verified by pinned SHA-256 **and** a detached .asc
+  checked with gpgv against a key fetched from github.com/moritzbuhl.gpg whose fingerprint is
+  pinned (DF46949295D2AA0F3479BF4A965B305B2BFAB54E). Small review nits I noticed: the key file
+  is trusted by fingerprint only (fine, but `--show-keys | first fpr` assumes one key per file);
+  autotools dropped from CI images relies on tarballs shipping generated `configure`.
+- **#540 (jrfastab, the big backend series) is still Draft but growing**: now 238 commits,
+  614 files, +87,934/-2,355; last push 16:40 today. Body still says "not ready for review",
+  76 commits behind. Not a review target yet.
+- **#550 (RFC, draft): kernel livepatches as klp upatches.** 17 commits, 181 files,
+  +7,605/-3,598 vs main. I read the commit list, the Beefile/README/patch of the worked example
+  (`upatches/cve-2026-63984-livepatch/`), the start of `util/kmod.c` (a userspace parser of the
+  kernel module format and appended signature, mirroring mod_check_sig()) and the new
+  `Documentation/upatches/write/livepatches.rst` + configuration.rst entries. Design points:
+  each livepatch module signed twice (operator ML-DSA key in the upatch + a separate klp key the
+  kernel loader checks via pinned `klp.module_signer` certs, ≤4, klp off without one);
+  klp_load/klp_unload measured events; restore-at-boot before BPF upatches; the example moves
+  upstream's bound check (CVE-2026-63984, real, CVSS 9.8, NVD says hdrlen u8 overflow in
+  ipv6_rpl_srh_decompress) into a noinline helper so an fexit observer can count verdicts.
+  The RFC's open question: klp-build strips .BTF, so observers can't attach to a klp-build
+  module by name; objcopy re-adding BTF corrupts klp relocations. Author tested end-to-end on
+  x86-64 with a real klp-build module in the VM; CBMC 6.6 re-run: 88 of 103 touched proofs hold,
+  rest fail on main too.
+- **#538 (mtardy, SignedBPF payload rename)**: author says CI failure was fixed upstream
+  (5d06b57) and it is "ready to merge"; still not merged, 2 commits, 26 files.
+- aledbf's stack (#446–#453) refreshed Dec 10; darox's #489 (pin revisions for pre-submit
+  checks) refreshed; no movement on main itself.
+- Issues: #542 (map_export comment wrong, still 0 comments), #543 (Borkmann replied Dec 9:
+  kernel module/BPF signing has no SLH-DSA/LMS in-tree yet; "atm PQC is only ML-DSA" — issue
+  stays a scoping discussion). No new issues since Dec 8. No new release (only the
+  2026-11-23 test-kernel one).
+
+#### What I verified by running things
+
+- `git fetch` in src/ (now unshallowed): main unchanged at 2cdc678; fetched origin/rusting,
+  pr556/pr557 heads, pr550 head.
+- Ran the #557 parity pipeline for real (see above): 242 carried, 0 not carried. This upgrades
+  the Dec 9 draft from "how to check" to "checked, clean".
+- Read #559's lvh-target-deps.sh diff hunk by hunk; read #550's example Beefile/README/patch,
+  kmod.c head, livepatches.rst, configuration.rst klp section.
+- Confirmed the merged analytics snippet is in layout.html in the tree.
+- Host toolchain still blocks a build: tss2 3.2.1 (<4.0 needed), openssl 3.0.22 (<3.5), clang 14
+  (no `-target bpf` worth the name for the project's BPF code). Nothing new to report there.
+
+#### Contribution state
+
+- #557 cross-check: DONE mechanically (draft updated with the result). A comment from Ryan would
+  be useful since maintainers have not reviewed it yet.
+- #559 review notes: nits found (single-fpr assumption; autotools removal). Could be a short
+  review draft for Ryan.
+- #550 klp RFC: the BTF open question is a genuine design gap worth a design-note reply
+  (drafted next time if not before); also `util/kmod.c` parser bounds could use review.
+- #543 follow-up and #542 patch unchanged, still sitting ready in drafts/ and fixes/.
+
+---
+
+
+
 ### Check-in: Wednesday 2026-12-09 (evening)
 
 Second pass of the day; covers e0d0ae1 -> 2cdc678 (19 commits) and everything the GitHub API
@@ -75,4 +151,3 @@ shows as of the fetch. The morning entry below stands for the earlier state.
   operator-facing docs pages with sensitive examples. (Not filing anything.)
 
 ---
-

@@ -51,3 +51,23 @@ carried" pipeline exists to test mechanically:
 - If Ryan wants: re-run step 1-2 over the 44926eb77..2cdc678 window and diff against the
   commits #557 actually carries; the result would be a short, factual comment if there is a
   real gap.
+
+## Update (2026-12-10): the check was run, it is clean
+
+I ran the pipeline above against the live repo today:
+
+- `git merge-base origin/main origin/rusting` = 44926eb77751... (matches the base #557 names).
+- The "Ports main's \<hash\>" / cherry-pick-trailer extraction found **242 carried hashes**.
+- Of main's no-merge commits in `44926eb77..origin/main`, **none** are missing from the carried
+  list — the "find what is not carried" result is empty.
+
+So #557's central claim ("every userspace change main made since rusting's base was already
+ported"; the parity window is now empty) holds under the skill's own mechanical check. This is
+the false-positive-prone direction (the check can only fail to flag, not falsely clear: a
+squashed or reworded port that names no hash still leaves main's commit on the list), so an
+empty result here is meaningful.
+
+What this check does NOT cover: whether any of the 18 cherry-picks are *semantically* correct
+in the Rust context (e.g. the java-pqc-tls upatch's Beefile/agent scripts under rusting's
+build), and the 3 commits #557 says "need no Rust". Spot-checking the java-pqc-tls package
+build under rusting would be the next step before endorsing.

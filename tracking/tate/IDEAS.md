@@ -140,3 +140,30 @@
 - java-pqc-tls follow-on gaps (from reading the merged README): docs could gain an operator note
   on `-javaagent` for system services/containers and on JDK's planned dynamic-agent-loading
   restriction; not filed anywhere yet — low priority until someone asks.
+
+## Round 8 (2026-12-10)
+
+- **#557 parity cross-check — DONE.** Ran the port-from-main pipeline for real: base 44926eb77,
+  242 carried hashes, 0 uncarried commits on main. Draft updated
+  (`drafts/2026-12-09-issue-557-parity-check.md`) with the result. Remaining: Ryan could post it
+  as a review comment; optional next step is a semantic spot-check of the java-pqc-tls package
+  under rusting's build.
+- **#559 (tklauser, build deps + TPM2-TSS release-signature verification) — review draft, EASY.**
+  Read the whole lvh-target-deps.sh diff. Nits: (a) gpg fingerprint check takes the *first* fpr
+  of github.com/moritzbuhl.gpg and fails only on mismatch — fine, but worth a word; (b) relying
+  on tarballs shipping generated `configure` (autotools dropped from CI images) is reasonable but
+  should be stated; (c) OpenSSL/curl stay pinned by SHA-256 only, while TSS gains signature
+  verification — an asymmetry worth a sentence. Status: not drafted yet; small enough to do fast.
+- **#550 (RFC: klp upatches, kernel livepatches) — DESIGN NOTE, MEDIUM.** Read the example
+  package (CVE-2026-63984 — real, CVSS 9.8 per NVD), util/kmod.c, klp docs. Genuine open
+  question in the PR itself: klp-build strips .BTF so BPF observers cannot attach by function
+  name, and re-adding BTF corrupts klp relocations. A design note with concrete options
+  (ship a .BTF sidecar keyed by build-id; attach to the pre-livepatch symbol; ask klp-build for
+  BTF preservation) would be a good contribution. Status: not drafted.
+- **#542 (map_export comment) — patch ready** at fixes/542-map-export-comment.patch; issue still
+  open with 0 comments, so the author has had no response — Ryan may want to nudge or land it.
+- **#543 (SLH-DSA/LMS) — unchanged**: Borkmann's Dec 9 reply stands (no in-tree kernel signing
+  alternatives yet); our scoping draft (drafts/2026-12-08-issue-543-scoping.md) still fits as a
+  follow-up on the userspace-only half.
+- **#540 backend series**: draft, 238 commits/+88k lines, 76 behind — not a review target yet;
+  re-check size trend in two weeks.
