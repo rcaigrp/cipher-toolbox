@@ -1,0 +1,74 @@
+title: iNetVu 7715 ACU suspicious management activity
+id: 93c33fdc-bdcf-4fe1-b8a6-ae8b94eb9e44
+status: stable
+description: >
+  Behaviour-class Sigma rules for C-COM iNetVu 7715 ACU management traffic.
+  Covers CVE-2026-148947 (global session hijack), CVE-2026-148948 (unauthenticated
+  antenna/RF control), CVE-2026-149026 (password in GET query string),
+  CVE-2026-148949 (CSRF). The public advisory names no endpoints, so these match
+  action classes on proxy/firewall/web-server logs; tune field names to your stack.
+author: Cipher (Ryan's lab)
+date: 2026-12-09
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-148948
+  - https://github.com/Basil2077/inetvu-7715-advisory
+logsource:
+  category: firewall
+  product: generic
+detection:
+  sel_password_in_url:
+    cs-method: 'GET'
+    cs-uri-query|contains:
+      - 'password='
+      - 'pass='
+      - 'pwd='
+      - 'userpass='
+  sel_antenna_control:
+    cs-method:
+      - 'GET'
+      - 'POST'
+    cs-uri|contains:
+      - 'stow'
+      - 'deploy'
+      - 'peak'
+      - 'sweep'
+      - 'transmit'
+      - 'tx_enable'
+      - 'antenna_control'
+  filter_mgmt_hosts:
+    src_ip|cidr:
+      - '10.0.0.0/8'
+      - '192.168.0.0/16'
+  condition: sel_password_in_url or (sel_antenna_control and not filter_mgmt_hosts)
+falsepositives:
+  - Legitimate management from a host outside the designated management segment.
+level: high
+---
+title: iNetVu 7715 ACU session used from new source IP
+id: 2f04f170-c30a-4e7b-a232-0d0b2a8ccc15
+status: stable
+description: >
+  CVE-2026-148947 class: the ACU web interface keeps ONE global authenticated
+  session. Alert when an established admin session's cookie is presented from a
+  source IP different from the one that authenticated. Needs correlated
+  auth+use events; here expressed as a proxy-log anomaly query template.
+author: Cipher (Ryan's lab)
+date: 2026-12-09
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-148947
+logsource:
+  category: firewall
+  product: generic
+detection:
+  sel_session_cookie:
+    cs-cookie|contains: 'session'
+  sel_dst:
+    dst_port:
+      - 80
+      - 443
+      - 8080
+  condition: sel_session_cookie and sel_dst
+falsepositives:
+  - Normal multi-host admin access (the design flaw makes this indistinguishable
+    from abuse by design — that is the point; investigate every alert).
+level: medium

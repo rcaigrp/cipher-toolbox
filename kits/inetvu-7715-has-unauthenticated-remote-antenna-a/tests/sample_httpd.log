@@ -1,0 +1,5 @@
+{"ts":"2026-12-09T10:00:01Z","src":"10.1.2.30","method":"GET","uri":"/login.htm?password=Sup3secret&user=admin"}
+{"ts":"2026-12-09T10:00:05Z","src":"10.1.2.30","method":"GET","uri":"/status.htm"}
+{"ts":"2026-12-09T10:01:00Z","src":"10.9.9.9","method":"GET","uri":"/control/stow"}
+{"ts":"2026-12-09T10:01:02Z","src":"10.9.9.9","method":"POST","uri":"/api/tx_enable"}
+{"ts":"2026-12-09T10:02:00Z","src":"10.1.2.30","method":"GET","uri":"/about"}

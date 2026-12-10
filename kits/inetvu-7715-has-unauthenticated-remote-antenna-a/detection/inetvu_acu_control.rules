@@ -1,0 +1,21 @@
+# Suricata/Snort rules — C-COM iNetVu 7715 ACU (CVE-2026-148947/148948/149026/148949)
+# Behaviour-class detection. The public advisory gives no endpoint names or
+# parameters, so these match action CLASSES, not exact paths. Tune keywords to
+# your own pcap before enabling. Defensive, read-only traffic monitoring only.
+#
+# NOTE on CVE-2026-148947 (global admin session hijack): the abuse pattern is a
+# session cookie presented from a second source IP. That is a multi-packet,
+# multi-flow correlation and cannot be expressed as a single Suricata rule;
+# it belongs in your SIEM/stream processor (see hunt.md and the Sigma rule
+# inetvu_acu_logs.yml #2). No Suricata rule is provided for it on purpose.
+
+# CVE-2026-149026: password submitted as a GET query string over plaintext HTTP.
+# High confidence — passwords in a query string are never legitimate.
+alert http any any -> any $HTTP_PORTS (msg:"INETVU ACU password in GET query string (CVE-2026-149026 class)"; flow:to_server,established; http.method; content:"GET"; http.uri; pcre:"/[?&](password|passwd|pass|pwd|userpass|user)(=[^&\r\n]{3,})/i"; classtype:web-application-attack; sid:1071501; rev:1; metadata:cve CVE-2026-149026, former_category CRYPTO;)
+
+# CVE-2026-148948 class: antenna/RF state-change verbs hit over HTTP GET from a
+# host that is not on the management segment (scope with $EXTERNAL_NET or tune).
+alert http $EXTERNAL_NET any -> any $HTTP_PORTS (msg:"INETVU class antenna/RF control request via GET (CVE-2026-148948)"; flow:to_server,established; http.method; content:"GET"; http.uri; pcre:"/(stow|deploy|unstow|peak|sweep|transmit|tx[_-]?enable|antenna[_-]?control|move[_-]?(antenna|dish))/i"; reference:cve,2026-148948; classtype:attempted-recon; sid:1071502; rev:1; metadata:former_category POLICY;)
+
+# CVE-2026-148948 class: same, via POST.
+alert http $EXTERNAL_NET any -> any $HTTP_PORTS (msg:"INETVU class antenna/RF control request via POST (CVE-2026-148948)"; flow:to_server,established; http.method; content:"POST"; http.uri; pcre:"/(stow|deploy|unstow|peak|sweep|transmit|tx[_-]?enable|antenna[_-]?control|move[_-]?(antenna|dish))/i"; reference:cve,2026-148948; classtype:attempted-recon; sid:1071503; rev:1; metadata:former_category POLICY;)
