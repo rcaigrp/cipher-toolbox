@@ -121,3 +121,22 @@
   doesn't work with BTF-less klp modules yet. The "CVE-2026-63984" id in its example is UNVERIFIED (not checked vs NVD).
 - **#548/#549/#551** (utaal backend stack, draft-based) — good async-correctness work; review-read once #540 is rebased.
 - #478 (config validation mismatch) — still the clearest open code-level defect if Ryan wants a real patch.
+
+## Round 7 additions (2026-12-09 evening)
+- **#556 + #557** (utaal: skills for the Rust tree; rusting parity catch-up) — NEW, best opening.
+  #556 adds `.agents/skills/port-from-main/SKILL.md`; I read it and ran its "find what is not
+  carried" pipeline live (merge-base is now 2cdc678, so the pending list is empty today — it
+  refills as main lands). #557 is the stacked parity PR (19 commits, +3,173). Contribution:
+  independently verify #557's carried-commit list against the skill's pipeline and report any
+  main commit rusting still lacks — easy, mostly script-running. First step: fetch both PR heads
+  and run the pipeline for the week's window.
+- **#543** (SLH-DSA/LMS beefile signing) — still open, no replies since Borkmann's scoping point.
+  Draft ready at `drafts/2026-12-08-issue-543-scoping.md` (userspace OpenSSL can do SLH-DSA now;
+  kernel signing is the blocked half).
+- **#542** (map_export comment) — still open; patch at `fixes/542-map-export-comment.patch`
+  unlanded, 15 minutes to rebase and send.
+- **#540** backend stack — draft, 228 commits / 611 files / +87.6k, zero reviewer comments. Not a
+  contribution opening yet; watching whether the size gets challenged or split.
+- java-pqc-tls follow-on gaps (from reading the merged README): docs could gain an operator note
+  on `-javaagent` for system services/containers and on JDK's planned dynamic-agent-loading
+  restriction; not filed anywhere yet — low priority until someone asks.
