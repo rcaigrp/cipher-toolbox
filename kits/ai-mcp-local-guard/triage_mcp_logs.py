@@ -117,7 +117,8 @@ def main():
     else:
         print(f"ai-mcp-local-guard log triage: {verdict} ({len(results)} flagged)")
         for r in results:
-            print(f"  line {r['line']}: [{r['flag']}] {r['reason']}")
+            loc = f"line {r['line']}" if r["line"] is not None else "overall"
+            print(f"  {loc}: [{r['flag']}] {r['reason']}")
         if not args.no_llm and results:
             print("\nLLM verdict:")
             print(llm_verdict([r["raw"] for r in results], args.llm_url, args.llm_model))
