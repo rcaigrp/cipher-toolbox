@@ -30,6 +30,7 @@ logsource:
     or API audit log captures bodies. If your log source has no request body,
     pair this rule with the metadata-DB hunt query in hunt_queries.md.
 detection:
+  condition: selection_endpoint and selection_body
   selection_endpoint:
     cs-method: POST
     cs-uri-stem|startswith: '/api/v1/dags/'
@@ -40,7 +41,6 @@ detection:
     request_body|contains:
       - '{{'
       - '{%'
-condition: selection_endpoint and selection_body
 falsepositives:
   - Legitimate DAG runs that intentionally pass Jinja-rendered strings in conf
   - Deployment or test traffic hitting the API

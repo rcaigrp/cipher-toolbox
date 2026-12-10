@@ -31,6 +31,7 @@ logsource:
     optionally nodeName / workflow / executionId if your log pipeline parses
     the JSON execution events.
 detection:
+  condition: selection_expression_syntax and selection_external_input
   selection_expression_syntax:
     message|contains:
       - '{{'
@@ -46,7 +47,6 @@ detection:
   # Both the expression syntax AND an external-input/expression node in the
   # same line or execution context. This is a weak correlate; treat as a
   # triage hint, not an alert to act on without review.
-condition: selection_expression_syntax and selection_external_input
 falsepositives:
   - Very common. Normal n8n workflows reference $json constantly; webhook
     bodies that legitimately contain template-like text (e.g. email content,

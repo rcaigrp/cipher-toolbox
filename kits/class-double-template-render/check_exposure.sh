@@ -23,17 +23,30 @@ N8N_DIR=""
 AIRFLOW_CFG=""
 
 usage() {
-    grep '^#' "$0" | head -20
+    # Print the header comment block (lines starting with '#' at the top of the
+    # file) and stop. Uses sed so it never picks up the inline "#### (a) ..."
+    # section markers further down the script, and always exits - it must never
+    # fall through into the scan.
+    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
+}
+
+die() {
+    # die <message> - usage error, exit 2 (consistent with unknown-arg handling)
+    echo "Error: $1" >&2
+    echo "Run './check_exposure.sh --help' for usage." >&2
+    exit 2
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --json) JSON_MODE=1; shift ;;
         --logs) shift; while [[ $# -gt 0 && "$1" != --* ]]; do LOG_FILES+=("$1"); shift; done ;;
-        --dags-dir) DAGS_DIR="$2"; shift 2 ;;
-        --n8n-dir) N8N_DIR="$2"; shift 2 ;;
-        --airflow-cfg) AIRFLOW_CFG="$2"; shift 2 ;;
+        # Each option that takes a value checks it is actually present: with
+        # `set -u`, "$2" on a bare flag aborts with "unbound variable".
+        --dags-dir)    DAGS_DIR="${2:-}";    [[ -n "$DAGS_DIR" ]] || die "$1 requires a directory argument"; shift 2 ;;
+        --n8n-dir)     N8N_DIR="${2:-}";     [[ -n "$N8N_DIR" ]]  || die "$1 requires a directory argument"; shift 2 ;;
+        --airflow-cfg) AIRFLOW_CFG="${2:-}"; [[ -n "$AIRFLOW_CFG" ]] || die "$1 requires a file argument"; shift 2 ;;
         -h|--help) usage ;;
         *) echo "Unknown arg: $1" >&2; exit 2 ;;
     esac
@@ -41,6 +54,15 @@ done
 
 FINDINGS=()
 add_finding() { FINDINGS+=("$1"); }
+
+json_escape() {
+    # json_escape <text> - escape backslashes then double quotes so the value is
+    # safe to embed in JSON. Log lines and paths routinely contain both.
+    local s=$1
+    s=${s//\\/\\\\}
+    s=${s//\"/\\\"}
+    printf '%s' "$s"
+}
 
 note() {
     # note <severity: OK/INFO/WARN/NA> <message>
@@ -192,7 +214,11 @@ check_logs() {
             total_hits=$((total_hits + count))
             note "WARN" "$f: $count line(s) with template delimiters in dagRun POSTs (potential double-render injection):"
             while IFS= read -r line; do
-                note "WARN" "  $line"
+                if [[ $JSON_MODE -eq 1 ]]; then
+                    note "WARN" "  $(json_escape "$line")"
+                else
+                    note "WARN" "  $line"
+                fi
             done <<< "$hits"
         fi
     done
