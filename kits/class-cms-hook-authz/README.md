@@ -29,8 +29,12 @@ early-warning signs, and what to do before a CVE hits your stack.
 - `python3 tests/test_check_exposure.py` → **PASS: 4/4 fixture checks** (exit 0):
   vulnerable fixture → exit 1 with HIGH + nonce smell; safe fixture → exit 0 clean;
   mixed fixture → flagged; REST `__return_true` fixture → HIGH.
-- `yara -w detections/wp_handler_authz_smell.yar <fixtures>`: matches vulnerable +
-  mixed fixtures, no match on safe fixture (yara 4.2.3).
+- `yara -w detections/wp_handler_authz_smell.yar tests/fixtures/*`: matches the
+  vulnerable fixture only (both rules fire); no match on safe or mixed fixtures.
+  The YARA rule is file-level ("no capability check anywhere in the file"), so the
+  mixed fixture — which has a `current_user_can` check for its other handler — is
+  intentionally not a hit; per-handler review of nopriv hooks in files that mix
+  guarded and unguarded handlers is what `check_exposure.py` flags (MEDIUM).
 - `./mitigate.sh` (dry run) → prints mu-plugin + nginx snippet, writes nothing
   (exit 0).
 - Sigma rules parse as valid YAML (`yaml.safe_load`, all files OK). Suricata rules
