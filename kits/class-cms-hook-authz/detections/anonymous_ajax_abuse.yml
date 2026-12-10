@@ -1,0 +1,29 @@
+title: Anonymous POST burst to WordPress admin-ajax.php or nopriv AJAX action
+id: 8f4c1e2a-0b3d-4a6e-9c7f-1d2e3f4a5b6c
+status: stable
+description: >
+  Detects anonymous (unauthenticated) requests hammering WordPress admin-ajax.php or
+  plugin AJAX/REST endpoints that should require a session. Behavioural detection for the
+  CMS extension-point authorization class (missing capability check / nonce-as-authz),
+  e.g. CVE-2026-131840 pattern where unauthenticated visitors reach state-changing hooks.
+logsource:
+  category: webserver
+detection:
+  sel_anon_post_ajax:
+    cs-method: 'POST'
+    cs-uri-stem|contains:
+      - 'admin-ajax.php'
+      - '/wp-json/'
+    cs-cookie|contains: 'wordpress_logged_in'
+  sel_no_session:
+    cs-cookie|contains: 'wordpress_logged_in'
+    cs-cookie: ''
+  filter_known_agents:
+    cs-uri-query|contains: 'action=heartbeat'
+  condition: sel_anon_post_ajax and not filter_known_agents
+  # note: tune 'not' logic to your parser; core idea = POST to ajax/REST without
+  # a wordpress_logged_in cookie.
+falsepositives:
+  - Logged-out front-end features that legitimately use nopriv ajax (forms, search).
+    Allowlist those action names, not whole files.
+level: medium

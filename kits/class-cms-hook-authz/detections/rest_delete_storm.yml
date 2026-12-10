@@ -1,0 +1,21 @@
+title: Mass attachment/content deletion pattern (WordPress REST /wp/v2 or admin-ajax)
+id: 2b7d9f3c-5e8a-4b1d-8c4e-6f0a1b2c3d4e
+status: stable
+description: >
+  One client deleting many objects in a short window (DELETE storm to REST v2 media or
+  repeated ajax delete actions). Catches the impact side of unauthenticated destructive
+  hook flaws like CVE-2026-131840 (site-wide attachment deletion) regardless of the
+  specific plugin.
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: 'DELETE'
+    cs-uri-stem|startswith: '/wp-json/wp/v2/'
+  timeframe: 5m
+  threshold:
+    count: 20
+  condition: selection | count() by c-ip > 20 within 5m  # pseudo: adapt to your SIEM SPL
+falsepositives:
+  - Legitimate bulk media cleanup by an admin (rare; require interactive confirmation).
+level: high
