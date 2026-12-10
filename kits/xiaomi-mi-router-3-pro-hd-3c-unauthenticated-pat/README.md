@@ -82,6 +82,10 @@ follow-up reads of `/etc/config/account`, and post-exploitation admin-hash login
   mitigate dry-run changes nothing. Run: `.venv/bin/python tests/test_kit.py`
 - `test_suricata.sh` — docker Suricata: rule syntax check + synthetic-pcap alert assertions.
   Run: `bash tests/test_suricata.sh` (needs docker).
+- `test_nginx_block.sh` — docker nginx: proves the block `mitigate.sh` generates 403s the
+  traversal shapes (raw/encoded/double-encoded) and still allows legitimate traffic through
+  (including `/index.html` outside the blocked location, even with `--deny-all`).
+  Run: `bash tests/test_nginx_block.sh` (needs docker).
 - `make_test_pcap.py` — builds the synthetic pcap (RFC 5737 TEST-NET addresses only;
   defensive validation traffic, no exploit code).
 
