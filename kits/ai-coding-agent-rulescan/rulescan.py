@@ -30,7 +30,9 @@ Usage:
   python3 rulescan.py <path> [--json] [--no-llm] [--allow-list deps.txt]
                                           [--timeout SEC]
 
-Exit codes: 0 = no HIGH findings, 1 = HIGH findings present, 2 = usage error.
+Exit codes: 0 = no HIGH findings, 1 = HIGH findings present,
+            2 = usage error or one or more agent files could not be read
+            (fail closed: an unreadable file makes the scan inconclusive).
 """
 
 import argparse
@@ -292,12 +294,14 @@ def main():
         llm_mode = "on" if llm_available(base_url, args.timeout) else "unreachable (rules-only)"
 
     report = []
+    read_errors = []
     for path in files:
         try:
             with open(path, encoding="utf-8", errors="replace") as fh:
                 text = fh.read()
         except OSError as exc:
             print("error reading %s: %s" % (path, exc), file=sys.stderr)
+            read_errors.append(path)
             continue
         findings = scan_text(text, allow)
         entry = {"file": path, "findings": findings}
@@ -315,6 +319,7 @@ def main():
     if args.json:
         print(json.dumps({"files_scanned": len(report), "high": high,
                           "medium": medium, "review": review, "llm_mode": llm_mode,
+                          "errors": read_errors,
                           "results": report}, indent=2))
     else:
         print("rulescan %s — %d file(s) scanned, LLM layer: %s"
@@ -334,7 +339,15 @@ def main():
                 print("  LLM verdict: %s — %s" % (v.get("verdict", "?"),
                                                   v.get("explanation", v.get("error", ""))))
         print("\nSummary: HIGH=%d MEDIUM=%d REVIEW=%d" % (high, medium, review))
+        if read_errors:
+            print("\nWARNING: %d file(s) could not be read and were NOT scanned:\n  %s"
+                  % (len(read_errors), "\n  ".join(read_errors)))
+            print("Treat this scan as inconclusive: re-run with permission to read them.")
 
+    # Fail closed: an unreadable agent file is a scan we could not complete.
+    # Exit 2 (usage/operational error) so CI does not read it as "clean".
+    if read_errors:
+        return 2
     return 1 if high else 0
 
 

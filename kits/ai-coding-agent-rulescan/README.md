@@ -82,7 +82,13 @@ report. With no model, the tool runs fully on rules alone
 (`rules-only` mode, or force with `--no-llm`).
 
 Exit codes: `0` = no HIGH findings, `1` = HIGH findings (CI-gateable),
-`2` = usage error.
+`2` = usage error **or** one or more agent files could not be read.
+
+The last case matters: if a file is unreadable (permissions, a symlink to
+somewhere forbidden), rulescan prints a warning, lists it under
+`"errors"` in `--json`, and exits `2` instead of `0`. An agent file that
+could not be read is an injection that would go *unscanned*, so the scan is
+reported as inconclusive rather than clean (fail closed).
 
 ## How to run
 
@@ -100,7 +106,7 @@ python3 rulescan.py /path/to/repo --no-llm --allow-list allowed-deps.txt
 Test suite (local, no network needed — the test forces a dead `LLM_URL`):
 
 ```sh
-python3 test_rulescan.py     # 15 checks over samples/ ; prints "15 passed, 0 failed"
+python3 test_rulescan.py     # 18 checks over samples/ ; prints "18 passed, 0 failed"
 ```
 
 ## Non-AI controls that matter more than any scanner
