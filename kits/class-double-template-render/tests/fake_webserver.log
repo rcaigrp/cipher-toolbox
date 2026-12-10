@@ -1,0 +1,5 @@
+2025-12-10T09:14:02+00:00 [info] clean trigger line, no delimiters
+10.0.0.5 - - [10/Dec/2025:09:14:03 +0000] "POST /api/v1/dags/my_dag/dagRuns HTTP/1.1" 200 body={"conf":{"run_date":"2025-12-10"}}
+10.0.0.66 - - [10/Dec/2025:09:15:44 +0000] "POST /api/v1/dags/my_dag/dagRuns HTTP/1.1" 200 body={"conf":{"x":"{{ dag_run.conf['x'] }}","dataset_id":"safe_table"}}
+10.0.0.66 - - [10/Dec/2025:09:16:01 +0000] POST /api/v1/dags/etl_job/dagRuns conf={"table_id":"{% for i in range(3) %}x{% endfor %}"}
+10.0.0.7 - - [10/Dec/2025:09:17:12 +0000] "GET /api/v1/dags?limit=5 HTTP/1.1" 200 -

@@ -1,0 +1,31 @@
+# Double-template-rendering HTTP detection rules (defensive, detection-only)
+#
+# Scope:
+#   1. Airflow REST API dagRuns POSTs whose body carries Jinja/template
+#      delimiters ({{ or {%) - conf is later rendered as Jinja at task time,
+#      so delimiters in the body are a second-pass-injection signal.
+#   2. n8n webhook POSTs whose body carries the same delimiters - webhook
+#      bodies that reach expression nodes get evaluated.
+#
+# Tuning notes:
+#   - These are heuristic. Legitimate pipelines occasionally pass templated
+#     strings; baseline first, then alert.
+#   - content:"{{" matches a two-character sequence; keep the rules on
+#     HTTP-inspected traffic and consider restricting to your known API hosts
+#     with "dns" or host-based rules before enabling at high volume.
+#
+# Validated: see kit README / tests - suricata binary was not installable on
+# this host (Debian bookworm has no suricata package), so rules were checked
+# with a Python rule-syntax validator (keyword/option parsing), NOT with
+# "suricata -T".
+
+# Alert on POSTs to Airflow dagRun trigger endpoints with template delimiters in body.
+alert http any any -> any any (msg:"DOUBLE-RENDER Airflow dagRuns POST body contains Jinja delimiter"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/api/v1/dags/"; startswith; http.uri; content:"/dagRuns"; endswith; http.request_body; content:"{{"; reference:url,nvd.nist.gov/vuln/detail/CVE-2020-11978; classtype:web-application-attack; sid:8300001; rev:1; metadata:created_at 2025-12-10, former_category WEB_SERVER);
+
+# Same, but for the {% ... %} statement delimiter (second pattern, same endpoint).
+alert http any any -> any any (msg:"DOUBLE-RENDER Airflow dagRuns POST body contains Jinja statement delimiter"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/api/v1/dags/"; startswith; http.uri; content:"/dagRuns"; endswith; http.request_body; content:"{%"; classtype:web-application-attack; sid:8300002; rev:1; metadata:created_at 2025-12-10, former_category WEB_SERVER);
+
+# Alert on POSTs to n8n webhook endpoints with template delimiters in body.
+# Adjust the URI content to your exposed webhook path prefix (default n8n
+# webhook base is /webhook/ or a custom path you configured).
+alert http any any -> any any (msg:"DOUBLE-RENDER n8n webhook POST body contains template delimiter"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/webhook/"; startswith; http.request_body; content:"{{"; classtype:web-application-attack; sid:8300003; rev:1; metadata:created_at 2025-12-10, former_category WEB_SERVER);

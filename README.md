@@ -135,6 +135,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**Deserialization Vulnerabilities in Web Applications**](kits/class-deser): This kit covers the class of vulnerabilities related to insecure deserialization, particularly in .NET applications.
 - [**Deserialization Vulnerability Class**](kits/class-deserialization): This kit contains detection rules, check scripts, and analysis for the deserialization vulnerability class that affects software components that deserialize untrusted data.
 - [**Directory Traversal Vulnerability Class**](kits/class-dirtrav): This kit provides resources for detecting and defending against directory traversal vulnerabilities.
+- [**Kit: class-double-template-render**](kits/class-double-template-render): Defensive security kit for the vulnerability class **"double template
 - [**Email-Borne Web Exploits (class kit)**](kits/class-email-borne-web-exploit): Defensive notes + detection for email-triggered web exploitation.
 - [**class-embedded-cgi-cmd-injection**](kits/class-embedded-cgi-cmd-injection)
 - [**class-fakeapp**](kits/class-fakeapp): Heuristic kit for spotting fake/impersonation app-store & download pages.

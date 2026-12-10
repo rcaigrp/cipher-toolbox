@@ -1,0 +1,54 @@
+title: n8n Expression Evaluation Of Webhook Item Data (HEURISTIC)
+id: 3b7d9e12-5f48-4a90-8c2d-7e6f5a4b3c21
+status: experimental
+description: >
+  HEURISTIC DETECTION - NOT A PRECISE SIGNAL. Watches n8n process logs for
+  evidence that expression-evaluation activity touched attacker-controlled
+  strings: workflow execution entries for webhook/expression nodes where the
+  evaluated payload contains Jinja-style delimiters ({{ or {%), $json access
+  chains, or function-call syntax in fields that originate from external
+  input (webhook bodies, item data). n8n-style platforms evaluate expressions
+  on incoming item data; if external input reaches an expression node, the
+  expression is evaluated with the workflow's credentials in scope. Tuning is
+  mandatory: normal n8n traffic contains $json references constantly, so the
+  value of this rule comes from correlating (a) delimiter/expressions syntax
+  AND (b) an external-input node in the same execution. Verify n8n advisory
+  context against GitHub Security Advisories (GHSA) - do not rely on any
+  pre-assigned CVE numbers for this class.
+author: "Patch (Cipher kit: class-double-template-render)"
+date: 2025-12-10
+modified: 2025-12-10
+tags:
+  - attack.execution
+  - attack.t1059
+  - attack.t1203
+logsource:
+  product: n8n
+  service: process_log
+  definition: >
+    n8n application/process logs (stdout of the n8n container/service, or the
+    execution log table export). Expected fields: message or raw log line,
+    optionally nodeName / workflow / executionId if your log pipeline parses
+    the JSON execution events.
+detection:
+  selection_expression_syntax:
+    message|contains:
+      - '{{'
+      - '{%'
+      - '$json['
+      - '$json.'
+  selection_external_input:
+    message|contains:
+      - 'n8n-nodes-base.webhook'
+      - 'webhook'
+      - 'executeExpression'
+      - 'n8n-nodes-base.code'
+  # Both the expression syntax AND an external-input/expression node in the
+  # same line or execution context. This is a weak correlate; treat as a
+  # triage hint, not an alert to act on without review.
+condition: selection_expression_syntax and selection_external_input
+falsepositives:
+  - Very common. Normal n8n workflows reference $json constantly; webhook
+    bodies that legitimately contain template-like text (e.g. email content,
+    markdown) will match. Use for triage/hunting and baseline alerting only.
+level: low

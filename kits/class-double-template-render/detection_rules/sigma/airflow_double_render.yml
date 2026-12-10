@@ -1,0 +1,47 @@
+title: Airflow dagRuns Trigger With Template Delimiters In Conf
+id: 8f2c1a70-4d3e-4c21-9b6a-00d1e2f3a4b5
+status: experimental
+description: >
+  Detects a POST to the Airflow REST API dagRuns endpoint (manual or triggered
+  run) whose JSON request body contains Jinja/template delimiters or conf
+  values commonly seen in double-template-rendering probes (e.g. references
+  to dag_run.conf or other expression syntax). Airflow renders template_fields
+  at task time, so delimiters inside conf mean attacker-controlled data is
+  being pushed into a Jinja-evaluated context. HEURISTIC - tune delimiters and
+  key lists to your environment: legitimate pipelines sometimes do pass
+  templated strings in conf.
+author: "Patch (Cipher kit: class-double-template-render)"
+date: 2025-12-10
+modified: 2025-12-10
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2020-11978
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059
+logsource:
+  product: apache
+  service: airflow_webserver
+  definition: >
+    Webserver access logs for the Airflow API (uvicorn/gunicorn access log or
+    reverse-proxy log covering /api/v1/). Expected fields: cs-method,
+    cs-uri-stem, and a request-body field (e.g. nginx $request_body) if a proxy
+    or API audit log captures bodies. If your log source has no request body,
+    pair this rule with the metadata-DB hunt query in hunt_queries.md.
+detection:
+  selection_endpoint:
+    cs-method: POST
+    cs-uri-stem|startswith: '/api/v1/dags/'
+    cs-uri-stem|endswith: '/dagRuns'
+  selection_body:
+    # Request body as captured by a proxy (e.g. nginx $request_body) or an
+    # API audit log. Adjust field names to your pipeline.
+    request_body|contains:
+      - '{{'
+      - '{%'
+condition: selection_endpoint and selection_body
+falsepositives:
+  - Legitimate DAG runs that intentionally pass Jinja-rendered strings in conf
+  - Deployment or test traffic hitting the API
+level: high
