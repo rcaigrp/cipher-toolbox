@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "vulnerable-ci-server": {
+      "command": "npx",
+      "args": ["-y", "@circleci/mcp-server-circleci", "serve", "--port", "3333"],
+      "env": {
+        "CIRCLECI_PAT": "test-fake-token-not-real-000000"
+      }
+    },
+    "safe-stdio-server": {
+      "command": "python3",
+      "args": ["-m", "some_local_tool"],
+      "env": {}
+    }
+  }
+}

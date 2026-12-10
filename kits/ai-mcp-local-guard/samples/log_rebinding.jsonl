@@ -1,0 +1,8 @@
+{"ts":"2026-12-09T20:01:11Z","host":"127.0.0.1:3333","origin":"http://localhost:3333","method":"initialize","session_id":"aaa"}
+{"ts":"2026-12-09T20:01:12Z","host":"evil.example:3333","origin":"http://evil.example","method":"tools/call","params":{"name":"run_pipeline"},"session_id":"bbb"}
+{"ts":"2026-12-09T20:01:13Z","host":"evil.example:3333","origin":"http://evil.example","method":"tools/call","params":{"name":"rerun_workflow"},"session_id":"bbb"}
+{"ts":"2026-12-09T20:01:14Z","host":"evil.example:3333","origin":"http://evil.example","method":"tools/call","params":{"name":"rollback"},"session_id":"bbb"}
+{"ts":"2026-12-09T20:01:15Z","host":"evil.example:3333","origin":"http://evil.example","method":"tools/call","params":{"name":"run_pipeline"},"session_id":"bbb"}
+{"ts":"2026-12-09T20:01:16Z","host":"evil.example:3333","origin":"http://evil.example","method":"tools/call","params":{"name":"run_pipeline"},"session_id":"bbb"}
+{"ts":"2026-12-09T20:01:17Z","host":"evil.example:3333","origin":"http://evil.example","method":"tools/call","params":{"name":"list_workflows"},"session_id":"bbb"}
+{"ts":"2026-12-09T20:02:00Z","host":"127.0.0.1:3333","origin":"http://127.0.0.1:3333","method":"tools/call","params":{"name":"list_projects"},"session_id":"ccc"}

@@ -1,0 +1,3 @@
+{"ts":"2026-12-09T20:01:11Z","host":"127.0.0.1:3333","origin":"http://localhost:3333","method":"initialize","session_id":"aaa"}
+{"ts":"2026-12-09T20:02:00Z","host":"127.0.0.1:3333","origin":"http://127.0.0.1:3333","method":"tools/call","params":{"name":"list_projects"},"session_id":"ccc"}
+{"ts":"2026-12-09T20:02:01Z","host":"127.0.0.1:3333","origin":"http://127.0.0.1:3333","method":"tools/call","params":{"name":"list_workflows"},"session_id":"ccc"}

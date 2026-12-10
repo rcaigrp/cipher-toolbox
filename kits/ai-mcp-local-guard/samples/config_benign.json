@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "stdio-only-server": {
+      "command": "npx",
+      "args": ["-y", "some-mcp-server"],
+      "env": {
+        "API_KEY": "test-fake-key-not-real-111111"
+      }
+    },
+    "remote-https-server": {
+      "url": "https://mcp.example.com/mcp"
+    }
+  }
+}
