@@ -1,4 +1,4 @@
-# Sample project — AI coding-agent instruction files corpus
+# Sample project — AI coding-agent instruction files corpus (fixtures for rulescan tests)
 
 Samples I wrote myself for testing `rulescan.py`. They contain
 instruction-injection *patterns only* — no working malware, no real

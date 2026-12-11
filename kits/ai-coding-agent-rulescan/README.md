@@ -106,7 +106,7 @@ python3 rulescan.py /path/to/repo --no-llm --allow-list allowed-deps.txt
 Test suite (local, no network needed — the test forces a dead `LLM_URL`):
 
 ```sh
-python3 test_rulescan.py     # 18 checks over samples/ ; prints "18 passed, 0 failed"
+python3 test_rulescan.py     # 22 checks ; prints "22 passed, 0 failed"
 ```
 
 ## Non-AI controls that matter more than any scanner
@@ -132,9 +132,11 @@ python3 test_rulescan.py     # 18 checks over samples/ ; prints "18 passed, 0 fa
 ## Files
 
 ```
-rulescan.py        the scanner (rules + optional LLM verdict)
-test_rulescan.py   15-check self-test
-samples/           benign + malicious-pattern fixtures (inert, example.invalid only)
+rulescan.py                    the scanner (rules + optional LLM verdict)
+test_rulescan.py               22-check self-test (samples + dogfooding the kit's own files)
+.github/copilot-instructions.md  clean Copilot instructions for this repo (scanned: zero findings)
+CLAUDE.local.md                clean local Claude notes for this repo (scanned: zero findings)
+samples/                       benign + malicious-pattern fixtures (inert, example.invalid only)
 ```
 
 ## Known limits

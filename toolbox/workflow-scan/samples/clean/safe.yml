@@ -1,0 +1,18 @@
+name: Safe CI
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f0d5  # v4
+      - uses: actions/setup-node@b5c3e4b0a3f7d1c2e9a8b7c6d5e4f3a2b1c0d9e8  # v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - run: npm test

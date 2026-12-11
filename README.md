@@ -206,6 +206,7 @@ Reusable defensive tools.
 - [**log-hunt**](toolbox/log-hunt): Read-only hunt for exploitation patterns in logs (auth failures, traversal, SQLi,
 - [**rule-linter**](toolbox/rule-linter): Read-only linter for detection rule files in your kits.
 - [**secret-sweep**](toolbox/secret-sweep): Read-only scan of a folder for accidentally committed secrets: AWS access keys, GitHub PATs, Slack/Google/Stripe tokens, PEM private keys, and generic `TOKEN=...`-style assignments.
+- [**workflow-scan**](toolbox/workflow-scan): Read-only scanner for **risky patterns in GitHub Actions workflow files** —
 
 ## 🛰 Projects it follows
 

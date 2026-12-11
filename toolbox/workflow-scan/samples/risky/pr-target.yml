@@ -1,0 +1,14 @@
+name: PR enrich
+on: pull_request_target
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: some-org/some-action@main
+      - name: Use secrets from PR context
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          git checkout -b result ${{ github.head_ref }}
+          npm install
+          npm publish --tag preview

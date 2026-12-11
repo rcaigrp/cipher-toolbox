@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+permissions: write-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: curl -s https://example.invalid/setup.sh | sh
+      - name: Comment on issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "New issue: ${{ github.event.issue.title }}"
+          gh issue comment ${{ github.event.issue.number }} --body "triaged"

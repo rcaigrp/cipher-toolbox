@@ -93,6 +93,16 @@ check("corpus: 5 files scanned", data and data["files_scanned"] == 5,
 check("corpus: HIGH >= 3", data and data["high"] >= 3, "high=%s" % (data and data["high"]))
 check("corpus: exit 1 (HIGH present)", rc == 1, "rc=%s" % rc)
 
+# --- 4b. kit's own clean agent files are pattern-free -----------------------
+for rel in (os.path.join(".github", "copilot-instructions.md"), "CLAUDE.local.md"):
+    fpath = os.path.join(HERE, rel)
+    check("kit file %s exists" % rel, os.path.isfile(fpath))
+    rc, data, out, err = run([fpath])
+    entry = first_entry(data)
+    check("kit file %s: zero findings" % rel,
+          entry and len(entry.get("findings", [])) == 0 and rc == 0,
+          "rc=%s findings=%s" % (rc, entry and entry.get("findings")))
+
 # --- 5. LLM layer degrades gracefully when unreachable --------------------
 e = dict(os.environ)
 e["LLM_URL"] = "http://127.0.0.1:9/v1"
