@@ -1,5 +1,5 @@
 title: Webshell foothold - web service process spawns a command interpreter
-id: 8f1c1a40-0001-4c1e-9b6a-webshellproc01
+id: 8f1c1a40-0001-4c1e-9b6a-000000000001
 status: stable
 description: >
   Class detection, not a CVE: a web-facing service (IIS w3wp, php-fpm, httpd, nginx+php,
@@ -51,7 +51,7 @@ tags:
   - attack.initial_access
 ---
 title: Webshell foothold - script interpreter spawns shell under a web root (Linux)
-id: 8f1c1a40-0002-4c1e-9b6a-webshellproc02
+id: 8f1c1a40-0002-4c1e-9b6a-000000000002
 status: stable
 description: >
   Linux equivalent: a web/PHP/Tomcat/Python web service starts a shell, curl/wget, or a
@@ -106,7 +106,7 @@ tags:
   - attack.t1505.003
 ---
 title: Webshell foothold - new or modified file inside a served web root
-id: 8f1c1a40-0003-4c1e-9b6a-webrootfile01
+id: 8f1c1a40-0003-4c1e-9b6a-000000000003
 status: stable
 description: >
   A webshell has to live somewhere the web server will serve or execute it. Any file
@@ -127,9 +127,11 @@ detection:
     target_filename|endswith:
       - '.pid'
       - '.log'
+  filter_cache_paths:
+    target_filename|contains:
       - '/cache/'
       - '/tmp/'
-  condition: selection and not filter_noise
+  condition: selection and not filter_noise and not filter_cache_paths
 falsepositives:
   - Deployment pipelines and package upgrades. Correlate with the deploy job's identity
     and time window; alert when the writer is the web service account instead.
@@ -139,7 +141,7 @@ tags:
   - attack.t1505.003
 ---
 title: Webshell foothold - suspicious request to a script that does not exist
-id: 8f1c1a40-0004-4c1e-9b6a-webprobe0001
+id: 8f1c1a40-0004-4c1e-9b6a-000000000004
 status: stable
 description: >
   Recon and post-exploitation probing: repeated 404s for script extensions, or 200s to
@@ -164,7 +166,10 @@ detection:
       - '.sh'
     sc-status: 404
   timeframe: 5m
-  condition: selection_probe | count() >= 15
+  # Threshold is applied in the SIEM/SPL, e.g. append to the converted query:
+  #   ... | stats count by cs-uri-stem, cs-user | where count > 15
+  # (pySigma does not support the "selection | count() >= N" pipe syntax.)
+  condition: selection_probe
 falsepositives:
   - Vulnerability scanners inside your own estate (allow-list them).
   - Broken asset references from a recent deploy.
@@ -174,7 +179,7 @@ tags:
   - attack.t1595
 ---
 title: Webshell foothold - request parameters carrying command execution markers
-id: 8f1c1a40-0005-4c1e-9b6a-weblnkill01
+id: 8f1c1a40-0005-4c1e-9b6a-000000000005
 status: stable
 description: >
   Webshell traffic fingerprints: the query string or body of a request to a web endpoint

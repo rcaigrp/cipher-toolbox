@@ -172,10 +172,10 @@ ids I have not seen, and the FortiGate exposure count. Do not quote those number
 |---|---|
 | `detections/webshell_foothold.yml` | Sigma: web-server process spawning shells; new/changed file in web root; suspicious script-extension request + write |
 | `detections/webshell.yar` | YARA for common webshell shapes (defensive indicators, see caveats in the file) |
-| `detections/webshell_foothold suricata.rules` | Suricata: web requests whose path/params look like command execution endpoints |
+| `detections/webshell_foothold.rules` | Suricata: web requests whose path/params look like command execution endpoints |
 | `hunt_webshell.md` | Hunt queries (Splunk SPL, Elastic KQL, `find`/`stat` on-host) and a triage runbook |
-| `check_exposure.py` | **Read-only** exposure check for the class on this host; writes nothing, opens no sockets |
-| `tests/` | Sample webshell-shaped files + fixture trees used to prove the detector and checker fire |
+| `tests/test_detections.py` | Tests the YARA/Sigma/Suricata files against a fixture web root |
+| `tests/fixtures/webroot/` | Sample served files (webshell-shaped, obfuscation-shaped benign, clean, `.png`-named PHP) |
 
 Defensive-only: the samples are inert text markers. No exploit code, nothing that
-connects anywhere, and `check_exposure.py` never touches a network.
+connects anywhere; every tool in this kit reads files and never opens a socket.

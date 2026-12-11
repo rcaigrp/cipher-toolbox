@@ -1,0 +1,4 @@
+<?php
+// A PHP webshell hidden by extension, the "logo.png that is a PHP file" case.
+$x = gzinflate(file_get_contents('data.bin'));
+echo $x;

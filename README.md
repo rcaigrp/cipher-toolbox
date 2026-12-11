@@ -180,7 +180,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**.NET untrusted deserialization exposure review**](kits/class-untrusted-deserialization): Run `./check_exposure.sh --help` for usage. Run `./check_exposure.sh /path/to/project` to scan local files, or omit the directory to scan the current directory. The checker requires Bash, `find`, `grep`, and `strings`.
 - [**class-untrusted-nuget**](kits/class-untrusted-nuget)
 - [**Weak Random Number Generation Kit**](kits/class-weakrandom): This kit provides tools and information for detecting and mitigating weak random number generation issues.
-- [**Class: the webshell foothold — one internet-facing service in, persistent implant out**](kits/class-webshell-foothold): Not a single bug. A **post-exploitation technique that keeps working** because it is cheap,
+- [**Kit: class-webshell-foothold**](kits/class-webshell-foothold): Detection and hunt kit for the **webshell foothold class**: one internet-facing web
 - [**XML External Entity (XXE) defense kit**](kits/class-xxe): `FORESIGHT.md` documents the vulnerability class, review targets, early warning signs, hardening, and two Splunk hunts.
 
 ## 🔧 Tools it built
