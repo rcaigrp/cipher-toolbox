@@ -66,6 +66,13 @@ telemetry (JSONL events: `type` in `canary_key_use`, `decoy_file_access`,
   (+10), off-hours (+5). Verdict: **ESCALATE** on a strong signal (burst / fast
   sequence / enumeration) or score ≥55; **MONITOR** ≥20; else IGNORE. Exit code
   1 if any ESCALATE — wire it into your ticketing as-is.
+  Enumeration and tool-agent wording is matched against **telemetry fields only**
+  (`path`, `decoy_id`, `src_ip`, `user_agent`, …), never the free-text `note`:
+  an approved human exercise can legitimately write the word "enumerated", and a
+  human's own words must not read as attacker enumeration.
+  `distinct_decoys`, `window_sec` and `hour` are accepted as JSON numbers *or*
+  quoted strings — many collectors stringify counters, and a stringified `"9"`
+  must score the same as a numeric `9`.
 - **AI layer (pluggable):** if an OpenAI-compatible endpoint answers at
   `LLM_URL` (default `http://127.0.0.1:8080/v1`; loopback/localhost only, no
   credentials in URLs, 8 KB response cap), the event is classified
@@ -89,11 +96,12 @@ telemetry (JSONL events: `type` in `canary_key_use`, `decoy_file_access`,
 python3 tripwire.py samples/agent_drift.jsonl          # human-readable, exit 1 on ESCALATE
 python3 tripwire.py samples/agent_drift.jsonl --json   # one JSON verdict per line
 LLM_URL=http://127.0.0.1:8080/v1 python3 tripwire.py samples/agent_drift.jsonl
-python3 -m pytest tests/ -v                            # 7 tests
+python3 -m pytest tests/ -v                            # 12 tests
 ```
 
-Tested 2026-12-11 on this machine: `pytest tests/ -q` → 7 passed;
-benign sample exits 0 (no ESCALATE), drift sample exits 1.
+Tested 2026-12-11 on this machine: `pytest tests/ -q` → 12 passed;
+benign sample exits 0 (no ESCALATE), drift sample exits 1. A missing or
+unreadable input file exits 2 with a one-line error instead of a traceback.
 
 ## Non-AI controls that matter more than any script
 

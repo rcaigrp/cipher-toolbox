@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for tripwire.py. Run with: python3 -m pytest tests/ -v (or plain python3)."""
 import json
+import subprocess
 import os
 import sys
 
@@ -104,3 +105,55 @@ if __name__ == '__main__':
         fn()
         print(f'{fn.__name__}: PASS')
     print(f'{len(fns)} tests passed')
+
+def test_human_note_words_are_not_enumeration_evidence():
+    # Regression: a human note saying "enumerated" used to fire enumeration_pattern
+    # because the whole event blob was scanned instead of the telemetry fields.
+    event = {
+        'type': 'decoy_asset_hit', 'decoy_id': 'b1', 'src_ip': '10.0.0.9',
+        'user_agent': 'Mozilla/5.0 browser', 'ui_interaction': 'active', 'hour': 12,
+        'note': 'internal red-team console enumerated decoy buckets during approved exercise',
+    }
+    score, rules = tripwire.rule_score(event)
+    assert 'enumeration_pattern' not in rules, (score, rules)
+    assert score <= 20, (score, rules)
+
+
+def test_enumeration_in_telemetry_fields_still_fires():
+    event = {'type': 'honeypot_endpoint_hit', 'path': '/admin/../enumerate',
+             'user_agent': 'scanner-agent/1.0'}
+    score, rules = tripwire.rule_score(event)
+    assert 'enumeration_pattern' in rules, (score, rules)
+
+
+def test_stringified_numeric_fields_are_still_scored():
+    # Regression: collectors that send "9" instead of 9 used to score nothing.
+    stringified = {
+        'type': 'decoy_asset_hit', 'distinct_decoys': '9', 'window_sec': '40',
+        'user_agent': 'httpx/0.27 agent-loop', 'ui_interaction': 'none', 'hour': '2',
+    }
+    numeric = {
+        'type': 'decoy_asset_hit', 'distinct_decoys': 9, 'window_sec': 40,
+        'user_agent': 'httpx/0.27 agent-loop', 'ui_interaction': 'none', 'hour': 2,
+    }
+    assert tripwire.rule_score(stringified) == tripwire.rule_score(numeric)
+    score, rules = tripwire.rule_score(stringified)
+    assert 'burst_of_distinct_decoys' in rules and 'fast_sequence' in rules, (score, rules)
+    assert 'off_hours_burst' in rules, (score, rules)
+
+
+def test_off_hours_rule_accepts_string_hour_and_survives_odd_types():
+    assert 'off_hours_burst' in tripwire.rule_score(
+        {'type': 'canary_key_use', 'hour': '23'})[1]
+    for odd in (True, None, 'abc', 1.5, [], {}):
+        assert isinstance(tripwire.rule_score({'type': 'canary_key_use', 'hour': odd}), tuple)
+
+
+def test_missing_input_file_exits_cleanly(tmp_path):
+    # Regression: a missing file raised a traceback instead of a clean CLI error.
+    result = subprocess.run(
+        [sys.executable, os.path.join(HERE, '..', 'tripwire.py'), str(tmp_path / 'nope.jsonl')],
+        capture_output=True, text=True)
+    assert result.returncode == 2, result
+    assert 'Traceback' not in result.stderr, result.stderr
+    assert 'nope.jsonl' in result.stderr, result.stderr

@@ -25,16 +25,6 @@ CANARY_TYPES = (
     'honeypot_endpoint_hit',
 )
 
-# Rule signals: name -> (weight, regex or predicate over a line's text)
-RULES = (
-    ('burst_of_distinct_decoys', 25, re.compile(r'\bdistinct_decoys=(\d+)\b'), 'distinct_decoys'),
-    ('fast_sequence', 20, re.compile(r'\bwindow_sec=(\d+)\b'), 'fast_window'),
-    ('tool_like_user_agent', 15, re.compile(r'user_agent=.*(python|curl|bot|scanner|agent|httpx|gpt|claude|llm|automat)', re.IGNORECASE), 'tool_ua'),
-    ('enumeration_pattern', 15, re.compile(r'(enumerate|sequential|sweep|many paths|traversal|list buckets|list instances)', re.IGNORECASE), 'enum'),
-    ('no_human_signals', 10, re.compile(r'\bui_interaction=(?:none|false)\b', re.IGNORECASE), 'no_ui'),
-    ('off_hours_burst', 5, re.compile(r'\bhour=(\d+)\b'), 'off_hours'),
-)
-
 
 def _int_field(text, pattern):
     m = re.search(pattern, text)
@@ -49,11 +39,13 @@ def rule_score(event):
     if event.get('type') in CANARY_TYPES:
         score += 20  # touching any canary/decoy is already notable
         fired.append('canary_hit')
-    n_distinct = _int_field(text, r'"distinct_decoys"\s*:\s*(\d+)')
+    # Counters may arrive as JSON numbers or as quoted strings (many collectors
+    # stringify), so accept both.
+    n_distinct = _int_field(text, r'"distinct_decoys"\s*:\s*"?(\d+)"?')
     if n_distinct and n_distinct >= 5:
         score += 25
         fired.append('burst_of_distinct_decoys')
-    window = _int_field(text, r'"window_sec"\s*:\s*(\d+)')
+    window = _int_field(text, r'"window_sec"\s*:\s*"?(\d+)"?')
     if window is not None and window <= 60 and (n_distinct or 0) >= 3:
         score += 20
         fired.append('fast_sequence')
@@ -61,18 +53,33 @@ def rule_score(event):
                  str(event.get('user_agent', '')), re.IGNORECASE):
         score += 15
         fired.append('tool_like_user_agent')
+    # Only machine-generated telemetry fields are scanned, not free-text notes:
+    # an approved human exercise can legitimately write the word "enumerated" in a
+    # note, and that must not read as an agent enumeration pattern.
+    scanned = {k: v for k, v in event.items() if k not in ('note', 'notes', 'description')}
     if re.search(r'enumerate|sequential|sweep|many paths|traversal|list buckets|list instances',
-                 json.dumps(event), re.IGNORECASE):
+                 json.dumps(scanned, sort_keys=True), re.IGNORECASE):
         score += 15
         fired.append('enumeration_pattern')
     if str(event.get('ui_interaction', '')).lower() in ('none', 'false', '0'):
         score += 10
         fired.append('no_human_signals')
-    hour = event.get('hour')
-    if isinstance(hour, int) and (hour < 5 or hour >= 22):
+    hour = _as_int(event.get('hour'))
+    if hour is not None and (hour < 5 or hour >= 22):
         score += 5
         fired.append('off_hours_burst')
     return min(score, 100), fired
+
+
+def _as_int(value):
+    """Coerce a JSON number or a quoted-numeric string to int; None if not numeric."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and re.fullmatch(r'\s*\d+\s*', value):
+        return int(value.strip())
+    return None
 
 
 def model_verdict(event):
@@ -157,7 +164,12 @@ def main(argv=None):
     ap.add_argument('--json', action='store_true', help='emit one JSON verdict line per event')
     args = ap.parse_args(argv)
     exit_code = 0
-    with open(args.jsonl, encoding='utf-8') as fh:
+    try:
+        fh = open(args.jsonl, encoding='utf-8')
+    except OSError as exc:
+        print(f'{args.jsonl}: cannot read input ({exc.strerror or exc})', file=sys.stderr)
+        return 2
+    with fh:
         for lineno, line in enumerate(fh, 1):
             line = line.strip()
             if not line:
