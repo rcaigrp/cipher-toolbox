@@ -1,0 +1,30 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sRequiredLabels
+metadata:
+  name: deny-rbac-writes-outside-admin-controller
+spec:
+  match:
+    kinds:
+      - apiGroups: ["rbac.authorization.k8s.io"]
+        kinds: ["Role", "RoleBinding", "ClusterRole", "ClusterRoleBinding"]
+# SKELETON ONLY — adapt to your admission controller. Use the deny mechanism of Gatekeeper,
+# Kyverno validation, or an OPA ConstraintTemplate to REJECT create/update of RBAC objects
+# unless request.userInfo.username is in the admin controller allowlist.
+# Kyverno policy skeleton (adapt names/allowlist):
+#   apiVersion: kyverno.io/v1
+#   kind: ClusterPolicy
+#   spec:
+#     validationFailureAction: Enforce
+#     rules:
+#       - name: deny-rbac-writes
+#         match:
+#           any:
+#           - resources:
+#               kinds: [Role, RoleBinding, ClusterRole, ClusterRoleBinding]
+#         validate:
+#           message: "RBAC writes only from the Kargo admin controller identity"
+#           deny:
+#             conditions:
+#               all:
+#               - key: "{{ request.userInfo.username }}"
+#                 pattern: "system:serviceaccount:kargo:admin-*"

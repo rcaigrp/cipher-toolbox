@@ -1,0 +1,1 @@
+alert http any any -> $HOME_NET any (msg:"CVE-2026-77624 BLOCK Kargo generic resources write"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/v1beta1/resources"; nocase; sid:2026101; rev:1; classtype:policy-violation; metadata:cve 2026-77624;)
