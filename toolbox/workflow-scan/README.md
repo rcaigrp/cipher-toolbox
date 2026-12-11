@@ -57,7 +57,7 @@ Findings on the bundled risky samples (real output):
 
 ```
 $ .venv/bin/python workflow_scan.py samples/risky
-workflow_scan 1.0.0 — 2 file(s) scanned
+workflow_scan 1.1.0 — 2 file(s) scanned
 
 samples/risky/ci.yml: 6 finding(s)
   [HIGH] W4 top-level permissions: write-all (line 4)
