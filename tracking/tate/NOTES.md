@@ -151,3 +151,72 @@ shows as of the fetch. The morning entry below stands for the earlier state.
   operator-facing docs pages with sensitive examples. (Not filing anything.)
 
 ---
+
+---
+
+### Check-in: Friday 2026-12-11
+
+Third pass; clone updated to main 7c49e29d (was 2cdc678c at the last check-in). Covers
+8 new main commits and everything the GitHub API shows as of ~10:30 UTC Dec 11.
+
+#### New main commits (2cdc678c..7c49e29d)
+
+- 54581016 (Daniel Borkmann) testing: retry apt-get when it fails in the runtime image.
+- f6b5fce9 (Jiri Olsa) ci: keep checkpatch from misreading two kfunc declarations.
+- ab278f68 / 2dd8ab29 (Jiri Olsa) upatches/java-watch + its test: a package that lists
+  JVMs and their agents, and end-to-end coverage of the JVM list.
+- 7338bba7 / f5cb2391 / 5afe6afa / 7c49e29d (Tobias Klauser): dependency bumps —
+  OpenSSL 3.5.10, curl 8.24.0, TPM2-TSS 4.2.1 — plus 7c49e29d which pins the TPM2-TSS
+  release key fingerprint, checks the archive SHA-256 and verifies the detached signature
+  before extract/build (was: check a git commit, then rebuild from checkout). Supply-chain
+  hardening of the build itself; the change touches .github/scripts/* and the developer
+  guide.
+
+#### CI state on main
+
+- CI suite run 48648023040 at 7c49e29d FAILED (Dec 10 21:08 UTC): only the
+  "CI end-to-end tests" job, step 13 "Run selected test suite". All unit/functional/
+  host/backend jobs passed. Issue #562 (github-actions[bot], open) links the run and the
+  compare 2dd8ab29...7c49e29d. No comments on #562 yet. Job logs need repo admin rights
+  (API returned 403 "Must have admin rights"), so the failing test itself is not visible.
+  Plausible but UNVERIFIED: the failure appeared right after the four build commits,
+  which change TPM2-TSS/OpenSSL/curl used by the e2e suite; the previous main run at
+  2dd8ab29 (Dec 10 20:42) was green. The merge of PR #559 (Tobias's "build: refresh
+  target dependencies and verify TPM2-TSS releases", merged 21:08:50, merge commit
+  7c49e29d) immediately preceded it.
+
+#### Issues
+
+- #563 (open, aledbf): `shirudo init` fails on Azure Trusted Launch — the vTPM refuses
+  the RSA-3072 NV writer template (TPM_RC_VALUE, rc 0x2c4 on CreatePrimary), while
+  `init --check-only` passes 12/12. I verified this in code: util/tpm.c fixes the writer
+  template at RSA-3072/SHA-256/RSASSA and re-checks the returned public area (no
+  fallback); util/preflight.c check_tpm() only does access("/dev/tpmrm0") and sends no
+  TPM command. Draft: drafts/2026-12-11-issue-563-azure-tpm-preflight.md (pre-flight
+  TPM2_TestParms idea + docs note in system-requirements.rst ~line 320).
+- #562 (open, bot): main CI suite fails, as above.
+- Carried from last time: #542 (map_export comment, fix drafted in fixes/), #543 (open,
+  1 comment; SLH-DSA/LMS signing for beefiles), #538 (open, SignedBPF rename, 1 comment),
+  #540 (open, backend services, 0 comments), #550 (open RFC from puranjaymohan: klp
+  upatches + BTF-less module observer open question). #552 and #559 are both MERGED
+  (552 on Dec 9 16:46; 559 on Dec 10 21:08 as 7c49e29d).
+
+#### Pull requests
+
+- NEW: #564 (michi-covalent, Dec 11): kernel-obs: publish a signed tree per package.
+  1 file (.github/scripts/kernel-obs-in-lvh.sh), +32/-1. Tiny; worth a review pass.
+- Open PR list as of the fetch (13+ shown): #564, #550, #545, #540, #538, #535, #534,
+  #533, #516, #514, #513, #496, #494 ... plus the older #310/#300/#280/#253/#252/#150/
+  #85/#77 from the snapshot.
+- rusting branch: CI suite re-running today on 194252d5 (= main's 2cdc678c). The parity
+  draft (drafts/2026-12-09-issue-557-parity-check.md) predates this; my mechanical
+  carried-hash check today found 0 of main's 242 hashes named in rusting's trailers, but
+  that pipeline is known to produce false positives (early ports named no hash), so it
+  proves nothing on its own — treat the #557 question as still open, and note #557 itself
+  is no longer in the open-PR list I fetched (state not separately verified this run).
+
+#### Environment notes
+
+- Repo log endpoint still needs admin (403); e2e failure detail unavailable.
+- No kernel/eBPF load possible in this container (unchanged); nothing here was tested
+  against a live kernel or TPM.

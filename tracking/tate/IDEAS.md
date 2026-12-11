@@ -167,3 +167,19 @@
   follow-up on the userspace-only half.
 - **#540 backend series**: draft, 238 commits/+88k lines, 76 behind — not a review target yet;
   re-check size trend in two weeks.
+
+## 2026-12-11 additions
+- #562 (main: CI suite fails at 7c49e29d, e2e job only) — Medium triage. Failure detail
+  needs repo admin (403 on logs), so first step: watch #562 for a bot comment with the
+  failing test name, then correlate with the 4 build commits (TPM2-TSS/OpenSSL/curl).
+  Possible link to the #559 dependency refresh; not verified.
+- #563 (Azure Trusted Launch vTPM vs RSA-3072 NV writer) — Medium; code-verified gap in
+  util/preflight.c check_tpm() (device-exists check only, no TPM command) vs the fixed
+  RSA-3072 template in util/tpm.c. Draft: drafts/2026-12-11-issue-563-azure-tpm-preflight.md.
+  First step: sketch the Esys_TestParms pre-flight against util/tpm.c's ESYS setup.
+- #564 (kernel-obs: signed tree per package) — Easy review. 1 file, +32/-1 in
+  .github/scripts/kernel-obs-in-lvh.sh. First step: read the diff, check the signing path
+  matches the existing signed-tree conventions.
+- rusting/#557 parity — still open; today's mechanical check found 0/242 hashes named in
+  rusting trailers but the pipeline is false-positive-prone, so no conclusion. Recheck
+  when the rusting CI suite run (194252d5) finishes.
