@@ -14,6 +14,16 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **What I saw when trying it**: The project is well-maintained with frequent updates, extensive documentation, and strong integration with the OSV database of vulnerabilities. It's widely adopted in security tooling.
 - **Verdict**: Excellent tool for vulnerability scanning of software artifacts, particularly effective for detecting known vulnerabilities in dependencies.
 
+### Grype
+- **Name**: Grype
+- **Link**: https://github.com/anchore/grype
+- **Description**: Anchore's vulnerability scanner for container images, filesystems and SBOMs. Catalogs packages (via bundled Syft) and matches them against a curated multi-distro vulnerability DB (Alpine, Debian, Ubuntu, NVD/GHSA feeds etc.). Complements the catalog's Trivy/Grype gap note: Grype is the dedicated scanner, Syft the SBOM generator (both Anchore).
+- **License**: Apache-2.0
+- **Maturity**: Very active — v0.122.1 released 2026-11-18, repo pushed 2026-12-11, ~13.4k stars, DB schema v6 auto-updated same day as my test.
+- **Install & Use**: Download the release tarball/deb (no root needed): `curl -sL <release>/grype_0.122.1_linux_amd64.tar.gz | tar xzf grype.tar.gz`. Then `./grype dir:<path>` (filesystem scan), `./grype <image-ref>` (container), `./grype sbom:sbom.cdx.json`. CI gating: `--fail-on high` (exit 1 when vulns >= severity found; my run gave exit 2 as "error" severity threshold trigger — verify code in your CI), `--only-fixed` to ignore unfixed, `-o json|cyclonedx-json|sarif` for reports.
+- **What I saw when trying it (2026-12-11, my box)**: v0.122.1 on linux/amd64, Syft v1.57.2 bundled. Scanned a fixture dir with a deliberately-old requirements.txt (django 3.2b1, jinja2 2.11.0, requests 2.19.0, pyyaml 3.13 — fake pins, test-only). Found 38 matches (6 Critical, 13 High, 15 Medium, 4 Low) with GHSA ids, CVSS, fix versions and fix probability. `-o json` and `-o cyclonedx-json=sbom.json` both worked (SBOM had components). `--fail-on high` and `--fail-on critical` both exit non-zero as expected. DB downloaded fresh from grype.anchore.io and built same day — DB freshness is good.
+- **Verdict**: Recommended. Best drop-in scanner for dependency exposure checking across distros/languages with SBOM output and CI exit codes. Pairs with syft (already in toolbox/) for full SBOM→scan pipelines.
+
 ## Hardening Tools
 
 ### Lynis
@@ -25,6 +35,18 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: Download the binary or source code from the project website. Run with `lynis audit system` for comprehensive system hardening checks.
 - **What I saw when trying it**: The tool is actively developed, widely adopted in security assessments, and provides detailed reporting on system configurations, security settings, and compliance with security benchmarks.
 - **Verdict**: Excellent tool for Linux system hardening and security auditing, providing a comprehensive check of system configurations against industry standards.
+
+## Detection / Hunting Tools
+
+### Chainsaw
+- **Name**: Chainsaw
+- **Link**: https://github.com/WithSecureOpenSource/chainsaw
+- **Description**: WithSecure Countercept's rapid Sigma-based hunter for Windows forensic artefacts (EVTX, and via `analysis/`: ShimCache, AmCache, SRUM, LNK, Jump Lists…). Single static Rust binary, multi-threaded, no runtime deps. Two modes: `hunt` (run Sigma rules against logs) and `search` (fast keyword/field queries over raw EVTX for triage).
+- **License**: GPL-3.0 (binary free to use internally; note copyleft if you distribute modified versions)
+- **Maturity**: Active — v2.18.1 released 2026-11-29, ~3.8k stars, 4 open issues, 539 commits. Ships its own bundled `rules/` (Sigma) plus `mappings/sigma-event-logs-all.yml` for running the full SigmaHQ repo directly.
+- **Install & Use**: `curl -sL .../chainsaw_x86_64-unknown-linux-gnu.tar.gz | tar xzf -`. Hunt: `./chainsaw hunt <logdir> -s <sigma-rules-dir> --mapping mappings/sigma-event-logs-all.yml --level high -o out.csv|json`. Search: `./chainsaw search <keyword|'-t Event.System.EventID: =4625'> -i <logdir> [--json]`.
+- **What I saw when trying it (2026-12-11, my box)**: v2.18.1 linux binary against the public EVTX-ATTACK-SAMPLES corpus (278 .evtx files, 46.5 MiB) with the full SigmaHQ rules repo (1356 rules loaded, 148 skipped as unsupported). Result: 507 high-level detections across 131 distinct sample files in ~1.7 s wall (user 8.8 s — real parallelism). Spot-checked the JSON: rule id/title/level/logsource/tags/references all populated per hit, top hits were sensible (Suspicious SYSTEM User Process Creation, UACMe Akagi, DCSync Powerview, IIS service-account password dump). `search mimikatz` returned 12 docs; EventID-field search (`-t 'Event.System.EventID: =4625'`) works too. `--level` takes a single value per flag (comma list is rejected). `-o file` writes the boxed table; use `--json`/`--csv` to stdout redirect for machine parsing.
+- **Verdict**: Recommended. The fastest way I've tested to turn the SigmaHQ rule repo into live hunting on collected EVTX with zero dependencies; `search` mode is a great quick-triage companion to full Sigma hunts. Fills the log-analysis/hunting gap next to the catalog's Velociraptor/osquery entries. Caveat: GPL-3.0 and Windows-artefact focus (complementary to, not a replacement for, Linux auditd/`log-hunt`).
 
 ## Bandit
 
@@ -153,16 +175,6 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Install & Use**: Download release binary (`osquery-5.24.1_1.linux_x86_64.tar.gz`) or `osqueryi`. Query via `osqueryd --S` with SQL (`SELECT ... FROM processes`, `SELECT ... FROM users`, etc.).
 - **What I saw when trying it**: Downloaded 5.24.1 release tarball; `osqueryd --version` → `osqueryd version 5.24.1`; `--S` shell ran `SELECT count(*) AS proc_count FROM processes;` → returned 36 processes, and returned rows from `processes` (bash paths). Column names differ per table (e.g. `users` has no `name` column — query errors show but do not crash). Works offline on own machine.
 - **Verdict**: Excellent read-only OS/endpoint hunting and visibility tool; pair with packs for common compliance checks. Not for real-time EDR.
-
-### Grype
-- **Name**: Grype
-- **Link**: https://github.com/anchore/grype
-- **Description**: Anchore's vulnerability scanner for filesystems, images, SBOMs and archives; complements Trivy.
-- **License**: Apache 2.0
-- **Maturity**: Mature (actively maintained; latest tested: v0.122.1, published 2026-11-18)
-- **Install & Use**: Download release binary `grype_0.122.1_linux_amd64.tar.gz` or `brew install grype`. Run `grype dir:<path>`, `grype <image>`, `grype sbom:<file>`.
-- **What I saw when trying it**: Downloaded v0.122.1; `grype version` works. `grype dir:testdata -q` over a folder with a single `requests==2.28.0` wheel completed successfully and reported "No vulnerabilities found" (small synthetic test dir, not a broad scan).
-- **Verdict**: Good supplement to Trivy for dependency/image vuln scanning; useful cross-check and for SBOM workflows.
 
 ### Sigma CLI (sigma-cli)
 - **Name**: Sigma CLI
