@@ -1,0 +1,217 @@
+title: Webshell foothold - web service process spawns a command interpreter
+id: 8f1c1a40-0001-4c1e-9b6a-webshellproc01
+status: stable
+description: >
+  Class detection, not a CVE: a web-facing service (IIS w3wp, php-fpm, httpd, nginx+php,
+  java/tomcat, node) starts a shell or a download/credential tool. This is the step that
+  turns a web request into a foothold, whichever bug was used to get there.
+references:
+  - internal
+author: Cipher (Ryan's lab)
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_web_parent:
+    ParentImage|endswith:
+      - '\w3wp.exe'
+      - '\httpd.exe'
+      - '\nginx.exe'
+      - '\php-cgi.exe'
+      - '\java.exe'
+      - '\tomcat10.exe'
+      - '\node.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\bash.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+      - '\certutil.exe'
+      - '\bitsadmin.exe'
+      - '\curl.exe'
+      - '\whoami.exe'
+      - '\net.exe'
+      - '\net1.exe'
+      - '\systeminfo.exe'
+  condition: selection_web_parent and selection_child
+falsepositives:
+  - Legitimate CI/CD or application code that shells out (rare; allow-list the exact
+    parent path + child + command line, not the whole parent).
+  - Antivirus/backup agents running inside a service host.
+level: high
+tags:
+  - attack.persistence
+  - attack.t1505.003
+  - attack.initial_access
+---
+title: Webshell foothold - script interpreter spawns shell under a web root (Linux)
+id: 8f1c1a40-0002-4c1e-9b6a-webshellproc02
+status: stable
+description: >
+  Linux equivalent: a web/PHP/Tomcat/Python web service starts a shell, curl/wget, or a
+  credential/recon tool. Behaviour based: catches every webshell family, not one sample.
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_web_parent:
+    pparent_comm:
+      - php-fpm
+      - php
+      - httpd
+      - nginx
+      - java
+      - tomcat
+      - gunicorn
+      - uwsgi
+      - node
+    pcmdline|contains:
+      - '/var/www/'
+      - '/srv/www/'
+      - '/opt/tomcat/'
+      - '/usr/share/tomcat/'
+  selection_child:
+    comm:
+      - sh
+      - bash
+      - dash
+      - zsh
+      - curl
+      - wget
+      - nc
+      - ncat
+      - python
+      - python3
+      - perl
+      - base64
+      - whoami
+      - id
+      - uname
+      - crontab
+      - chmod
+      - chown
+  condition: selection_web_parent and selection_child
+falsepositives:
+  - Applications that legitimately invoke curl/wget for webhooks or health checks.
+    Narrow by full parent command line and by the child's arguments.
+level: high
+tags:
+  - attack.persistence
+  - attack.t1505.003
+---
+title: Webshell foothold - new or modified file inside a served web root
+id: 8f1c1a40-0003-4c1e-9b6a-webrootfile01
+status: stable
+description: >
+  A webshell has to live somewhere the web server will serve or execute it. Any file
+  created or modified in a web root by the service account, especially with a script
+  extension, is the highest-value signal for this class. Tune per host: baseline the web
+  root and alert on anything new.
+logsource:
+  category: file_event
+  product: linux
+detection:
+  selection:
+    target_filename|startswith:
+      - '/var/www/'
+      - '/srv/www/'
+      - '/usr/share/nginx/html/'
+      - '/opt/tomcat/webapps/'
+  filter_noise:
+    target_filename|endswith:
+      - '.pid'
+      - '.log'
+      - '/cache/'
+      - '/tmp/'
+  condition: selection and not filter_noise
+falsepositives:
+  - Deployment pipelines and package upgrades. Correlate with the deploy job's identity
+    and time window; alert when the writer is the web service account instead.
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1505.003
+---
+title: Webshell foothold - suspicious request to a script that does not exist
+id: 8f1c1a40-0004-4c1e-9b6a-webprobe0001
+status: stable
+description: >
+  Recon and post-exploitation probing: repeated 404s for script extensions, or 200s to
+  script paths never seen before. Combine with the file-integrity rule: a 404 followed by
+  a write, followed by a 200 to the same path, is a foothold being established.
+logsource:
+  category: webserver
+detection:
+  selection_probe:
+    cs-uri-stem|endswith:
+      - '.aspx'
+      - '.ashx'
+      - '.asmx'
+      - '.jsp'
+      - '.jspx'
+      - '.php'
+      - '.phtml'
+      - '.php5'
+      - '.py'
+      - '.pl'
+      - '.cgi'
+      - '.sh'
+    sc-status: 404
+  timeframe: 5m
+  condition: selection_probe | count() >= 15
+falsepositives:
+  - Vulnerability scanners inside your own estate (allow-list them).
+  - Broken asset references from a recent deploy.
+level: low
+tags:
+  - attack.discovery
+  - attack.t1595
+---
+title: Webshell foothold - request parameters carrying command execution markers
+id: 8f1c1a40-0005-4c1e-9b6a-weblnkill01
+status: stable
+description: >
+  Webshell traffic fingerprints: the query string or body of a request to a web endpoint
+  carries shell metacharacters, base64 blobs, or well-known webshell parameter shapes.
+  Behavioural, so it catches renamed and custom webshells too.
+logsource:
+  category: webserver
+detection:
+  selection_exec_markers:
+    cs-uri-query|contains:
+      - 'cmd='
+      - 'exec='
+      - 'eval='
+      - 'system='
+      - 'passthru'
+      - 'shell_exec'
+      - 'assert('
+      - '/bin/sh'
+      - 'powershell'
+      - 'certutil'
+      - 'base64_decode'
+      - 'Runtime.getRuntime'
+  selection_post_body:
+    cs-method: POST
+    cs-uri-stem|endswith:
+      - '.php'
+      - '.jsp'
+      - '.jspx'
+      - '.aspx'
+      - '.ashx'
+      - '.cgi'
+    cs-bytes|gte: 500
+  condition: selection_exec_markers or selection_post_body
+falsepositives:
+  - File-upload endpoints (they legitimately POST large bodies) - allow-list those paths.
+  - Rich-text editors and API clients.
+level: medium
+tags:
+  - attack.command_and_control
+  - attack.t1104

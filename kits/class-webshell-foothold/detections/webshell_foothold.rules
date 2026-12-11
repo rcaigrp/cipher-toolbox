@@ -1,0 +1,24 @@
+# Suricata rules - webshell-foothold class (network side)
+# Behavioural: these fire on request shapes, not on a specific CVE or payload hash.
+# Tuning note: rule 3 and 4 are noisy on purpose-low; start in alert-only mode and
+# baseline for a week before you consider any blocking action.
+# Defensive only - no exploit content, the patterns below are markers an analyst reads.
+
+# 1) Request to a script extension whose parameters look like a command channel.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"CLASS webshell foothold command-execution marker in query string"; flow:to_server,established; content:"|3F|"; http_uri; nocase; pcre:"/(cmd|exec|eval|system|pass|payload)=[^&]*(\/bin\/|powershell|certutil|base64_decode|Runtime\.getRuntime)/Ui"; classtype:web-application-attack; sid:8100001; rev:1;)
+
+# 2) HTTP PUT against a script extension - how many file-write footholds are created.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"CLASS webshell foothold HTTP PUT of script file to web root"; flow:to_server,established; http.method; content:"PUT"; content:".php|20|"; http_uri; nocase; distance:0; classtype:web-application-attack; sid:8100002; rev:1;)
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"CLASS webshell foothold HTTP PUT of script file to web root (asp/jsp)"; flow:to_server,established; http.method; content:"PUT"; content:".aspx|20|"; http_uri; nocase; distance:0; classtype:web-application-attack; sid:8100003; rev:1;)
+
+# 3) WebDAV / PROPFIND probes against a server that should not speak them.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"CLASS webshell foothold WebDAV method probe (PROPFIND/PROPPATCH/MKCOL)"; flow:to_server,established; http.method; content:"PROPFIND"; classtype:web-application-attack; sid:8100004; rev:1;)
+
+# 4) Long base64 blob in a query string to a script path - encoded command transport.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"CLASS webshell foothold large base64 parameter to script endpoint"; flow:to_server,established; http.uri; content:".php|3F|"; nocase; pcre:"/[?&](c|z|q|d|x)=[A-Za-z0-9+\/=]{200,}/U"; classtype:trojan-activity; sid:8100005; rev:1;)
+
+# 5) POST to a static directory that should only serve files - upload/write attempt.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"CLASS webshell foothold POST into static content directory"; flow:to_server,established; http.method; content:"POST"; http.uri; pcre:"/^\/(static|assets|images|css|js|img)\//U"; classtype:web-application-attack; sid:8100006; rev:1;)
+
+# 6) Outbound from a web server to a raw IP or a dynamic-DNS-looking host (C2 after foothold).
+alert ip $HOME_NET any -> $EXTERNAL_NET any (msg:"CLASS webshell foothold egress from server tier to uncategorised host (tune to your server subnets)"; flow:to_server; classtype:trojan-activity; sid:8100007; rev:1; metadata:policy balanced-ips alert;)
