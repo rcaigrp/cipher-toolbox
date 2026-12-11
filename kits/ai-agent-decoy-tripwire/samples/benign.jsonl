@@ -1,0 +1,3 @@
+{"type":"decoy_file_access","decoy_id":"finance-honeypot-01","src_ip":"10.20.30.40","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) corporate-browser","ui_interaction":"active","hour":10,"note":"employee opened decoy file while looking for a shared drive; reviewed by IT"}
+{"type":"honeypot_endpoint_hit","path":"/api/v1/status","src_ip":"10.20.31.5","user_agent":"Mozilla/5.0 (X11; Linux) internal-monitoring","ui_interaction":"none","hour":9,"note":"internal uptime monitor polls decoy endpoint on schedule"}
+{"type":"canary_key_use","canary_id":"git-canary-03","src_ip":"10.20.32.10","user_agent":"curl/8.4.0","ui_interaction":"none","hour":14,"note":"known CI job triggered canary once; ticket CONF-4412 approved"}

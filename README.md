@@ -80,6 +80,7 @@ Detection rules, exposure checks, hunting notes and mitigations for threats it i
 Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 
 - [**AI Threat Lab — Agent Action Guard (pre-execution approval gate)**](kits/ai-agent-action-guard): Threat: AI agents executing tool calls (filesystem, shell, email, network) without a human gate.
+- [**AI Threat Lab — Agent Decoy Tripwire (mission-drift triage)**](kits/ai-agent-decoy-tripwire): Defenders' active-deception tooling (canary credentials, decoy files, fake cloud
 - [**ai-agent-spend-guard**](kits/ai-agent-spend-guard): **Threat:** AI agents (LLM-driven automation) run away — looping or retrying — and burn tokens/budget fast, with daily cloud alerts too slow.
 - [**AI agent-authored package supply-chain triage**](kits/ai-agent-supply-chain): Threat: AI agents (coding assistants, automation bots, MCP-connected agents) can publish or install packages with
 - [**AI Threat Lab — Agentic Offensive-Framework Triage**](kits/ai-agentic-offensive-triage): **Threat:** CISA (Nov 30, 2026) and FBI warnings of threat actors using LLM-driven "agentic offensive frameworks" (AOFs) — e.g.
