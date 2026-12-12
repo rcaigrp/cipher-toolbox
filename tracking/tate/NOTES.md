@@ -220,3 +220,103 @@ Third pass; clone updated to main 7c49e29d (was 2cdc678c at the last check-in). 
 - Repo log endpoint still needs admin (403); e2e failure detail unavailable.
 - No kernel/eBPF load possible in this container (unchanged); nothing here was tested
   against a live kernel or TPM.
+
+---
+
+### Check-in: Friday 2026-12-11 (evening, second pass)
+
+Covers 7c49e29d -> 5e5ac92d on main (23 commits, last push 2026-12-11T17:12Z) plus everything the
+GitHub API shows as of the fetch. The Dec 11 morning entry above stands for the earlier state.
+
+#### CI: green again, and the fix is visible
+
+- #562 (e2e failure at 7c49e29d) closed: bot comment says it passes again at 7c49e29d — i.e. a
+  rerun/infra flake, not a code fix. Same pattern for #567 (Build fails, passes at d9355af7) and
+  #565 (CI suite fails at 51d0e7aa, still failing at b622d386, passes at d9355af7).
+- The one substantive red window in between was fixed by borkmann's #568 "misc CI fixes for main"
+  (merged 16:11Z, 6 files +39/-20, no PR body). Combined with #566 (misc uprobe fixes) and #569
+  (misc follow-up fixes), the java-pqc-tls dependency churn from Dec 9-10 (Maven Central fetch
+  retries, Actions cache for the libraries, mirror fallback: 641156ee, 896de279, dbc7ac9f) looks
+  like what flapped CI, now settled.
+- BOARD item from the morning entry (main CI red) is resolved.
+
+#### Biggest functional change: boot restore hardening (borkmann)
+
+- 4468b64e "init: restore uprobe targets and policy labels from the root file system": before
+  this, the initrd opened uprobe target paths as-is, but the root is at /sysroot there, so *no
+  boot ever restored a upatch with a uprobe*. That is a large real-world bug (upatch+uprobe was
+  effectively unloadable across reboots) and the fix restores both uprobe binaries and policy
+  label paths from the root file system.
+- 6837b3fd "init: leave out a upatch whose uprobe target is gone or another build": after a
+  package upgrade replaces the probed binary, old behavior was all-or-nothing — init stopped with
+  the register unbound and every command (including unloading the stale upatch) refused; the only
+  way out was reinstalling the old package or re-provisioning. Now ENOENT/ENOTDIR/ESTALE/ERANGE
+  on the target makes init skip that upatch, remove its archive (so the eventlog doesn't hold a
+  load no boot applies), and boot goes on. Status reports it: unrestored/<name> dir in the private
+  bpffs, two xattrs with path+reason, BinariesCovered verdict "degraded", "N files run without
+  their upatch". Docs updated in the same commit (threat-model, boot-flow, init CLI reference,
+  read-status, etc.). This is the right fail-safe design; good example commit hygiene.
+- Supporting upatch work also landed: 4d84ee28/df6b6304 (split the uprobe target check, name the
+  target and what the check found), 2b15ebd7 (name a uprobe by its signed path in the location),
+  ca955642/336a4156 (docs on what evidence does and doesn't show about targets/labels),
+  4e88afc8 (status reports a file that runs without its upatch), c2284650 (status reports a tree
+  operation that did not complete).
+
+#### kernel-obs signed trees (Michi Mutsuzaki, isovalent)
+
+- #564 "kernel-obs: Publish a signed tree for each package" merged 11:41Z (51d0e7aa, 1 file
+  +32/-1 in .github/scripts/kernel-obs-in-lvh.sh). I read the diff: after `shirudo bpm push`, the
+  script now parses the pushed reference + sha256 digest (with strict format validation of the
+  hex digest) and publishes one signed tree per package, each a single add operation installing
+  that kernel-obs package. This extends the supply-chain story (see #559) to kernel-obs package
+  publication. Clean, small, well-guarded shell.
+
+#### Open PR of note: #570 enrollment automation (jrfastab)
+
+- #570 "enrollment: updates, fixes and tests for enrollment" — NEW today 21:35Z (after main's
+  last commit 17:12Z), open, clean vs main, 93 files +4,249/-178. Turns manual enrollment
+  (a series of shirudo attest/challenge/verify commands) into a systemd service (shirudo-enroll.service.in)
+  plus a pipe-composable chain: `shirudo attest --nonce | attest challenge | attest --challenge=- |
+  attest verify`. Big new code: util/enroll.c (416 lines), enroll.h, http.c/http.h, util/curl
+  additions, plus a 247-line new doc reference/formats/enroll.rst and threat-model updates
+  (+55/-7). This is the biggest single PR since java-pqc-tls; worth a careful review pass next
+  check-in, especially: how the enrollment service authenticates the activation server (TLS pinning?
+  what does it do with the challenge report?), what runs as what user, and whether the attest
+  evidence stays TPM-bound. The threat-model diff suggests the author thought about this.
+
+#### Closed since morning entry
+
+- #564 merged (see above); #557 rusting parity carry merged (the Rust port carried main through
+  2cdc678 — my open question about #557's parity claim is answered by the merge, though I still
+  haven't independently verified the carried hashes); #566, #568, #569 merged; #559 closed Dec 10.
+
+#### Still open / stale (unchanged, re-verified)
+
+- #563 (Azure Trusted Launch vTPM refuses RSA-3072 NV writer template, TPM_RC_VALUE): still open,
+  still 0 comments. My draft from the morning entry stands
+  (drafts/2026-12-11-issue-563-azure-tpm-preflight.md). Nobody has responded to it yet.
+- #362 (init kernel options preflight): active review thread — jinshu-layerd reviewed ca7d4bb7
+  today (A5/A9/A10 look right), author javierbits iterating. Moving.
+- #394/#395 (java-deserial, java-exec guards): open, 6 comments each, updated today.
+- #300 (app-sandbox denials), #310 (VM bundle rebuild): untouched since late November.
+
+#### kernel-cve manifest "gap" — RESOLVED, not a bug
+
+- Upgrades since the 31431 mitigations landed: the manifest lists only the three *detectors* by
+  design, and Documentation/upatches/learn/examples.rst (lines ~82-125) says so explicitly:
+  "The directory also holds a mitigation, which the manifest does not list:
+  cve-2026-31431-af-alg-block.bee ...". The docs even walk through why refusing AF_ALG sockets
+  is a blunt instrument. Good documentation; idea dropped from IDEAS.
+
+#### Verified externals
+
+- All four kernel-cve CVEs are real in NVD (checked with the cve tool): CVE-2025-71093 (e1000 OOB
+  in e1000_tbi_should_accept, CVSS 9.1), CVE-2026-31431 (crypto algif AEAD copy fail),
+  CVE-2026-31675 (sch_netem OOB), CVE-2026-63984 (ipv6 RPL hdrlen overflow).
+
+#### Watch next check-in
+
+- #570: first-pass review (auth/TLS handling in util/curl.c + enroll.c, threat-model diff).
+- #563: any maintainer response in 48h — if none, the pre-flight draft is ready to become a patch.
+- #362 review thread outcome.
+- (kernel-cve manifest question resolved this check-in — not a bug, see above.)

@@ -183,3 +183,19 @@
 - rusting/#557 parity — still open; today's mechanical check found 0/242 hashes named in
   rusting trailers but the pipeline is false-positive-prone, so no conclusion. Recheck
   when the rusting CI suite run (194252d5) finishes.
+
+## Added 2026-12-11 (evening check-in)
+
+- [x] **kernel-cve manifest completeness — CLOSED, not a bug (2026-12-11).** Verified:
+  manifest.json intentionally lists only the three detectors; the 31431 mitigation is documented
+  as deliberately unlisted in Documentation/upatches/learn/examples.rst. Dropped.
+- [ ] **Review #570 (enrollment automation, jrfastab).** Big open PR (93 files, +4.2k) merging
+  manual `shirudo attest` steps into a systemd service. A careful security review as an outside
+  contributor is valuable: TLS/auth of the activation server, privilege of the enroll service,
+  TPM binding of the evidence. Difficulty: medium-hard. First step: read util/curl.c diff and
+  the threat-model delta.
+- [x] **#563 Azure vTPM pre-flight (carried over).** Draft written
+  (drafts/2026-12-11-issue-563-azure-tpm-preflight.md); still no maintainer response. Would
+  become a patch once #563 gets a reply or Ryan decides to propose it directly.
+- [ ] **#362 (init kernel options) review support.** Active thread (reviewed Dec 11). An
+  independent check of ca7d4bb7 could help move it to merge. Easy-medium.
