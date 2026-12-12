@@ -30,6 +30,15 @@ def main() -> int:
         print(f"error: cannot read {args.file}: {exc}", file=sys.stderr)
         return 2
 
+    if not isinstance(entries, list):
+        print("error: JSON must be a list of entries", file=sys.stderr)
+        return 2
+    bad = [i for i, e in enumerate(entries) if not isinstance(e, dict)]
+    if bad:
+        print(f"error: entries must be objects; index(es) {bad[:5]} are "
+              f"{type(entries[bad[0]]).__name__}", file=sys.stderr)
+        return 2
+
     keep, quarantined = [], []
     for e in entries:
         findings = rule_scan(e)

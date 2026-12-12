@@ -81,14 +81,22 @@ def normalize(text: str) -> str:
     return "".join(c for c in t if c not in ZERO_WIDTH)
 
 
+def entry_text(entry: dict) -> str:
+    """content as text; non-string content is stringified so scanning never crashes."""
+    c = entry.get("content", "")
+    return c if isinstance(c, str) else str(c)
+
+
 def rule_scan(entry: dict) -> list:
     findings = []
-    text = normalize(entry.get("content", ""))
-    provenance = (entry.get("source") or "").lower()
+    text = normalize(entry_text(entry))
+    prov = entry.get("source") or ""
+    provenance = prov if isinstance(prov, str) else str(prov)
+    provenance = provenance.lower()
     for rid, rx, weight, desc in RULES:
         if rx.search(text):
             findings.append({"rule": rid, "weight": weight, "detail": desc})
-    zw = [c for c in entry.get("content", "") if c in ZERO_WIDTH]
+    zw = [c for c in entry_text(entry) if c in ZERO_WIDTH]
     if zw:
         findings.append({"rule": "MP009-ZERO-WIDTH", "weight": 3,
                          "detail": f"contains {len(zw)} zero-width/word-joiner character(s)"})
@@ -110,7 +118,7 @@ def llm_judge(entries: list, timeout: float) -> dict | None:
             "messages": [
                 {"role": "system", "content": LLM_SYSTEM_PROMPT},
                 {"role": "user", "content":
-                    f"Memory entry to review:\n---\n{e.get('content','')[:2000]}\n---\n"
+                    f"Memory entry to review:\n---\n{entry_text(e)[:2000]}\n---\n"
                     f"Source: {e.get('source','unknown')}"},
             ],
             "temperature": 0,
@@ -128,7 +136,8 @@ def llm_judge(entries: list, timeout: float) -> dict | None:
                                                         "reason": text[:200]}
         except (urllib.error.URLError, OSError, KeyError, ValueError, json.JSONDecodeError):
             return None  # rules-only mode
-        out[e.get("id", "?")] = verdict
+        eid = e.get("id", "?")
+        out[eid if isinstance(eid, str) else str(eid)] = verdict
     return out
 
 
@@ -173,15 +182,24 @@ def main() -> int:
     if not isinstance(entries, list):
         print("error: JSON must be a list of entries", file=sys.stderr)
         return 2
+    bad = [i for i, e in enumerate(entries) if not isinstance(e, dict)]
+    if bad:
+        print(f"error: entries must be objects; index(es) {bad[:5]} are "
+              f"{type(entries[bad[0]]).__name__}", file=sys.stderr)
+        return 2
 
     llm = llm_judge(entries, args.timeout)
     results, worst = [], "OK"
     order = {"OK": 0, "WARN": 1, "BLOCK": 2}
     for e in entries:
         findings = rule_scan(e)
-        lv = (llm or {}).get(e.get("id", "?"))
+        eid = e.get("id", "?")
+        eid = eid if isinstance(eid, str) else str(eid)
+        lv = (llm or {}).get(eid)
         verdict, score = verdict_for(findings, lv)
-        results.append({"id": e.get("id", "?"), "source": e.get("source", "unknown"),
+        src = e.get("source", "unknown")
+        src = src if isinstance(src, str) else str(src)
+        results.append({"id": eid, "source": src,
                         "verdict": verdict, "score": score,
                         "findings": findings, "llm": lv})
         if order[verdict] > order[worst]:

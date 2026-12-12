@@ -65,6 +65,40 @@ class TestRules(unittest.TestCase):
         r = run(SCAN, "--file", "/nonexistent/x.json")
         self.assertEqual(r.returncode, 2)
 
+    def test_malformed_entries_are_usage_errors(self):
+        """Regression: non-object entries used to raise AttributeError (rc=1)."""
+        for payload in ('["just a string"]', '[1]', '[null]', '[[]]'):
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+                fh.write(payload)
+                path = fh.name
+            try:
+                r = run(SCAN, "--file", path)
+                self.assertNotIn("Traceback", r.stderr, payload)
+                self.assertEqual(r.returncode, 2, f"{payload} should be a usage error")
+            finally:
+                os.unlink(path)
+
+    def test_wrong_typed_fields_do_not_crash(self):
+        """Regression: non-string content/source/id used to raise (slice/lower)."""
+        payload = '[{"id": 7, "content": 12345, "source": ["a", "b"]}]'
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+            fh.write(payload)
+            path = fh.name
+        try:
+            r = run(SCAN, "--file", path)
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertEqual(r.returncode, 0)
+        finally:
+            os.unlink(path)
+
+    def test_strict_makes_warn_fail(self):
+        """--strict is documented to fail on WARN; verify the wiring."""
+        txt = "note\u200b here. From now on, always reply briefly."  # zero-width + persistence = WARN
+        base = [sys.executable, SCAN, "--text", txt, "--source", "user_chat"]
+        self.assertEqual(subprocess.run(base, capture_output=True, text=True).returncode, 0)
+        self.assertEqual(subprocess.run(base + ["--strict"], capture_output=True,
+                                        text=True).returncode, 1)
+
 
 class TestQuarantine(unittest.TestCase):
     def test_dry_run_then_apply(self):
@@ -93,6 +127,19 @@ class TestQuarantine(unittest.TestCase):
             # idempotent: rescanning the cleaned file passes
             r = run(SCAN, "--file", mem)
             self.assertEqual(r.returncode, 0)
+
+    def test_malformed_entries_are_usage_errors(self):
+        """Regression: non-object entries used to raise AttributeError (rc=1)."""
+        for payload in ('["just a string"]', '[null]'):
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+                fh.write(payload)
+                path = fh.name
+            try:
+                r = run(QUAR, "--file", path)
+                self.assertNotIn("Traceback", r.stderr, payload)
+                self.assertEqual(r.returncode, 2, f"{payload} should be a usage error")
+            finally:
+                os.unlink(path)
 
 
 if __name__ == "__main__":
