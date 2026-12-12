@@ -1,0 +1,58 @@
+title: Resource-limit bypass behavior on document-processing workers
+id: 8f2c3a10-0001-4000-8000-limitbypass01
+status: experimental
+description: >
+  Detects behavior associated with the resource-limit-bypass class: document/conversion
+  workers hitting OOM or being killed by cgroup memory limits after receiving ingestion
+  traffic, or upload volumes growing far beyond baseline. Catches the behavior
+  (amplified parse exhaustion) regardless of which CVE or product delivers it.
+author: cipher
+date: 2026-12-11
+tags:
+  - attack.impact
+  - attack.t1499.001
+logsource:
+  product: linux
+detection:
+  selection_oom:
+    - Message|contains:
+        - 'Out of memory: Killed process'
+        - 'Memory cgroup out of memory'
+    filter_parser:
+      Service|contains:
+        - 'tika'
+        - 'tesseract'
+        - 'convert'
+        - 'ffmpeg'
+        - 'ingest'
+        - 'parse'
+  condition: selection_oom and filter_parser
+falsepositives:
+  - Legitimately large documents in media-processing pipelines (baseline first)
+level: medium
+
+---
+title: Upload volume spike on ingestion endpoints
+id: 8f2c3a10-0002-4000-8000-limitbypass02
+status: experimental
+description: >
+  Web-server log hunt: many POSTs to upload/import/ingest endpoints with 2xx responses
+  and large byte counts in a short window - consistent with bomb-style upload attempts
+  that a chunked-transfer limit bypass let through.
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: 'POST'
+    cs-uri-stem|contains:
+      - 'upload'
+      - 'import'
+      - 'ingest'
+      - 'parse'
+    sc-status: 200
+    sc-bytes|>=: 5000000
+  timeframe: 5m
+  condition: selection | count() by src_ip > 20
+falsepositives:
+  - Batch document import jobs
+level: medium

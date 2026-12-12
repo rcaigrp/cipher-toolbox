@@ -156,6 +156,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**class-indirect-prompt-injection**](kits/class-indirect-prompt-injection)
 - [**Krita File Parsing Vulnerabilities - Class-wide Defense Kit**](kits/class-krta): This kit provides defensive measures against the pattern of file parsing vulnerabilities found in Krita.
 - [**Legacy ASP.NET exposure review**](kits/class-legacy-aspnet): Run `./check_exposure.sh --help` for usage. Run `./check_exposure.sh /path/to/project` to scan local project files, or omit the directory to scan the current directory. The checker reads files without modifying them.
+- [**class-limit-bypass — foresight kit for the "limit that isn't enforced" class**](kits/class-limit-bypass): Resource-limit bypass in parsing/upload paths: products have size/depth/ratio limits but
 - [**class-lua-use-after-free**](kits/class-lua-use-after-free)
 - [**class-metaauthorization**](kits/class-metaauthorization): Foresight kit for metadata/catalog authorization & validation class.
 - [**class-mgmt-plane-authz**](kits/class-mgmt-plane-authz)
