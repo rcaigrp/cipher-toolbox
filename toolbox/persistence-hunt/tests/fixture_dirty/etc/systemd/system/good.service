@@ -1,0 +1,4 @@
+[Unit]
+Description=ok
+[Service]
+ExecStart=/usr/local/bin/good.sh

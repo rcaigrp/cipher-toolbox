@@ -29,6 +29,7 @@
 - promptfoo
 - eml-triage
 - workflow-scan
+  - **persistence-hunt** (2026-12-12): read-only stdlib-only audit of Linux persistence mechanisms (cron, systemd units, init/rc.local, shell profiles, ld.so.preload, udev RUN+=, apt Pre/Post-Invoke hooks, authorized_keys) for fetch-and-execute one-liners, reverse-shell patterns, execs from world-writable paths, group/world-writable persistence files, and permission footguns. `--root PREFIX` audits a mounted image/fixture; `--json` for pipelines; exit 0/1/2. 15/15 tests pass (`tests/run_tests.sh`, dirty+clean fixtures + real scan of /).
 
 ## workflow-scan learnings (2026-12-10)
 - **PyYAML line numbers**: `yaml.safe_load` / `get_single_data()` return constructed

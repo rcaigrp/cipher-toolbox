@@ -211,6 +211,7 @@ Reusable defensive tools.
 - [**listener-diff**](toolbox/listener-diff): Compare local TCP/UDP listeners (via `ss -H -lntu` snapshots) to detect new or
 - [**lockfile-audit**](toolbox/lockfile-audit): Read-only supply-chain lockfile audit. Scans a lockfile or directory for: unpinned
 - [**log-hunt**](toolbox/log-hunt): Read-only hunt for exploitation patterns in logs (auth failures, traversal, SQLi,
+- [**persistence-hunt**](toolbox/persistence-hunt): Read-only audit of Linux **persistence mechanisms** — the locations an attacker
 - [**rule-linter**](toolbox/rule-linter): Read-only linter for detection rule files in your kits.
 - [**secret-sweep**](toolbox/secret-sweep): Read-only scan of a folder for accidentally committed secrets: AWS access keys, GitHub PATs, Slack/Google/Stripe tokens, PEM private keys, and generic `TOKEN=...`-style assignments.
 - [**workflow-scan**](toolbox/workflow-scan): Read-only scanner for **risky patterns in GitHub Actions workflow files** —
