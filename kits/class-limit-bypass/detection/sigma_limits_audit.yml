@@ -15,9 +15,9 @@ logsource:
   product: linux
 detection:
   selection_oom:
-    - Message|contains:
-        - 'Out of memory: Killed process'
-        - 'Memory cgroup out of memory'
+    Message|contains:
+      - 'Out of memory: Killed process'
+      - 'Memory cgroup out of memory'
     filter_parser:
       Service|contains:
         - 'tika'

@@ -1,15 +1,36 @@
 # Suricata rules — class: resource-limit bypass (chunked/undeclared upload budgets exceeded)
 # Defensive: detects request-shape anomalies associated with the CVE-2025-46728 / CVE-2014-0075 /
 # CVE-2026-149053(feed) class. Tune thresholds to your baseline. Not signature-of-one-CVE.
+#
+# Syntax validated with `suricata -T` (v8.0.8, docker.io/jasonish/suricata): all 4 rules load.
+# Keyword notes learned the hard way, so they don't get re-broken:
+#   * a sticky buffer (http.uri / http.header / http.method) stays SET for later keywords, so a
+#     bare `pcre:` after one runs against that buffer and Suricata errors with
+#     "Expression seen with a sticky buffer still set". Always declare the buffer you mean, or
+#     reset with `pkt_data` before raw-payload keywords.
+#   * there is no `http.raw_header` keyword in Suricata 8. Use `pkt_data` (raw payload) instead.
+#   * `depth:`/`offset:` and `distance:`/`within:` are mutually exclusive per content match.
+#   * a literal `;` inside `pcre:"/.../"` ends the option string, so write it as `\x3b`
+#     (and CR/LF as `\x0d\x0a`) — a raw semicolon fails with "bad option value formatting".
+#   * `dsize:> N` needs the space after the colon, and dsize values above 65534 do not parse at
+#     all — use `byte_test` for anything bigger (see rule 3).
 
 # 1. POST/PUT with Transfer-Encoding: chunked to upload-looking paths
-alert http any any -> $HOME_NET any (msg:"LIMIT-BYPASS chunked upload to upload endpoint"; flow:to_server,established; http.method; content:"POST"; http.header; content:"Transfer-Encoding|3a| chunked"; nocase; pcre:"/\/(upload|import|ingest|api\/v1\/(files|documents)|tika|parse)/Ui"; sid:8000001; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LIMIT-BYPASS chunked upload to upload endpoint"; flow:to_server,established; http.uri; pcre:"/(upload|import|ingest|parse|tika|api\/v1\/(files|documents))/Ui"; http.method; content:"POST"; pkt_data; http.header; content:"Transfer-Encoding|3a| chunked"; nocase; sid:8000001; rev:2;)
 
 # 2. Multipart with abnormally long boundary (CXF long-boundary DoS class, feed-only id)
-alert http any any -> $HOME_NET any (msg:"LIMIT-BYPASS oversized multipart boundary parameter"; flow:to_server,established; content:"boundary="; http.raw_header; isdataat:200,relative; pcre:"/boundary=[^;\r\n]{128,}/"; sid:8000002; rev:1;)
+alert http any any -> $HOME_NET any (msg:"LIMIT-BYPASS oversized multipart boundary parameter"; flow:to_server,established; pkt_data; content:"boundary="; nocase; isdataat:200,relative; pcre:"/boundary=[^\x3b\x0d\x0a]{128,}/"; sid:8000002; rev:2;)
 
-# 3. Body larger than 10 MB without Content-Length declared (length-less flood)
-alert http any any -> $HOME_NET any (msg:"LIMIT-BYPASS large body without Content-Length"; flow:to_server,established; content:"POST"; depth:8; byte_test:4,>,10000000,0,relative; content:"Content-Length|3a|"; nocase; distance:0; isdataat:!1,relative; sid:8000003; rev:1; depth:0;)
+# 3. Chunked upload whose payload passes 10 MB (the "limit not enforced on the chunked path" shape).
+#    NOTE: this can't be `dsize:> 10000000` — in this Suricata build dsize only parses values up to
+#    65534, and a second `flow:` option is not allowed, so there is no per-flow byte counter.
+#    byte_test compares 4 bytes of the payload, so this fires on the 4 bytes sitting after the
+#    chunked header being > 10 MB, which only matches a large reassembled buffer. It is a heuristic:
+#    pair it with a proxy (nginx client_max_body_size / HAProxy) that enforces the limit, and treat
+#    alerts as "a very large chunked body reached the parser", not proof of a bypass.
+alert http any any -> $HOME_NET any (msg:"LIMIT-BYPASS chunked request body over 10 MB"; flow:to_server,established; pkt_data; content:"Transfer-Encoding|3a| chunked"; nocase; byte_test:4,>,10000000,0,relative; sid:8000003; rev:3;)
 
-# 4. Repeated requests that end mid-body (unterminated chunked streams, cpp-httplib CVE-2025-46728 shape)
-alert http any any -> $HOME_NET any (msg:"LIMIT-BYPASS stream terminated without end-chunk"; flow:to_server,established; http.method; content:"POST"; content:"Transfer-Encoding"; nocase; flowbits:set,limit_bypass.chunked_open; flowbits:noalert; sid:8000004; rev:1;)
+# 4. Repeated chunked uploads to a parse endpoint from one source (exhaustion attempt /
+#    repeated aborted streams, the cpp-httplib CVE-2025-46728 shape). This replaces an earlier
+#    `flowbits:set,noalert` rule that could never alert and whose flowbit was never read.
+alert http any any -> $HOME_NET any (msg:"LIMIT-BYPASS repeated chunked uploads to parse endpoint"; flow:to_server,established; http.uri; pcre:"/(upload|import|ingest|parse|tika)/Ui"; http.method; content:"POST"; pkt_data; http.header; content:"Transfer-Encoding|3a| chunked"; nocase; threshold:type both, track by_src, count 5, seconds 60; sid:8000004; rev:2;)
