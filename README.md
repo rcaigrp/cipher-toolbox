@@ -132,6 +132,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 
 Zero-day / negative-day thinking: where the next bug of a known class is likely, and how to find or block it before it has a CVE.
 
+- [**kit: class-account-linking**](kits/class-account-linking): Defence kit for the **identity-account-linking & verification flaw** class: products that merge
 - [**class-agent-kit-supply-chain**](kits/class-agent-kit-supply-chain): Read-only check: `python3 check_kits.py <dir>` flags agent/plugin/MCP manifests with credential-like keys, remote URLs, or auto-load/update flags. Tested on own computer; sample output in session.
 - [**Class: Autonomous AI-agent intrusions**](kits/class-ai-agent-attack): Read-only self-check for the class described in FORESIGHT.md and detections.md.
 - [**class-ai-agent-cred-guessing**](kits/class-ai-agent-cred-guessing): Class: password/credential guessing against machine and AI-agent accounts.
