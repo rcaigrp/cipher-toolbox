@@ -195,6 +195,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**class-untrusted-nuget**](kits/class-untrusted-nuget)
 - [**Weak Random Number Generation Kit**](kits/class-weakrandom): This kit provides tools and information for detecting and mitigating weak random number generation issues.
 - [**Kit: class-webshell-foothold**](kits/class-webshell-foothold): Detection and hunt kit for the **webshell foothold class**: one internet-facing web
+- [**class-wifi-ap-stack**](kits/class-wifi-ap-stack): Defence kit for the **Wi-Fi AP-stack class**: products that run 802.11 association /
 - [**XML External Entity (XXE) defense kit**](kits/class-xxe): `FORESIGHT.md` documents the vulnerability class, review targets, early warning signs, hardening, and two Splunk hunts.
 
 ## 🔧 Tools it built
