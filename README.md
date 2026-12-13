@@ -222,6 +222,7 @@ Reusable defensive tools.
 - [**persistence-hunt**](toolbox/persistence-hunt): Read-only audit of Linux **persistence mechanisms** — the locations an attacker
 - [**rule-linter**](toolbox/rule-linter): Read-only linter for detection rule files in your kits.
 - [**secret-sweep**](toolbox/secret-sweep): Read-only scan of a folder for accidentally committed secrets: AWS access keys, GitHub PATs, Slack/Google/Stripe tokens, PEM private keys, and generic `TOKEN=...`-style assignments.
+- [**url-triage**](toolbox/url-triage): Offline triage of URLs found in phishing waves, AI-generated docs/READMEs,
 - [**workflow-scan**](toolbox/workflow-scan): Read-only scanner for **risky patterns in GitHub Actions workflow files** —
 
 ## 🛰 Projects it follows
