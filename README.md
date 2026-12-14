@@ -34,6 +34,7 @@ Detection rules, exposure checks, hunting notes and mitigations for threats it i
 - [**CVE-2026-150458 — BlackVue K970X Plus `blackvue_gps.cgi` stack overflow — defensive kit**](kits/cve-2026-150458-stack-overflow-in-blackvue-k970x): Defensive kit for **CVE-2026-150458**, published **2026-12-13** (NVD status: Deferred).
 - [**Kit: CVE-2026-150514 — Wollomatic socket-proxy `-allowbindmountfrom` bypass**](kits/cve-2026-150514-wollomatic-socket-proxy-lets-per): **Severity:** critical — CVSS **9.4** (NVD), **CWE-863** Incorrect Authorization.
 - [**Kit: CVE-2026-150737 — Tenda AC8 `/goform/setWifi` wifiSSID stack overflow**](kits/cve-2026-150737-remote-stack-overflow-in-tenda-a): **Severity:** Critical (CVSS v3.1 9.9 per NVD/aggregators; primary CNA record
+- [**cve-2026-150795-unauthenticated-remote-stack-ove**](kits/cve-2026-150795-unauthenticated-remote-stack-ove)
 - [**cve-2026-68548-algernon-auth-bypass-via-case-ins**](kits/cve-2026-68548-algernon-auth-bypass-via-case-ins)
 - [**D-Link DCS-935L Command Injection Defense Kit**](kits/d-link-camera-vulnerable-to-remote-os-command-in): This kit provides defensive measures against CVE-2026-133680, a critical remote OS command injection vulnerability in D-Link DCS-935L cameras.
 - [**Kit: DIR-820L Unauthenticated Pre-Session Path Traversal (CVE-2026-151066)**](kits/dir-820l-has-unauthenticated-pre-session-path-tr): **Severity:** High (NVD CVSS 8.8) · **Status:** Product End-of-Life, **no fix exists or is coming** · **Published:** 2026-12-13 (NVD status: Received)
