@@ -123,6 +123,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**AI Prompt Injection Detection Kit**](kits/ai-prompt-injection): **Prompt injection** occurs when user inputs are crafted to manipulate an LLM's behavior, potentially bypassing safety constraints or causing unintended actions.
 - [**AI RAG Poisoning / Knowledge-Base Integrity Triage**](kits/ai-rag-poisoning): RAG poisoning: an attacker (or compromised upstream source) injects fabricated or deceptive documents into a retrieval/knowledge base.
 - [**AI-driven Recon Exposure Triage**](kits/ai-recon-exposure): This tool helps teams assess their exposure to **AI-driven reconnaissance attacks** — where attackers use LLMs or other AI systems to automatically scan and profile public-facing assets for vulnerabilities.
+- [**ai-scam-convo-triage**](kits/ai-scam-convo-triage): Triage chat transcripts for **AI-assisted romance / investment scams**
 - [**AI Senior Officials Impersonation Triage**](kits/ai-senior-officials-impersonation): This tool uses rule-based text analysis to identify wording patterns commonly associated with impersonation scams targeting senior officials. It helps triage messages for further human review.
 - [**ai-slopsquat-guard — slopsquatting / halluSquatting detector for AI-generated output**](kits/ai-slopsquat-guard): Attackers exploit the fact that LLM coding agents **confidently hallucinate
 - [**ai-social-engineering**](kits/ai-social-engineering)
