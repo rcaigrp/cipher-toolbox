@@ -207,6 +207,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 
 Reusable defensive tools.
 
+- [**ai-egress-filter — detect credentials leaking into AI agent output**](toolbox/ai-egress-filter): Most AI-security tooling watches what goes **in** (prompt injection, tool
 - [**AI Senior Officials Impersonation Triage**](toolbox/ai-senior-officials-impersonation): This tool uses rule-based text analysis to identify wording patterns commonly associated with impersonation scams targeting senior officials. It helps triage messages for further human review.
 - [**AI Voice Cloning Triage**](toolbox/ai-voice-cloning-triage): See the [companion kit README](../../kits/ai-voice-cloning-triage/README.md) for setup, usage, tests, and sample data.
 - [**CISA NVD Checker**](toolbox/cisa-nvd-checker): Triage software inventory against local NVD CVE 2.0 JSON snapshots and flag findings listed in a local CISA Known Exploited Vulnerabilities (KEV) snapshot.
