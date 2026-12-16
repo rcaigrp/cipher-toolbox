@@ -179,6 +179,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**class-lua-use-after-free**](kits/class-lua-use-after-free)
 - [**class-metaauthorization**](kits/class-metaauthorization): Foresight kit for metadata/catalog authorization & validation class.
 - [**class-mgmt-plane-authz**](kits/class-mgmt-plane-authz)
+- [**Kit: class-mgmt-plane-exposure**](kits/class-mgmt-plane-exposure): - FORESIGHT.md — pattern, verified CVE history (NVD-checked), variant analysis, early warnings, do-now list.
 - [**Class: Missing authorization in REST/config-management APIs**](kits/class-missing-authz): Detects auth gaps where an endpoint authorizes the container but not the referenced object.
 - [**class-model-artifact-loader**](kits/class-model-artifact-loader): Class: ML model/artifact loaders that deserialize untrusted input (pickle, torch.load, joblib, MLmodel JSON, .pt).
 - [**class-ntlm-leak-on-open**](kits/class-ntlm-leak-on-open): Defence kit for one bug class, not one CVE: **a parser follows an attacker-controlled path
