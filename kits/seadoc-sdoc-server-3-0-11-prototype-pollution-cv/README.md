@@ -87,10 +87,23 @@ be closed manually in Seafile admin/API — the script prints the exact steps.
 
 ## Test files
 
-`tests/` contains fake sample log lines and a synthetic "polluted" text file
-with detection-marker strings (no exploit code, no real credentials) used to
-verify the YARA rule, grep/jq hunts and the scripts end-to-end on the lab
-machine.
+`tests/` contains fake sample log lines, a synthetic "polluted" text file,
+and a synthetic socket.io request JSONL sample (all with detection-marker
+strings only — no exploit code, no real credentials) used to verify the
+Sigma rules, the YARA markers, the grep/jq hunts and the scripts end-to-end
+on the lab machine:
+
+- `tests/sample_sdoc_server.log` — fake sdoc-server log lines: polluted
+  `update-document` attempts plus the post-patch vendor rejection line.
+- `tests/sample_requests.jsonl` — fake socket.io request records (JSONL):
+  three with polluted slate paths (`__proto__`, `constructor`, `prototype`)
+  and one benign integer-path record.
+- `tests/polluted_sample.txt` — synthetic captured request bodies + the
+  rejection line, for the YARA rule and grep hunts.
+
+Run `python3 tests/validate_rules.py` to re-run all of this: it checks every
+Sigma rule's structure and evaluates each rule against the sample files above
+(no sigma/yara backend plugins needed). Exits 0 when everything passes.
 
 ## Status / unknowns (as of 2026-12-24)
 
