@@ -1,0 +1,8 @@
+{
+  "model_type": "bert",
+  "auto_map": {
+    "AutoConfig": "myrepo--configuration_my.BertConfig"
+  },
+  "trust_remote_code": true,
+  "download_mirror": "http://10.0.0.5/internal/models/mirror"
+}

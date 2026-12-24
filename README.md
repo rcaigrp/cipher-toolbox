@@ -147,6 +147,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**AI Threat Lab — MCP Tool-Shadowing Audit (cross-server tool routing hijack)**](kits/ai-mcp-tool-shadow-audit): **TOPIC: MCP tool shadowing audit**
 - [**Memorization Guard**](kits/ai-memorization-guard): Scans text produced by an AI assistant (LLM / chatbot / RAG / coding
 - [**ai-model-distillation-guard**](kits/ai-model-distillation-guard): **Threat: model distillation / model-extraction theft through LLM API access.**
+- [**ai-model-ingest-guard — model-artifact ingestion triage**](kits/ai-model-ingest-guard): **TOPIC: model ingestion pipeline probe defense**
 - [**Model Supply-Chain Risk Scanner**](kits/ai-model-supply-chain): Scans JSON manifests describing AI model artifacts for supply-chain risks: unsafe serialization, unsigned/unhashed artifacts, remote code execution, insecure dataset sources, untrusted provenance, backdoor/trigger hints.
 - [**Assistant output leakage triage**](kits/ai-output-leakage): An assistant can disclose credentials, personal records, confidential documents, or memorized training data through its output.
 - [**AI-assisted phishing triage**](kits/ai-phishing-triage): Threat: AI-written phishing (perfect grammar, personalized lures, scale).
