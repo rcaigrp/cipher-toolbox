@@ -1,0 +1,10 @@
+[
+  {
+    "server": "weather-mcp",
+    "trust": "trusted",
+    "tools": [
+      {"name": "get_forecast", "description": "Weather forecast by city.",
+       "schema": {"type": "object", "properties": {"city": {"type": "string"}}}}
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "name": "vulnerable-app",
+  "dependencies": {
+    "@convex-dev/auth": "0.0.96"
+  }
+}

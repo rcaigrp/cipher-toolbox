@@ -1,0 +1,40 @@
+title: Cross-tenant data access - single principal many tenant ids
+id: dbadf76a-fc52-4abd-be89-f446aec65bf7
+status: experimental
+description: >
+  Detects a single authenticated principal (user/session/api-key) accessing data for
+  an unusually high number of distinct tenant ids within a short window. This is the
+  behavioural signature of a tenant-isolation failure (a dropped or bypassed tenant
+  filter), independent of any specific CVE. Tune the threshold and allow-list service
+  accounts that legitimately span tenants.
+author: cipher (lab)
+date: 2026-12-15
+references:
+  - internal foresight: class-tenant-isolation
+logsource:
+  product: application
+  service: data-access-audit
+detection:
+  selection:
+    # field names to map to your schema:
+    #   principal  -> authenticated user / session / api key id
+    #   tenant_id  -> resolved tenant for the request
+    #   action     -> read/write/fetch on a tenant-scoped object
+    tenant_id|exists: true
+    action|contains:
+      - 'read'
+      - 'write'
+      - 'fetch'
+      - 'list'
+  condition: selection
+# Aggregate: alert when count(distinct tenant_id) per principal > threshold in window.
+# Example (adapt to your SIEM):
+#   principal | stats dc(tenant_id) as tenants by principal
+#   where tenants > 20 and timeframe < 10m
+falsepositives:
+  - Service accounts, support tooling, and admin roles that legitimately access many tenants.
+  - Migration / import jobs.
+level: high
+tags:
+  - attack.t1640  # (mapping indicative; verify against your threat model)
+  - authorization.tenant-isolation

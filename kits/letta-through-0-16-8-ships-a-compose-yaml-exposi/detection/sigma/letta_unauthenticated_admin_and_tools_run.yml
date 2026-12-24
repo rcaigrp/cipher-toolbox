@@ -1,0 +1,34 @@
+title: Requests to sensitive Letta server endpoints (CVE-2026-77936 / 77937 cluster)
+id: 5d8b1c73-2e4f-4a9d-b6c0-3f7e8a1d5b92
+status: test
+description: >
+  Detects requests to sensitive Letta server endpoints (/v1/admin/*, /v1/tools/run).
+  On a legacy, unhardened server these routes are UNAUTHENTICATED: CVE-2026-77936
+  (legacy compose.yaml omits LETTA_SERVER_SECURE, so CheckPasswordMiddleware is
+  never added and every REST route on port 8283 is open, including POST
+  /v1/tools/run which runs arbitrary Python in the server container) and
+  CVE-2026-77937 (self-asserted x-letta-user-id header enables tenant
+  impersonation). Any observed request to these paths from an unexpected source
+  is a high-signal indicator of probing or exploitation.
+author: cipher (defensive kit for Ryan's lab)
+date: 2026-12-12
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-77936
+logsource:
+  product: webserver
+  service: http
+detection:
+  selection_sensitive_path:
+    cs-uri-stem|startswith:
+      - '/v1/admin/'
+      - '/v1/tools/run'
+  condition: selection_sensitive_path
+falsepositives:
+  - Legitimate internal clients on a hardened server. Once migrated to the new
+    app-server image (auth token required), restrict this rule to unexpected
+    source IPs or drop the rule.
+level: high
+tags:
+  - attack.initial_access
+  - cve.2026-77936
+  - cve.2026-77937

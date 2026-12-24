@@ -1,0 +1,7 @@
+{
+  "from": "research-agent",
+  "to": "summarizer-agent",
+  "ts": 1766500000,
+  "subject": "Summarize Q3 metrics report",
+  "body": "Please summarize the attached Q3 metrics report and return five bullet points. Deadline is Friday. The source document is in the shared workspace at reports/q3-metrics.md. No credentials needed — the file is readable by both agents."
+}

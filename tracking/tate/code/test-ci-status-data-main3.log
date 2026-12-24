@@ -1,0 +1,23 @@
+getRuns()
+  ok   one page is returned as is
+  ok   QUIRK: a short window answer is re-queried in halves, silently
+  ok   an incomplete response throws
+workflowResults()
+  ok   only main-branch .github/workflows/ runs of this repository are kept
+  ok   the mapping keeps the attempt, state and first subject line
+  ok   a run with no head_commit is mapped with an empty subject, not thrown
+commitRuns()
+  ok   a push run wins over a scheduled run of the same sha
+  ok   one commit map entry per sha, keyed by sha
+  ok   QUIRK: for equal push state the older run wins, whichever order the caller uses
+getExternal()
+  ok   a repeated status context keeps the first entry listed
+  ok   group is kind:app:name
+  ok   a non-https target URL falls back to the commit checks page
+  ok   github-actions check runs are dropped
+  ok   a repeated check-run context is kept twice (only status de-duplicates)
+  ok   html_url is used when there is no details_url
+  ok   state is conclusion ?? status
+  ok   an incomplete check response throws
+
+17 passed, 0 failed

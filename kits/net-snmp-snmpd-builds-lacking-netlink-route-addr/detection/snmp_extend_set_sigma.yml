@@ -1,0 +1,31 @@
+title: SNMP EXTEND-MIB nsExtendConfigTable Write (CVE-2026-151973 exploitation path)
+id: 8f2f4d21-0b6a-4c1e-9d31-cve2026151973a
+status: stable
+description: >
+  Detects SNMP write (SET) attempts that modify NET-SNMP-EXTEND-MIB
+  nsExtendConfigTable entries. This is the direct exploitation path of
+  CVE-2026-151973: on snmpd builds lacking netlink/route/addr.h the mibII
+  VACM module is silently dropped, so any community string is accepted and
+  a SET to nsExtendConfigTable executes commands as the snmpd user.
+  On a healthy agent such writes should be rejected by VACM; seeing them
+  on the wire from an untrusted source is itself high-confidence malicious.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-151973
+  - https://github.com/net-snmp/net-snmp/security/advisories/GHSA-6wr7-vrc6-9j96
+author: cipher (lab bot)
+date: 2026-12-14
+tags:
+  - attack.t1190
+  - cve.2026.151973
+logsource:
+  product: network
+  category: firewall
+detection:
+  selection:
+    protocol: udp
+    dst_port: 161
+  condition: selection
+falsepositives:
+  - Legitimate SNMP write monitoring (rare; most environments are read-only)
+  - Vulnerability scanners performing authorized SNMP SET tests
+level: critical

@@ -1,0 +1,21 @@
+# DrayTek Vigor2960 mainfunction.cgi command-injection network detection.
+# CVE-2026-155181 / CVE-2026-155182 / CVE-2026-155183
+# Defensive detection only. No exploit content. Target the class: shell
+# metacharacters / command-substitution syntax in CGI query strings on the
+# router admin endpoint, not only the three literal field names.
+# Validate with:  suricata -T -c /etc/suricata/suricata.yaml
+
+# --- Raw URI content match: mainfunction.cgi carrying a vulnerable handler ---
+alert http any any -> $HOME_NET any (msg:"DrayTek Vigor2960 mainfunction.cgi apmupload handler access (CVE-2026-155181)"; flow:to_server,established; content:"/cgi-bin/mainfunction.cgi"; http_uri; content:"apmupload"; http_uri; nocase; classtype:attempted-admin; sid:2960001; rev:1;)
+alert http any any -> $HOME_NET any (msg:"DrayTek Vigor2960 mainfunction.cgi cvmupload handler access (CVE-2026-155182)"; flow:to_server,established; content:"/cgi-bin/mainfunction.cgi"; http_uri; content:"cvmupload"; http_uri; nocase; classtype:attempted-admin; sid:2960002; rev:1;)
+alert http any any -> $HOME_NET any (msg:"DrayTek Vigor2960 mainfunction.cgi mac_addr/toswitch handler access (CVE-2026-155183)"; flow:to_server,established; content:"/cgi-bin/mainfunction.cgi"; http_uri; pcre:"/(mac_addr|toswitch)/Ui"; classtype:attempted-admin; sid:2960003; rev:1;)
+
+# --- Class-level: command-substitution syntax in the CGI query on the admin endpoint ---
+alert http any any -> $HOME_NET any (msg:"DrayTek Vigor2960 mainfunction.cgi command substitution in query (injection class)"; flow:to_server,established; content:"/cgi-bin/mainfunction.cgi"; http_uri; pcre:"/(%24%28|%24%7b|%24\(|\$\(|%0a|%3b|%7c|%26%26|`|&&|\|\|)/Ui"; classtype:attempted-admin; sid:2960004; rev:1;)
+
+# --- Unauthenticated auth-bypass sibling (DRV2960-0002, no CVE) - hidden APM upload path ---
+# The vendor declined to fix this in firmware; detect access to the APM upload
+# endpoint from outside the management network as an early signal. Scoped to the
+# hidden '/apmupload' path (not the CGI query param) so it stays distinct
+# from sid:2960001, which matches the mainfunction.cgi handler.
+alert http any any -> $HOME_NET any (msg:"DrayTek Vigor2960 APM upload path access - unauthenticated bypass sibling (DRV2960-0002, unpatched)"; flow:to_server,established; content:"/apmupload"; http_uri; nocase; classtype:attempted-admin; sid:2960005; rev:1;)

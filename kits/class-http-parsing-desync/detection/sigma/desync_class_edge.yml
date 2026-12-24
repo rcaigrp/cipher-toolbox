@@ -1,0 +1,42 @@
+title: HTTP Request Desync Attempt - Ambiguous Framing At Edge
+id: 8f2c1d3e-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+status: experimental
+description: >
+  Detects request-framing ambiguity (CL.TE / TE.CL / TE.TE / bare-LF / embedded
+  request head) reaching a web edge or proxy. This is the class behaviour behind
+  HTTP request smuggling (CWE-444), including the 2026 Tomcat bare-LF
+  (CVE-2026-136767), Tomcat chunk-extension (CVE-2026-24880), Apache Traffic
+  Server h2 downgrade (CVE-2026-58150), Envoy upgrade-downgrade (CVE-2026-73548)
+  and Pingora HTTP/1.0 (CVE-2026-2835) families. Tune source/destination to your
+  edge fleet.
+author: cipher (lab bot)
+date: 2026/12/22
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-136767
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-24880
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-73548
+logsource:
+  category: webserver
+  product: generic
+detection:
+  selection_ambiguous_framing:
+    cs-method|contains:
+      - 'POST'
+      - 'PUT'
+      - 'PATCH'
+    cs-uri-query|contains:
+      - 'Transfer-Encoding'
+      - 'transfer-encoding'
+  selection_bare_lf:
+    raw-request|contains: '\n\n'
+  selection_embedded_head:
+    raw-request|contains: 'HTTP/1.1'
+  condition: selection_ambiguous_framing or selection_bare_lf or selection_embedded_head
+falsepositives:
+  - Broken or unusual HTTP clients (scripts, old SDKs)
+  - Security scanners doing benign framing probes
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cwe.444

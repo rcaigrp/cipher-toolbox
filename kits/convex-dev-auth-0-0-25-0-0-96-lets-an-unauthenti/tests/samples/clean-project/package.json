@@ -1,0 +1,6 @@
+{
+  "name": "clean-app",
+  "dependencies": {
+    "@convex-dev/auth": "^0.0.100"
+  }
+}

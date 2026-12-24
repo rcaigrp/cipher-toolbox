@@ -1,0 +1,11 @@
+stages:
+  - build
+
+# no include: block — if this file is loaded from an external project, that
+# project controls this pipeline
+build:
+  stage: build
+  script:
+    - make build
+  variables:
+    DEPLOY_TOKEN: $CHANGE_ME_PLACEHOLDER

@@ -1,0 +1,37 @@
+diff --git a/.github/scripts/check-spdx.sh b/.github/scripts/check-spdx.sh
+index 5d3b05082..9e2008cf4 100755
+--- a/.github/scripts/check-spdx.sh
++++ b/.github/scripts/check-spdx.sh
+@@ -36,6 +36,23 @@ report() {
+ 	printf '%s: %s\n' "$1" "$2" >&2
+ }
+ 
++# The path of a file as the checkout's SPDX rules name it: relative to
++# the checkout root. macOS has no realpath, and the --relative-to option
++# is a GNU extension the base image of a runner does not have to carry,
++# so the relative path is spelled out: drop the leading ./ and any number
++# of ../ from the directory. A path that would leave the checkout keeps
++# its ../, which no tracked file matches, so nothing is checked twice.
++relpath() {
++	p=${1#./}
++	while [ "${p#./}" != "$p" ]; do
++		p=${p#./}
++	done
++	while [ "${p#../}" != "$p" ]; do
++		p=${p#../}
++	done
++	printf '%s\n' "$p"
++}
++
+ # The kernel's coding-style.rst is carried verbatim and vmlinux.h is
+ # generated from BTF.
+ excluded() {
+@@ -241,7 +258,7 @@ while [ -s "$work/bpf.pending" ]; do
+ 		for inc in $(sed -n 's/^[[:space:]]*#[[:space:]]*include[[:space:]]*"\([^"]*\)".*/\1/p' "$f"); do
+ 			for dir in "$(dirname "$f")" bpf/lib; do
+ 				[ -f "$dir/$inc" ] || continue
+-				cand=$(realpath --relative-to=. "$dir/$inc")
++				cand=$(relpath "$dir/$inc")
+ 				if grep -qxF "$cand" "$work/files"; then
+ 					printf '%s\t%s\n' "$cand" "$f" >>"$work/bpf.next"
+ 				fi

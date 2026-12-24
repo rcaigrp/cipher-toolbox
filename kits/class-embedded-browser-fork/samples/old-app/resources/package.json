@@ -1,0 +1,7 @@
+{
+  "name": "sample-old-electron-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "electron": "^28.0.0"
+  }
+}

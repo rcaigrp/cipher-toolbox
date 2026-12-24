@@ -1,0 +1,50 @@
+# Class-wide detections: concurrency / TOCTOU race behaviour
+# CWE-362 (concurrent execution using shared resource with improper sync),
+# CWE-367 (TOCTOU), CWE-363 (TOCTOU symlink), CWE-590 (free of memory on the
+# wrong thread), CWE-377 (insecure temp file).
+# Kit: kits/class-concurrency-race  - defensive, ALERT-ONLY, no exploit code.
+#
+# Suricata 7 note: only ONE pcre per signature, and pcre cannot follow a
+# sticky buffer (http.user_agent / http.host / http.cookie). So every rule
+# below uses either a single sticky-buffer regex (on http.uri), or a sticky
+# buffer for the cheap keyword match plus ONE regex on http.uri. That is a
+# deliberate trade: rules 1-3 fire on requests, not on the UA header itself,
+# so pair them with the proxy-log hunt query in FORESIGHT.md for exact
+# per-engine version inventory.
+# Syntax verified with: suricata -T -c suricata.yaml -S detections/50-race-class.rules
+
+# ---------------------------------------------------------------------------
+# 1. Privileged browser-internal schemes reaching a proxy / gateway.
+#    Shape of "a document asked for something it should not be able to name".
+# ---------------------------------------------------------------------------
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"RACE-CLASS browser-internal scheme proxied (chrome/file/devtools shape)"; flow:to_server,established; http.uri; content:":"; depth:24; pcre:"/^(?:chrome|chrome-extension|chrome-untrusted|file|resource|devtools|about):/U"; classtype:web-application-attack; sid:5000004; rev:1; metadata:created_at 2026_12_18, cwe CWE-367, former_category WEB_SERVER;)
+
+# ---------------------------------------------------------------------------
+# 2. Reachability of a local control plane from a proxied request. Most 2026
+#    Chromium concurrency CVEs are rated by their POST-condition ("attacker
+#    who had compromised the renderer"), so the thing to monitor is what a
+#    compromised component can touch: loopback devtools/rpc/agent daemons.
+# ---------------------------------------------------------------------------
+alert http $HOME_NET any -> $HOME_NET any (msg:"RACE-CLASS loopback control-plane probe (devtools / rpc / agent broker)"; flow:to_server,established; http.uri; content:"/"; depth:1; pcre:"/^\/(?:json\/(?:list|version)|devtools|rpc|agent|helper|broker|_ah|api\/v1\/agent)/U"; classtype:attempted-recon; sid:5000005; rev:1; metadata:created_at 2026_12_18, former_category LOCAL;)
+
+# ---------------------------------------------------------------------------
+# 3. Race-window hammering: winning a race takes many near-simultaneous
+#    attempts, so a burst of requests from one host is the generic shape -
+#    web apps, APIs, CI runners and AI agent tools included.
+#    Loose threshold on purpose: hunt signal, not a paging alert.
+# ---------------------------------------------------------------------------
+alert http $HOME_NET any -> any $HTTP_PORTS (msg:"RACE-CLASS same-host request burst (possible race-window probing)"; flow:to_server,established; http.uri; content:"/"; depth:1; threshold:type both, track by_src, count 400, seconds 10; classtype:attempted-dos; sid:5000006; rev:1; metadata:created_at 2026_12_18, cwe CWE-362;)
+
+# ---------------------------------------------------------------------------
+# 4. Shared-resource collision: one cookie/session value spread over many
+#    sources in a short window - the wire shape of "concurrent execution using
+#    a shared resource with improper synchronization".
+# ---------------------------------------------------------------------------
+alert http $HOME_NET any -> any $HTTP_PORTS (msg:"RACE-CLASS shared session/cookie value across many sources"; flow:to_server,established; http.cookie; content:"="; distance:0; threshold:type both, track by_dst, count 60, seconds 30; classtype:policy-violation; sid:5000007; rev:1; metadata:created_at 2026_12_18, cwe CWE-362;)
+
+# ---------------------------------------------------------------------------
+# 5. Predictable temp / cache path probing - the CWE-377 / CWE-590 shape
+#    behind download-cache, unzip and installer races (including the Chrome
+#    Downloads and FileSystem race families in the 2026 batches).
+# ---------------------------------------------------------------------------
+alert http any any -> $HOME_NET any (msg:"RACE-CLASS predictable temp/cache path probe (CWE-377 / CWE-590 shape)"; flow:to_server,established; http.uri; pcre:"/(?:^|[\/=?&])(?:tmp|temp|cache|\.tmp|~)[\/.][0-9A-Za-z_.\-]{1,24}\.(?:tmp|lock|part|crdownload|zip|jar|tar|gz|sh|dll|exe)(?:\?|$)/U"; classtype:attempted-recon; sid:5000008; rev:1; metadata:created_at 2026_12_18, cwe CWE-377, cwe CWE-590;)

@@ -1,0 +1,32 @@
+# TEST FIXTURE — fake credentials, never real. Hardened compose for negative testing.
+services:
+  letta_db:
+    image: postgres:16
+    container_name: letta_db
+    environment:
+      POSTGRES_USER: letta_app_x9f2
+      POSTGRES_PASSWORD: zt7Kq2mWp4vR8nLd
+      POSTGRES_DB: letta
+    # DB only on the internal compose network; no host port published
+    networks: [internal]
+    volumes:
+      - letta_postgres_data:/var/lib/postgresql/data
+
+  letta_server:
+    image: letta/app-server:latest
+    container_name: letta_server
+    depends_on:
+      - letta_db
+    environment:
+      LETTA_PG_URI: postgresql://letta_app_x9f2:zt7Kq2mWp4vR8nLd@letta_db:5432/letta
+      LETTA_AUTH_TOKEN: ${LETTA_AUTH_TOKEN}
+      LETTA_SERVER_SECURE: "true"
+    ports:
+      - "127.0.0.1:8283:8283"
+    networks: [internal]
+
+volumes:
+  letta_postgres_data:
+
+networks:
+  internal:

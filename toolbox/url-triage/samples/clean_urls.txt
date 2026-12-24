@@ -1,0 +1,7 @@
+# Clean fixture: ordinary, well-formed URLs.
+https://docs.python.org/3/library/urllib.parse.html
+https://github.com/OSSAL-Project/awesome-llm-security
+https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+https://example.test/path?query=1#fragment
+https://paypal.com/
+https://en.wikipedia.org/wiki/Levenshtein_distance

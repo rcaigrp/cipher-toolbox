@@ -1,0 +1,54 @@
+title: Kargo CRM Authenticated SQLi Escalating to Command Execution (CVE-2026-19236)
+id: 7f2a1c10-0003-4a10-9001-000000000003
+status: stable
+description: >
+  Companion rule for CVE-2026-19236 (authenticated SQL injection in Mysoft Kargo CRM
+  leading to OS command execution; fixed before 04.0266). Detects a web service or
+  database service account spawning a shell or a living-off-the-land binary - the
+  classic post-SQLi to host-compromise step. Adjust the process list to your stack;
+  for MSSQL-hosted Kargo CRM watch sqlservr.exe children and xp_cmdshell usage.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-19236
+  - https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1796
+author: cipher (Ryan's lab)
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1059
+  - cve.2026-19236
+logsource:
+  category: process_creation
+detection:
+  selection_shell_child:
+    ParentImage|endswith:
+      - "/w3wp.exe"
+      - "/httpd"
+      - "/nginx"
+      - "/php-cgi"
+      - "/sqlservr.exe"
+      - "/postgres"
+      - "/mysqld"
+    Image|endswith:
+      - "/cmd.exe"
+      - "/powershell.exe"
+      - "/pwsh"
+      - "/bash"
+      - "/sh"
+      - "/zsh"
+  selection_dangerous_tools:
+    ParentImage|endswith:
+      - "/sqlservr.exe"
+      - "/postgres"
+      - "/mysqld"
+      - "/w3wp.exe"
+    Image|contains:
+      - "certutil"
+      - "bitsadmin"
+      - "mshta"
+      - "regsvr32"
+      - "curl"
+      - "wget"
+  condition: selection_shell_child or selection_dangerous_tools
+falsepositives:
+  - Backup or maintenance scripts run by the service account (allowlist with care)
+level: critical

@@ -1,0 +1,8 @@
+# Minimal sigma config for `sigma match` on the kit's fake JSONL events.
+# Field names come straight from the sample events, so no pipeline mapping
+# is required (pipelines are not installed on this box).
+rules:
+  - title: 'Device Authorization Grant Sign-In Observed'
+    logsource:
+      product: azure-activedirectory
+      service: aad-signinlogs

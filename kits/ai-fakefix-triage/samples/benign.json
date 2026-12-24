@@ -1,0 +1,22 @@
+[
+  {
+    "author": "maintainer-alice",
+    "repo_role": "maintainer",
+    "body": "Thanks for the report. I can reproduce on main. The regression came from #412; a fix is in review at #415. Could you confirm the repro steps include the --strict flag?"
+  },
+  {
+    "author": "helpful-user",
+    "repo_role": "non-maintainer",
+    "body": "I had the same crash. Workaround that worked for me: pin the dependency to 2.3.1 in your lockfile and reinstall. The docs mention the breaking change in 2.4.0. No need to run anything custom."
+  },
+  {
+    "author": "security-researcher",
+    "repo_role": "non-maintainer",
+    "body": "Note for defenders: users have been targeted by fake 'fix' replies that tell people to paste a hidden PowerShell download-and-run command. Do not run commands from issue replies; report them to GitHub and the maintainers."
+  },
+  {
+    "author": "docs-bot",
+    "repo_role": "automation",
+    "body": "This issue has been marked stale. Please run the test suite locally (npm test) before reopening, and add a regression test for the reported case."
+  }
+]

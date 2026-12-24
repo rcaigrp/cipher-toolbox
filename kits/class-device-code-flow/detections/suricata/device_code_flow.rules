@@ -1,0 +1,23 @@
+# Suricata rules for the OAuth device code flow class.
+#
+# These match the *content* of device code phishing lures and device-code
+# verification page requests in HTTP traffic you legitimately see (proxy logs,
+# egress IDS in front of your users). They are generic and signature-based:
+# they catch a campaign, not one incident, and they will not catch a
+# well-crafted lure that avoids the literal strings. Use them together with the
+# identity-layer rules, which are the primary detection.
+#
+# Placeholders only; no real IOCs are asserted here.
+
+# Device code verification page request (Microsoft-style entry point).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"ET POLICY OAuth Device Code Verification Page Request"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/devicelogin"; nocase; classtype:policy-violation; sid:2026122101; rev:1;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"ET POLICY OAuth Device Code Verification Endpoint POST"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/devicecode"; nocase; classtype:policy-violation; sid:2026122102; rev:1;)
+
+# A user-agent or page containing the classic device-code lure strings.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"THREAT POLICY Device Code Phishing Lure Keyword"; flow:to_server,established; http.uri; content:"user_code"; nocase; http.user_agent; content:"Mozilla"; nocase; classtype:trojan-activity; sid:2026122103; rev:1;)
+
+# Keycloak / generic IdP device authorization endpoint hit from a workstation
+# (workstations do not normally call IdP device endpoints; CLIs and headless
+# hosts do). Tune to your IdP hostnames before enabling.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"POLICY Device Authorization Grant Endpoint From Workstation"; flow:to_server,established; http.uri; content:"/protocol/openid-connect/auth/device"; nocase; classtype:policy-violation; sid:2026122104; rev:1;)

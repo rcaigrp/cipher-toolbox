@@ -1,0 +1,38 @@
+title: Writes To Storage-Fabric sysfs/configfs Tunable Attributes (kernel attribute-handler UAF class)
+id: 8f2a1c40-attr-uaf-sysfs-0001
+status: experimental
+description: >
+  Detects process writes to sysfs/configfs attributes of the kind that have
+  repeatedly shipped unlocked show/store or non-serialised-writer UAF/double-free
+  bugs (nvmet TLS/CHAP configfs, NVMe host dhchap attributes, f2fs tunables,
+  driver_override). This catches the behaviour that precedes the kernel bug
+  class (CVE-2025-71274 rpmsg driver_override, CVE-2026-89831 f2fs
+  critical_task_priority, CVE-2026-99441 nvmet-auth, and the NVMe DH-HMAC-CHAP sysfs
+  double-free reported to Full Disclosure 2026-12-22), not one CVE.
+references:
+  - https://seclists.org/fulldisclosure/2026/Dec/57
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection_attr_paths:
+    type: PATH
+    name|contains:
+      - '/sys/kernel/config/nvmet'
+      - '/sys/class/nvme/'
+      - '/sys/fs/f2fs/'
+      - 'driver_override'
+  filter_common_tooling:
+    # expected writers: nvmetcli / nvme-cli run by an admin session, boot-time udev.
+    exe|contains:
+      - '/usr/sbin/nvmetcli'
+      - '/usr/sbin/nvme'
+      - '/sbin/udevd'
+      - '/usr/lib/udev/'
+  condition: selection_attr_paths and not filter_common_tooling
+falsepositives:
+  - Admin-driven target reconfiguration via nvmetcli/nvme-cli from an authorised host (confirm with change records).
+level: medium
+tags:
+  - attack.privilege_escalation
+  - attack.t1068

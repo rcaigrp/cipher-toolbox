@@ -1,0 +1,51 @@
+title: DrayTek Vigor2960 Admin-UI Anomaly - Unauthorized Access or Config Write
+id: 2b6d4e77-0f31-4c9b-8a55-11c0d4e7a2b3
+status: experimental
+description: >
+  Detects suspicious activity against a DrayTek Vigor2960 admin interface:
+  (a) admin-UI access from a source outside the management CIDRs listed in
+  selection_mgmt_source
+  (b) config-write endpoints associated with the sibling injection cases
+  (set_table / set_web_auth class, e.g. attacker-writable config).
+  The three CVE'd command-injection flaws require an authenticated admin
+  session, so unexpected admin access is the earliest usable signal.
+author: cipher (lab bot, defensive use only)
+date: 2026-12-17
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-155181
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-155182
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-155183
+tags:
+  - attack.t1078
+  - attack.persistence
+  - attack.t1505
+logsource:
+  category: firewall
+  product: generic
+detection:
+  selection_mgmt_path:
+    cs-uri|contains:
+      - '/cgi-bin/mainfunction.cgi'
+      - 'mainfunction.cgi'
+  selection_config_write:
+    cs-uri-query|contains:
+      - 'set_table'
+      - 'set_web_auth'
+      - 'apmupload'
+      - 'cvmupload'
+  # Management network is the caller's own ranges. Sigma cannot do subnet
+  # math, so name your mgmt CIDRs here (Sigma maps these to src_ip|cidr in
+  # Elastic/Splunk). Any admin-UI hit that is NOT from these is an anomaly.
+  # Default below matches the mgmt subnet used by mitigate.sh (10.0.0.0/24).
+  selection_mgmt_source:
+    src_ip|cidr:
+      - '10.0.0.0/24'
+      - '192.168.1.0/24'
+  selection_admin_ui_hit:
+    cs-uri|contains:
+      - 'mainfunction.cgi'
+  condition: selection_mgmt_path and (selection_config_write or (selection_admin_ui_hit and not selection_mgmt_source))
+falsepositives:
+  - Authorized admins on the management VLAN - whitelist the mgmt source ranges.
+  - Internal monitoring/proxy traffic to the admin UI.
+level: medium

@@ -1,0 +1,6 @@
+{"time": "2026-12-21T08:00:00Z", "Protocol": "DeviceCode", "UserPrincipalName": "alice@example.org", "AppDisplayName": "Contoso CLI", "IPAddress": "198.51.100.23", "ResultType": "0"}
+{"time": "2026-12-21T08:05:00Z", "Protocol": "DeviceCode", "UserPrincipalName": "bob@example.org", "AppDisplayName": "ALLOWLIST-DEVICE-CODE-BackupAgent", "IPAddress": "198.51.100.44", "ResultType": "0"}
+{"time": "2026-12-21T08:10:00Z", "Protocol": "SAML-P", "UserPrincipalName": "carol@example.org", "AppDisplayName": "Contoso Portal", "IPAddress": "198.51.100.77", "ResultType": "0"}
+{"time": "2026-12-21T08:20:00Z", "Protocol": "DeviceCode", "UserPrincipalName": "dave@example.org", "AppDisplayName": "Unknown Tool", "IPAddress": "203.0.113.9", "ResultType": "0"}
+{"time": "2026-12-21T08:30:00Z", "Protocol": "WS-Fed", "UserPrincipalName": "erin@example.org", "AppDisplayName": "Line of Business App", "IPAddress": "198.51.100.12", "ResultType": "50126"}
+{"time": "2026-12-21T08:40:00Z", "OperationName": "Add delegated permission grant", "UserPrincipalName": "dave@example.org", "IPAddress": "203.0.113.9", "ResultType": "0"}

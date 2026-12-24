@@ -1,0 +1,8 @@
+{
+  "objectId": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+  "appId": "well-behaved-spa",
+  "displayName": "Contoso Intranet SPA",
+  "publicClient": true,
+  "replyUrls": ["https://intranet.example.org/auth/callback"],
+  "notes": "authorization_code + PKCE only, no device grant, no offline_access"
+}

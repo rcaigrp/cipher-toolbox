@@ -1,0 +1,70 @@
+# Sigma rules for CVE-2026-151066 — D-Link DIR-820L pre-auth path traversal.
+#
+# Caveat (read before deploying): DIR-820L firmware does not export structured
+# logs. These rules assume Suricata alerts (from detection/dir820l_ccp_path_traversal.rules)
+# are normalized into your SIEM. Field names are generic; map them to your
+# ingestion (Suricata EVE fields in Elastic, CommonSecurityLog in Sentinel, etc.)
+# and adjust logsource.product accordingly.
+#
+# Validated: parses as multi-doc YAML (3 rules); sigma-cli convert to Splunk
+# verified in tests/run_tests.sh.
+
+title: D-Link DIR-820L Unauthenticated CCP Upload Attempt
+id: 8f2c3a1e-5b7d-4e9a-c0f1-2d3e4f5a6b7c
+status: experimental
+description: Detects unauthenticated POST requests to the D-Link DIR-820L jjhttpd CCP upload handlers (cfg_op.ccp, fwupgrade.ccp, lang_upgrade.ccp). CVE-2026-151066 allows a pre-auth attacker to write/delete root-writable files via path traversal in multipart filename fields; ANY request to these endpoints from an unexpected source is anomalous. Maps to Suricata sid 2026151001-2026151003.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-151066
+  - https://supportannouncement.us.dlink.com/announcement/publication.aspx?name=SAP10264
+logsource:
+  product: suricata
+  definition: Suricata alert events (eve JSON or SIEM-normalized)
+detection:
+  selection:
+    signature|contains: 'DIR-820L Unauthenticated CCP upload attempt'
+  condition: selection
+falsepositives:
+  - Authenticated LAN admin performing a legitimate firmware/config upload (the endpoints are pre-auth reachable, so verify source)
+level: high
+tags:
+  - attack.t1190
+  - cve.2026-151066
+---
+title: D-Link DIR-820L CCP Multipart Traversal Pattern
+id: 9a3d4b2f-6c8e-4f0b-d1e2-3f4a5b6c7d8e
+status: experimental
+description: Detects Suricata alerts where the multipart filename field in a POST to the DIR-820L CCP handlers contains path-traversal sequences (../ or URL-encoded variants). Indicates an attempted or successful exploit of CVE-2026-151066. Maps to Suricata sid 2026151010-2026151012.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-151066
+logsource:
+  product: suricata
+detection:
+  selection:
+    signature|contains: 'DIR-820L CCP multipart traversal pattern'
+  condition: selection
+falsepositives:
+  - None expected; legitimate uploads never use ../ in filenames
+level: critical
+tags:
+  - attack.t1190
+  - cve.2026-151066
+---
+title: D-Link DIR-820L Admin UI Access From WAN
+id: a1e5c9d3-7f0a-4b2c-e3f4-5a6b7c8d9e0f
+status: experimental
+description: Detects any connection to the DIR-820L admin UI (tcp/80,443) from a non-RFC1918 source. The CVE-2026-151066 handlers are pre-auth, so WAN reachability of the admin UI is itself the critical exposure and also enables exploitation of any other unauthenticated DIR-820L flaw. Maps to the commented-out WAN rule sid 2026151030 (enable and set the admin IP in the .rules file).
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-151066
+logsource:
+  product: suricata
+detection:
+  selection:
+    signature|contains: 'DIR-820L admin UI access from WAN'
+  condition: selection
+falsepositives:
+  - None if WAN admin blocking (scripts/mitigate.sh step 1) is in place; investigate any hit
+level: critical
+tags:
+  - attack.t1190
+  - attack.t1078
+  - cve.2026-151066

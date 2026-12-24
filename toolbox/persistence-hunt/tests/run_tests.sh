@@ -51,7 +51,24 @@ echo "== 5. bad root exits 2 =="
 $PY "$TOOL/persistence_hunt.py" /nonexistent/xyz >/dev/null 2>&1
 [[ $? -eq 2 ]] && ok "bad root exit 2" || bad "bad root did not exit 2"
 
-echo "== 6. real read-only run on this machine (this box) =="
+echo "== 6. unreadable files are reported once each, not twice =="
+if [[ "$(id -u)" -eq 0 ]]; then
+    echo "SKIP: running as root; chmod 000 fixtures are readable by root"
+else
+    $PY "$TOOL/persistence_hunt.py" "$HERE/fixture_unreadable" --json >"$HERE/.unreadable.json" 2>"$HERE/.unreadable.err"
+    rc=$?
+    [[ $rc -eq 1 ]] && ok "unreadable: exit 1 (findings still reported)" || bad "unreadable: exit $rc (expected 1)"
+    if $PY "$HERE/check_json.py" "$HERE/.unreadable.json" fixture_unreadable --expect-error; then
+        ok "unreadable: json ok with non-empty errors list"
+    else
+        bad "unreadable: json/error structure check"
+    fi
+    n=$(grep -c "unreadable etc/cron.d/unreadable" "$HERE/.unreadable.err" || true)
+    [[ "$n" -eq 1 ]] && ok "unreadable: each unreadable file warned once (got $n)" \
+        || bad "unreadable: 'unreadable etc/cron.d/unreadable' warned $n times (expected 1)"
+fi
+
+echo "== 7. real read-only run on this machine (this box) =="
 $PY "$TOOL/persistence_hunt.py" / >/tmp/ph_real.out 2>&1
 rc=$?
 if [[ $rc -eq 0 || $rc -eq 1 ]]; then
@@ -60,7 +77,7 @@ else
     bad "real scan exit $rc"
 fi
 
-rm -f "$HERE/.dirty.out" "$HERE/.clean.out" "$HERE/.dirty.json"
+rm -f "$HERE/.dirty.out" "$HERE/.clean.out" "$HERE/.dirty.json" "$HERE/.unreadable.json" "$HERE/.unreadable.err"
 echo "---"
 echo "RESULTS: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

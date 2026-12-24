@@ -1,0 +1,11 @@
+name: followup
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -H "Authorization: token ${{ secrets.REPORT_TOKEN }}" https://ci.example/api

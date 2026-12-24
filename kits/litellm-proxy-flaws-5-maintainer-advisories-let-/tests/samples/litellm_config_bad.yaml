@@ -1,0 +1,8 @@
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  parse_request_body_like_route: false
+litellm_settings:
+  max_budget: 100
+mcp_servers:
+  - alias: fake-test-mcp
+    auth_type: oauth2

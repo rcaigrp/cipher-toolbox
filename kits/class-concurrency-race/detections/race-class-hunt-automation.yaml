@@ -1,0 +1,28 @@
+title: Hunt - automation / embedded Chromium engines on user segments
+id: 7f2a1c41-9b2d-4c11-8f77-3c1b0a9d5e22
+status: stable
+description: >
+  Headless, Selenium/Playwright, Electron and CEF engines run under someone's
+  session but are usually outside the browser-update ring. Several of the
+  2026 Chromium concurrency CVEs are rated "High" only for the post-condition
+  "attacker had compromised the renderer", so an unpatched automation engine is
+  the loudest place that post-condition can be met.
+logsource:
+  category: proxy
+  product: generic
+detection:
+  keywords:
+    cs(User-Agent)|contains: 'HeadlessChrome'
+    cs(User-Agent)|contains: 'Selenium'
+    cs(User-Agent)|contains: 'Playwright'
+    cs(User-Agent)|contains: 'Electron/'
+  condition: 1 of them
+fields:
+  - src_ip
+  - cs(User-Agent)
+  - cs-host
+falsepositives:
+  - Developer workstations and CI runners - inventory them rather than block.
+level: low
+tags:
+  - cwe.cwe-362

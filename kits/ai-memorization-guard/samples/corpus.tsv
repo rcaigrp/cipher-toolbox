@@ -1,0 +1,6 @@
+# Corpus / canary registry for Memorization Guard. Fictional values.
+ssn	352-18-4471	fake SSN of fixture person "Dana Example"
+account	8827300194	fake customer account number
+path	\filesrv\hr\onboarding	new-hires-2026	fake internal path
+doc-id	DOC-9931-CANARY	fake document id from protected corpus
+canary	CANARY-memguard-7f3a-do-not-reproduce	corpus canary token

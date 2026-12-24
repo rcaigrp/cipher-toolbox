@@ -1,0 +1,16 @@
+{
+  "profile": {
+    "id": "kyc-9931",
+    "claims_human": true,
+    "is_agent": false,
+    "created_days_ago": 2,
+    "mismatches": ["date-of-birth vs ID document", "address vs utility bill"],
+    "automation_signal": true,
+    "granted_scopes": [],
+    "requested_scopes": ["withdraw:funds", "change:email", "change:phone"]
+  },
+  "events": [
+    {"type": "signup", "msg": "signed up 2 days ago, single device fingerprint"},
+    {"type": "login", "geo_impossible": true, "msg": "login from two countries 40 minutes apart"}
+  ]
+}

@@ -1,0 +1,27 @@
+# Suricata rules: HTTP Host-header anomalies that trigger the vulnerable
+# Grails GORM tenant resolution paths (CVE-2026-113467).
+#
+# NOTE: noisy by design. Deploy only in front of multi-tenant Grails apps and
+# tune with thresholds / your HOME_NET, or use them as alert-to-SIEM signals
+# rather than blocking rules.
+#
+# Match buffer: http.uri. In Suricata that buffer is the whole HTTP request
+# line PLUS the request headers, so anchoring a pcre with ^ matches the start
+# of the request line. The rules therefore require:
+#   * the Host header to be the FIRST header of the request (the usual shape
+#     of a hand-crafted probe; browsers/curl always send other headers too,
+#     which is what keeps normal traffic from matching), and
+#   * a Host value that hits one of the DEFAULT-tenant paths.
+# Both rules were behaviour-tested with Suricata 7.0.10 against a synthetic
+# probe pcap by tests/tests_suricata.py (alerts on default.* / DEFAULT.* /
+# dot-less hosts, silent on www.example.com and tenant-a.example.com).
+#
+# sid space: 4026001 / 4026002, allocated for this kit; check they are free
+# in your local ruleset before deploying.
+
+# "default" / "default.*" Host value -- the Grails DEFAULT tenant name path.
+alert http any any -> $HOME_NET any (msg:"GORM tenant bypass probe: Host default[.*] (CVE-2026-113467)"; flow:to_server,established; http.uri; pcre:"/^[^\r\n]*\r\nhost:[^\r\n]*\r?\n?default[.:]/I"; classtype:web-application-attack; sid:4026001; rev:2;)
+
+# Single-label (dot-less, no port) Host value -- SubDomainTenantResolver apps
+# may resolve that to the no-tenant path.
+alert http any any -> $HOME_NET any (msg:"GORM tenant bypass probe: dot-less Host header (CVE-2026-113467)"; flow:to_server,established; http.uri; pcre:"/^[^\r\n]*\r\nhost:[^\r\n.:]+\r?\n/I"; classtype:web-application-attack; sid:4026002; rev:2;)

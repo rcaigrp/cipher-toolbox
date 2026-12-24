@@ -1,0 +1,157 @@
+diff --git a/util/preflight.c b/util/preflight.c
+index 18e355d7e..262043bdb 100644
+--- a/util/preflight.c
++++ b/util/preflight.c
+@@ -32,6 +32,7 @@
+ #include "malloc.h"
+ #include "paths.h"
+ #include "preflight.h"
++#include "tpm.h"
+ 
+ #ifndef KEY_SPEC_USER_KEYRING
+ #define KEY_SPEC_USER_KEYRING	(-4)
+@@ -59,6 +60,7 @@ static const char *const check_text[PRE__MAX] = {
+ 	[PRE_KEYRING]		= "the kernel has keyrings and a .bpf keyring",
+ 	[PRE_EMBEDDED_LOADER]	= "the embedded enforcement objects are present",
+ 	[PRE_TPM]		= "a TPM 2.0 answers",
++	[PRE_TPM_WRITER_TEMPLATE]	= "the TPM can make the NV writer key",
+ };
+ 
+ static struct preflight_check *
+@@ -436,6 +438,40 @@ static void check_embedded_loader(struct preflight_result *r)
+ 		fail(r, c, "embedded BPF objects missing");
+ }
+ 
++/*
++ * The reachability check above only proves /dev/tpmrm0 answers. A TPM
++ * can answer every command and still refuse the NV writer's exact
++ * template: Azure's vTPM (firmware 0x20200312) takes RSA-2048 and
++ * refuses RSA-3072 in TPM2_TestParms, so the first enforcing boot
++ * failed at CreatePrimary(NV writer) with TPM_RC_VALUE after a clean
++ * pre-flight. Ask the template's question here, where a failure names
++ * the cause.
++ */
++static void check_tpm_writer_template(struct preflight_result *r)
++{
++	struct preflight_check *c =
++		next_slot(r, PRE_TPM_WRITER_TEMPLATE, "tpm_writer_template");
++	struct tpm *t = NULL;
++	__u32 rc = 0;
++	int err;
++
++	err = tpm_open_quiet(&t);
++	if (err) {
++		skip(c, "not tested, the TPM session could not start");
++		return;
++	}
++	err = tpm_writer_template_ok(t, &rc);
++	tpm_close(t);
++	if (!err)
++		pass(c);
++	else if (err == -EOPNOTSUPP)
++		fail(r, c,
++		     "the TPM refuses the NV writer's key (RSA-3072, RSASSA-SHA256; TestParms rc=0x%08x): init would fail at CreatePrimary(NV writer)",
++		     rc);
++	else
++		fail(r, c, "TestParms did not reach the TPM (rc=0x%08x)", rc);
++}
++
+ static void check_tpm(struct preflight_result *r)
+ {
+ 	struct preflight_check *c =
+@@ -458,13 +494,14 @@ static void check_tpm(struct preflight_result *r)
+ 				       cfg.tpm_tcti) < 0)
+ 				strscpy_literal(c->detail,
+ 						"TCTI from the config");
+-		}
+-		if (override)
++			check_tpm_writer_template(r);
+ 			return;
++		}
+ 	}
+-	if (access("/dev/tpmrm0", R_OK | W_OK) == 0)
++	if (access("/dev/tpmrm0", R_OK | W_OK) == 0) {
+ 		pass(c);
+-	else
++		check_tpm_writer_template(r);
++	} else
+ 		fail(r, c,
+ 		     "/dev/tpmrm0: %s (shirudo requires a TPM 2.0; for swtpm set tpm.tcti = swtpm:host=...,port=... in /etc/shirudo/shirudo.conf)",
+ 		     strerror(errno));
+diff --git a/util/preflight.h b/util/preflight.h
+index 54699234d..2683b4225 100644
+--- a/util/preflight.h
++++ b/util/preflight.h
+@@ -26,6 +26,7 @@ enum preflight_id {
+ 	PRE_KEYRING,
+ 	PRE_EMBEDDED_LOADER,
+ 	PRE_TPM,
++	PRE_TPM_WRITER_TEMPLATE,
+ 	PRE__MAX,
+ };
+ 
+diff --git a/util/tpm.c b/util/tpm.c
+index 0efaf2a30..f073e5274 100644
+--- a/util/tpm.c
++++ b/util/tpm.c
+@@ -767,6 +767,47 @@ int tpm_writer_load(struct tpm *t,
+ 	return tpm_writer_primary(t, seed, expected_public, public, key);
+ }
+ 
++/*
++ * Ask the TPM whether it can make the NV writer key: TPM2_TestParms
++ * against the exact parameters tpm_writer_primary() builds. The point
++ * is to fail in the pre-flight on a TPM that refuses, say, an
++ * RSA-3072 template (Azure's vTPM does), rather than at
++ * CreatePrimary time on the first enforcing boot, after the rest of
++ * init has run.
++ */
++int tpm_writer_template_ok(struct tpm *t, __u32 *rc)
++{
++	TPMT_PUBLIC_PARMS parms = {};
++	TSS2_RC ret;
++
++	if (!t)
++		return -EINVAL;
++	if (rc)
++		*rc = 0;
++
++	parms.type = TPM2_ALG_RSA;
++	parms.parameters.rsaDetail.symmetric.algorithm = TPM2_ALG_NULL;
++	parms.parameters.rsaDetail.scheme.scheme = TPM2_ALG_RSASSA;
++	parms.parameters.rsaDetail.scheme.details.rsassa.hashAlg =
++		TPM2_ALG_SHA256;
++	parms.parameters.rsaDetail.keyBits = 3072;
++	parms.parameters.rsaDetail.exponent = 65537;
++
++	/* TPM2_TestParms needs no session and no hierarchy. */
++	ret = Esys_TestParms(t->esys, ESYS_TR_NONE, ESYS_TR_NONE,
++			     ESYS_TR_NONE, &parms);
++	if (rc)
++		*rc = (__u32)ret;
++	if (ret != TSS2_RC_SUCCESS) {
++		pr_err("tpm: TestParms(NV writer template): rc=0x%08x",
++		       (__u32)ret);
++		/* Layer 0 is the TPM's own answer; anything else
++		 * never reached it. */
++		return (ret & TSS2_RC_LAYER_MASK) ? -EOPNOTSUPP : -EIO;
++	}
++	return 0;
++}
++
+ int tpm_writer_create(struct tpm *t,
+ 		      const __u8 seed[TPM_DIGEST_LEN],
+ 		      __u8 public[TPM_NV_RSA_BYTES])
+diff --git a/util/tpm.h b/util/tpm.h
+index cce801342..a5e432ef9 100644
+--- a/util/tpm.h
++++ b/util/tpm.h
+@@ -29,6 +29,8 @@ void tpm_close(struct tpm *t);
+ /* The name of the key that salts the sessions of this connection. */
+ void tpm_session_key_name(struct tpm *t, __u8 out[TPM_NAME_LEN]);
+ 
++int tpm_writer_template_ok(struct tpm *t, __u32 *rc);
++
+ int tpm_writer_create(struct tpm *t,
+ 		      const __u8 seed[TPM_DIGEST_LEN],
+ 		      __u8 public[TPM_NV_RSA_BYTES]);

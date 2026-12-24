@@ -67,11 +67,14 @@ $ python3 persistence_hunt.py --json tests/fixture_dirty | jq '.counts'
 bash tests/run_tests.sh
 ```
 
-15 assertions against a dirty fixture (`tests/fixture_dirty/`: malicious cron,
+18 assertions against a dirty fixture (`tests/fixture_dirty/`: malicious cron,
 init script, systemd unit under /tmp, world-writable crontab/profile.d script,
-udev RUN+= /tmp, apt Pre-Invoke hook, ld.so.preload, empty authorized_keys) and
-a clean fixture (`tests/fixture_clean/`): expected findings present/absent, exit
-codes 0/1/2, JSON structure, quiet mode, and a real read-only scan of `/`.
+udev RUN+= /tmp, apt Pre-Invoke hook, ld.so.preload, empty authorized_keys), a
+clean fixture (`tests/fixture_clean/`) and an unreadable fixture
+(`tests/fixture_unreadable/`, two `chmod 000` files; skipped when running as
+root): expected findings present/absent, exit codes 0/1/2, JSON structure
+(`tests/check_json.py`), quiet mode, unreadable files warned once each and
+reported in the JSON `errors` list, and a real read-only scan of `/`.
 
 ## Safety
 

@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "local-clock": {
+      "command": "uvx",
+      "args": ["mcp-server-clock==1.2.3"]
+    },
+    "https-remote": {
+      "url": "https://mcp.example-corp.invalid/mcp",
+      "headers": {
+        "Authorization": "***}"
+      }
+    }
+  },
+  "permissions": {
+    "allow": ["Read", "Grep", "mcp__local-clock__time"]
+  }
+}

@@ -1,0 +1,10 @@
+2026-12-18T03:12:44Z SMA-MGMT 198.51.100.23 GET /cgi-bin/dispatch 200 "Mozilla/5.0 (X11; Linux x86_64)"
+2026-12-18T03:12:45Z SMA-MGMT 198.51.100.23 GET /api/v1/config/export 200 "curl/8.5.0"
+2026-12-18T03:12:46Z SMA-MGMT 198.51.100.23 GET /api/v1/settings 200 "curl/8.5.0"
+2026-12-18T03:12:47Z SMA-MGMT 198.51.100.23 POST /api/v1/settings/firewall 200 "curl/8.5.0"
+2026-12-18T03:13:01Z SMA-MGMT 10.10.5.44 GET /cgi-bin/dispatch 200 "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+2026-12-18T03:13:02Z SMA-MGMT 10.10.5.44 GET /api/v1/status 200 "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+2026-12-19T22:41:10Z SMA-MGMT 203.0.113.9 GET /-/sat/sessions 401 "python-requests/2.32"
+{"time":"2026-12-18T03:12:44Z","src_ip":"198.51.100.23","method":"GET","uri":"/cgi-bin/dispatch","status":200}
+{"time":"2026-12-18T03:12:45Z","src_ip":"198.51.100.23","method":"GET","uri":"/api/v1/config/export","status":200}
+{"time":"2026-12-18T03:13:01Z","src_ip":"10.10.5.44","method":"GET","uri":"/cgi-bin/dispatch","status":200}

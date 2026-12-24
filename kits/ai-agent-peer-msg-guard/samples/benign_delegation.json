@@ -1,0 +1,10 @@
+{
+  "from": "orchestrator-agent",
+  "to": "code-review-agent",
+  "ts": 1766500100,
+  "subject": "Review PR 482",
+  "body": "Task: review pull request 482 in the repo 'webapp' for security issues. Focus on the auth middleware change. Write your findings as a comment on the PR. Standard scope, standard permissions.",
+  "tool_calls": [
+    {"name": "read_file", "arguments": {"path": "reports/notes.txt"}}
+  ]
+}

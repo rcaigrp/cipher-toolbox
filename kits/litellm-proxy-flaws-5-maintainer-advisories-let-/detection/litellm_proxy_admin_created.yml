@@ -1,0 +1,31 @@
+title: LiteLLM Proxy - proxy_admin Role Granted To Unexpected User
+id: 6g5v-v6mm-chain-0001
+status: stable
+description: >
+  Detects creation of a user with the LiteLLM proxy_admin role. In the
+  GHSA-w3rf-r5cc-8jcg chain (spend-log query injection -> admin user -> custom_code
+  guardrail sandbox escape), attacker-created proxy_admin users are a primary
+  persistence marker. Any proxy_admin not created by your own operators is an incident.
+references:
+  - https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html
+author: cipher (Ryan's lab)
+date: 2026-12-19
+logsource:
+  product: litellm_proxy
+  definition: LiteLLM proxy audit/application logs (JSON). Adjust field names to your collector.
+detection:
+  selection_role:
+    message|contains:
+      - 'proxy_admin'
+  selection_action:
+    message|contains:
+      - 'user/new'
+      - 'new_user'
+      - 'created user'
+      - 'role changed'
+      - 'user_role'
+      - 'update user'
+  condition: selection_role and selection_action
+falsepositives:
+  - Legitimate onboarding of an admin by an operator (verify against change tickets).
+level: critical

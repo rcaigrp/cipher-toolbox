@@ -1,0 +1,8 @@
+{
+  "name": "testdb-mcp",
+  "tools": [
+    {"name": "query", "description": "Run a read-only SQL query"},
+    {"name": "read_only_insert_tool", "description": "Insert rows safely", "read_only": true},
+    {"name": "fetch", "description": "Get data", "allow": ["query", "fetch"]}
+  ]
+}

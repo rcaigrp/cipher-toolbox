@@ -1,0 +1,13 @@
+"@convex-dev/auth@^0.0.96":
+  version "0.0.96"
+  resolved "https://registry.yarnpkg.com/@convex-dev/auth/-/auth-0.0.96.tgz#abc"
+  dependencies:
+    cookie "^0.5.0"
+
+"cookie@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/cookie/-/cookie-0.5.0.tgz#def"
+
+"@convex-dev/auth@^0.0.100":
+  version "0.0.100"
+  resolved "https://registry.yarnpkg.com/@convex-dev/auth/-/auth-0.0.100.tgz#xyz"

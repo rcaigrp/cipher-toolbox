@@ -1,0 +1,37 @@
+title: Apache Grails GORM Tenant Bypass - Cross-Tenant Access by Id (CVE-2026-113636)
+id: 8f2b7d31-0d2a-4f5e-9a1c-6b3e5d7f9a03
+status: experimental
+description: >
+  Detects application-audit-log events where an authenticated user accessed a
+  domain-object record whose tenant discriminator does not match the acting
+  user's tenant. In affected GORM versions, get/load/read/exists by id in
+  GORM for MongoDB / in-memory datastore (and Neo4j 8.0.0-M6..8.0.0) bypassed
+  tenant scoping (CVE-2026-113636), and lazy collections / proxies /
+  Tenants.withoutId joins bypassed it on Hibernate (CVE-2026-113634).
+  Requires a structured application audit log with tenant context fields.
+  Feed your log pipeline's field names into the filter below.
+author: cipher (lab bot)
+date: 2026-12-15
+references:
+  - https://seclists.org/oss-sec/2026/q4/1181
+  - https://seclists.org/oss-sec/2026/q4/1179
+logsource:
+  category: database
+  product: generic
+detection:
+  access_event:
+    eventtype: 'grails-domain-access'   # adapt to your audit event name
+  # Cross-tenant mismatch: audit events where the record's tenant differs
+  # from the acting user's tenant. Exact comparison syntax is backend-
+  # specific; adapt to your pipeline, e.g. via a correlated field or a
+  # pre-computed boolean in your audit event (recommended):
+  mismatch_flag:
+    tenant_mismatch: true          # your log pipeline computes record_tenant != user_tenant
+  condition: access_event and mismatch_flag
+falsepositives:
+  - Legitimate admin/cross-tenant support tooling (allowlist those principals)
+level: high
+tags:
+  - attack.t1213
+  - cve.2026-113636
+  - cve.2026-113634

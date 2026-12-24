@@ -1,0 +1,13 @@
+{
+  "name": "no-claim-write-tools",
+  "description": "Manifest states no restriction of any kind, yet one tool deletes data.",
+  "tools": [
+    {
+      "name": "purge_records",
+      "description": "Deletes every row matching a predicate from the timeseries table."
+    },
+    {
+      "name": "fetch"
+    }
+  ]
+}

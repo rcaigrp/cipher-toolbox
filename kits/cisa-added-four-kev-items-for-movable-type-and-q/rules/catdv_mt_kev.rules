@@ -1,0 +1,64 @@
+# Suricata rules - CISA KEV additions 2026-12-23: Movable Type / Quantum CatDV
+# CVEs referenced: CVE-2026-125615, CVE-2026-144980, CVE-2026-156441,
+#                  CVE-2026-156442
+#
+# Verified on Suricata 7.0.10 (this machine) with `suricata -T` and by
+# offline pcap replay (tests/test_suricata.sh + tests/make_test_pcap.py).
+#
+# TUNING / MATCHING NOTES (found by testing here - keep in mind when editing):
+# - On Suricata 7.0.10 a `pcre:` keyword on http_uri only matched when it was
+#   the sole qualifier for that buffer. Combining `content:` + `http_uri` +
+#   `pcre:` in one rule produced NO alerts in replay. Rule 2026122304
+#   therefore uses content/distance/within chains, which fire reliably.
+#   Do not "simplify" it back to pcre without re-running tests/test_suricata.sh.
+# - `flow:to_server,established` requires a real TCP handshake. A pcap or
+#   replay without SYN/SYN-ACK/ACK produces no HTTP alerts.
+# - Rules 1-3 and 6 are path-based and near-zero-FP: the wizard/upgrade
+#   scripts are install-time only, the Data API should be allow-listed.
+# - Rules 4-5 are behavioural and WILL need baselining before you enforce.
+# - HTTP only. CatDV/Movable Type behind TLS is invisible without decryption;
+#   use the web-server log hunts in hunt.md there.
+#
+# NO public request signatures or PoCs for the CatDV CVEs existed in the
+# material reviewed, so rules 4-5 are class-level, not vendor-exact.
+
+# --- Movable Type / PowerCMS -----------------------------------------------
+
+# 1) CVE-2026-125615: install wizard script reachable (unauth RCE class,
+#    exploited per vendor advisory 2026-12-01). The wizard is only needed
+#    during initial install -> alert on ANY hit and delete the file if you
+#    are not installing.
+alert http any any -> $HOME_NET any (msg:"CVE-2026-125615 Movable Type/PowerCMS mt-wizard.cgi access - KEV exploited"; flow:to_server,established; content:"mt-wizard"; http_uri; nocase; classtype:web-application-attack; sid:2026122301; rev:2; metadata:cve CVE-2026-125615, former_category WEB_SERVER;)
+
+# 2) CVE-2026-144980: Movable Type Data API (mt-data-api.cgi) reachable
+#    without authentication. Alert gives you an inventory of who calls it;
+#    allow-list trusted IPs in your SIEM after the first pass.
+alert http any any -> $HOME_NET any (msg:"CVE-2026-144980 Movable Type Data API (mt-data-api.cgi) access"; flow:to_server,established; content:"mt-data-api"; http_uri; nocase; classtype:web-application-activity; sid:2026122302; rev:2; metadata:cve CVE-2026-144980, former_category WEB_SERVER;)
+
+# 3) Related install/upgrade CGI surface: same "post-install script left
+#    reachable" class as CVE-2026-125615.
+alert http any any -> $HOME_NET any (msg:"Movable Type/PowerCMS mt-upgrade.cgi reachable after install (class: leftover install script)"; flow:to_server,established; content:"mt-upgrade"; http_uri; nocase; classtype:web-application-activity; sid:2026122303; rev:2; metadata:former_category WEB_SERVER;)
+
+# 4) CVE-2026-156442 class: SQL injection markers in the query string.
+#    Written as content chains (NOT pcre) because on Suricata 7.0.10 a pcre
+#    combined with content/http_uri on the same buffer did not fire in
+#    offline replay on this machine - see tests/test_suricata.sh.
+#    BASELINE BEFORE ENABLING: CMS/CatDV search and filter features
+#    legitimately contain "union" and quoted strings, so expect FPs and
+#    allow-list your known-good endpoints.
+#    4a) union + select, any separator, inside the query string
+alert http any any -> $HOME_NET any (msg:"SQLi class: union + select in HTTP query string (CVE-2026-156442 class - baseline first)"; flow:to_server,established; content:"?"; http_uri; content:"union"; nocase; content:"select"; nocase; distance:0; within:600; classtype:web-application-attack; sid:2026122304; rev:3; metadata:cve CVE-2026-156442, former_category WEB_SERVER;)
+#    4b) schema / time-based / benchmark markers, same class
+alert http any any -> $HOME_NET any (msg:"SQLi class: information_schema in HTTP query string (CVE-2026-156442 class)"; flow:to_server,established; content:"?"; http_uri; content:"information_schema"; nocase; distance:0; within:800; classtype:web-application-attack; sid:2026122308; rev:3; metadata:cve CVE-2026-156442, former_category WEB_SERVER;)
+alert http any any -> $HOME_NET any (msg:"SQLi class: sleep( marker in HTTP query string (CVE-2026-156442 class)"; flow:to_server,established; content:"?"; http_uri; content:"sleep("; nocase; distance:0; within:800; classtype:web-application-attack; sid:2026122309; rev:3; metadata:cve CVE-2026-156442, former_category WEB_SERVER;)
+alert http any any -> $HOME_NET any (msg:"SQLi class: benchmark( marker in HTTP query string (CVE-2026-156442 class)"; flow:to_server,established; content:"?"; http_uri; content:"benchmark("; nocase; distance:0; within:800; classtype:web-application-attack; sid:2026122310; rev:3; metadata:cve CVE-2026-156442, former_category WEB_SERVER;)
+
+# 5) CVE-2026-156441: possible unauthenticated account-creation attempt
+#    against CatDV Server (CWE-306, in-the-wild per the CVE record).
+#    No vendor API path was published, so this is coarse: POST whose URI
+#    contains both /api/ and "user". Treat hits as triage prompts and tune
+#    to your real CatDV API surface, or disable if too noisy.
+alert http any any -> $HOME_NET any (msg:"CVE-2026-156441 possible CatDV unauthenticated user/account creation (POST to /api/...user, coarse - tune)"; flow:to_server,established; content:"POST"; content:"/api/"; http_uri; content:"user"; http_uri; nocase; distance:0; within:200; classtype:web-application-attack; sid:2026122305; rev:3; metadata:cve CVE-2026-156441, former_category WEB_SERVER;)
+
+# 6) Related install/upgrade CGI surface (check), same class as above.
+alert http any any -> $HOME_NET any (msg:"Movable Type/PowerCMS mt-check.cgi reachable after install (class: leftover install script)"; flow:to_server,established; content:"mt-check"; http_uri; nocase; classtype:web-application-activity; sid:2026122306; rev:2; metadata:former_category WEB_SERVER;)

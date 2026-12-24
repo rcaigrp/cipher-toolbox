@@ -1,0 +1,29 @@
+# Suricata rules - edge-gateway foothold CLASS (not one CVE signature).
+# Defensive: alert on behaviour that shows the FortiWeb/ASA/ICS-style
+# management-plane probing and post-compromise persistence traffic.
+# Set HOME_NET (and optionally MGMT_NET) before enabling. Rule 8100006 needs
+# MGMT_NET defined, e.g.: suricata -T ... --set MGMT_NET=192.168.99.0/24
+
+# 1. Encoded path traversal fragments in HTTP requests (management-GUI
+#    path-confusion/auth-bypass probe shape), regardless of vendor endpoint.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"EDGE-CLASS traversal-encoded URI in request (gateway mgmt/VPN probe)"; flow:to_server,established; http.uri; pcre:"/(?i)(%2e%2e|%252e|%2e%252e)/"; classtype:attempted-recon; sid:8100001; rev:2;)
+
+# 2. Dot-dot-slash mix aimed at admin/VPN web paths.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"EDGE-CLASS dot-dot-slash mix against admin/VPN web path"; flow:to_server,established; http.uri; pcre:"/(?i)(\.\.%2f|%2f\.\.|%2e%2e\/)/"; classtype:attempted-recon; sid:8100002; rev:2;)
+
+# 3. Request for a 200 on an admin/VPN path after auth failures is a
+#    correlation problem better solved in the SIEM (see hunt_queries.md #2);
+#    here we alert on the raw request shape to admin/VPN login-adjacent paths
+#    from external with scriptable UA, which is the pre-bypass probe.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"EDGE-CLASS external request to gateway admin/VPN web path with scriptable client"; flow:to_server,established; http.uri; pcre:"/(?i)\/(admin|ui\/|remote\/|ssl-vpn|\+CSCOE)/"; http.user_agent; pcre:"/(?i)(curl|python|nikto|sqlmap|masscan|go-http)/"; classtype:web-application-attack; sid:8100003; rev:2;)
+
+# 4. Gateway configuration export / backup download endpoints hit from outside.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"EDGE-CLASS gateway config export/backup endpoint requested from external"; flow:to_server,established; http.uri; pcre:"/(?i)(config\.(export|download|backup)|backup\.(config|full)|\.(cfg|conf|bak))$/"; classtype:suspicious-filename-detect; sid:8100004; rev:2;)
+
+# 5. Admin user/account creation endpoint hit from external network (generic
+#    POST add/create admin|user|account across management UIs).
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"EDGE-CLASS admin user creation endpoint hit from external network"; flow:to_server,established; http.method; content:"POST"; http.uri; pcre:"/(?i)(add|create).*(admin|user|account)/"; classtype:attempted-admin; sid:8100005; rev:2;)
+
+# 6. (Optional) external source reaching the gateway management VLAN.
+#    Requires MGMT_NET to be set; disable or retune if you do not segment mgmt.
+#alert tcp $EXTERNAL_NET any -> $MGMT_NET 443  # DISABLED BY DEFAULT: requires MGMT_NET defined in suricata.yaml vars; uncomment and set it (msg:"EDGE-CLASS external source reaching gateway management VLAN"; flow:to_server,established; classtype:policy-violation; sid:8100006; rev:2;)

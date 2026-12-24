@@ -1,0 +1,33 @@
+# Fictional v1 List bundle: several whole objects under items:.
+# The scanner must apply kind-specific rules (K9 RBAC, K10 anonymous
+# binding) to each item with the item's own kind, not the List's.
+apiVersion: v1
+kind: List
+items:
+- apiVersion: v1
+  kind: Pod
+  spec:
+    containers:
+    - name: web
+      image: nginx:latest
+      securityContext:
+        runAsUser: 1000
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRoleBinding
+  metadata:
+    name: anon-access
+  subjects:
+  - kind: User
+    name: system:anonymous
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: cluster-admin
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRole
+  metadata:
+    name: read-secrets
+  rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get"]

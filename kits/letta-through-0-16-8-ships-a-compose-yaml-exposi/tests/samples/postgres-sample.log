@@ -1,0 +1,9 @@
+# TEST FIXTURE — synthetic PostgreSQL log lines (fake data).
+2026-12-10 03:14:22.113 PST [4821] LOG:  connection received: host=203.0.113.44 port=51882
+2026-12-10 03:14:22.480 PST [4821] LETTA_DB LOG:  connection authorized: user=letta database=letta SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384)
+2026-12-10 03:14:22.481 PST [4821] LETTA_DB LOG:  authentication succeeded (user=letta, method=md5)
+2026-12-10 03:15:02.902 PST [4821] LETTA_DB STATEMENT:  COPY tmp_prog (line) FROM PROGRAM 'id'
+2026-12-10 03:15:03.310 PST [4821] LETTA_DB LOG:  statement executed successfully (user=letta)
+2026-12-10 03:20:44.007 PST [4902] LETTA_DB LOG:  connection authorized: user=letta_app_x9f2 database=letta
+2026-12-10 03:20:44.009 PST [4902] LETTA_DB LOG:  authentication succeeded (user=letta_app_x9f2, method=scram-sha-256)
+2026-12-10 03:25:11.556 PST [4910] LETTA_DB LOG:  connection failed: user=letta database=letta (password authentication failed)

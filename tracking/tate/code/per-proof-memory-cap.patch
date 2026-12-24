@@ -1,0 +1,53 @@
+A contributor running one shard of the proofs locally on a machine with
+less virtual memory than the CI runner has cannot run the shard at all:
+.github/scripts/proofs.sh sets `ulimit -v $PROOF_MEMORY_KB` (14 GB) for the
+shard once, and on a smaller machine the shell exits with "cannot allocate
+memory" before the first proof runs. The limit is there so one proof that
+grows past the cap fails as out of memory instead of taking the machine
+down with it — which a per-proof limit does just as well.
+
+The patch moves the cap from the shard to each proof, so the value that
+matters is the one per proof, and the script still refuses nothing a CI
+runner would refuse. Verified by hand on this host: with a 1 GB cap the
+script fails exactly one proof ("out of memory at 1 GB") and reports the
+rest ok; see the .md next to the saved copy of this patch.
+
+--- a/.github/scripts/proofs.sh
++++ b/.github/scripts/proofs.sh
+@@ -24,9 +24,10 @@
+ ELAN_VERSION=4.2.4
+ ELAN_SHA256=42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63
+ 
+-# A runner of a public repository has 4 CPUs and 16 GB, and a shard runs
+-# one proof at a time. A proof gets 14 GB, so that one past it fails as
+-# out of memory rather than taking the runner down with it, and the
+-# slowest proof CI runs takes 15 minutes on a fast host: a proof past
+-# either cap is one to reshape.
++# A runner of a public repository has 4 CPUs and 16 GB, and a shard runs
++# one proof at a time. A proof gets 14 GB, so that one past it fails as
++# out of memory rather than taking the runner down with it. The cap is
++# set for each proof alone: a proof that ends leaves no limit behind, so
++# a proof that grows past the cap takes the next proof with it no more
++# than it takes the shard down. And the slowest proof CI runs takes 15
++# minutes on a fast host: a proof past either cap is one to reshape.
+ PROOF_MEMORY_KB=14000000
+ PROOF_MINUTES=60
+@@ -134,7 +135,9 @@
+ 	status=0
+ 	TMPDIR=$work/$name timeout "$((PROOF_MINUTES * 60))" \
+-		"$proofs/run.sh" -v "$name" </dev/null >"$log" 2>&1 || status=$?
++		( ulimit -v "$PROOF_MEMORY_KB"; \
++		  "$proofs/run.sh" -v "$name" </dev/null ) \
++		>"$log" 2>&1 || status=$?
+ 	if [ "$status" -eq 0 ]; then
+ 		grep '^ok' "$log"
+ 		rm -f "$log"
+@@ -174,9 +177,6 @@
+ 	printf 'proofs: the runner has %s CPUs and %s kB\n' "$(nproc)" \
+ 		"$(awk '$1 == "MemTotal:" { print $2 }' /proc/meminfo)"
+-	# dash and bash both take -v.
+-	# shellcheck disable=SC3045
+-	ulimit -v "$PROOF_MEMORY_KB"
+ 	rm -rf build/proofs
+ 	mkdir -p build/proofs
+ 	ran=0

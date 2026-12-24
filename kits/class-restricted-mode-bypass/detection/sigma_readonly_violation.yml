@@ -1,0 +1,92 @@
+title: Restricted-Mode Violation - Write From A Read-Only Session Or Principal
+id: 8f2f6a1e-0c3b-4d5e-9a1b-2c3d4e5f6a70
+status: stable
+description: >
+  Detects the class behaviour behind restricted-mode guard bypasses
+  (CVE-2026-154815 IoTDB MCP read-only, CVE-2026-150752 Fuseki admin-path
+  bypass, CVE-2026-24013 IoTDB forged sessionId): a write, DDL or admin
+  operation executed by a session/principal/role that is marked read-only,
+  or a write-shaped statement seen from a source that only ever holds
+  read grants. Tune field names to your audit pipeline (DB audit logs,
+  app logs, SIEM).
+author: cipher
+date: 2026-12-17
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-154815
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-150752
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-24013
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection_readonly_marker:
+    # whatever field marks the session/principal as restricted; adapt to your schema
+    session_mode|contains:
+      - 'read-only'
+      - 'readonly'
+      - 'read_only'
+      - 'READONLY'
+  selection_write_action:
+    action|contains:
+      - 'INSERT'
+      - 'UPDATE'
+      - 'DELETE'
+      - 'MERGE'
+      - 'CREATE'
+      - 'ALTER'
+      - 'DROP'
+      - 'INTO'
+      - 'WRITE'
+      - 'LOAD'
+      - 'GRANT'
+  condition: all of selection*
+falsepositives:
+  - A role mislabelled read-only that legitimately writes (fix the label)
+  - Audit pipeline duplicating a write event under two session tags
+level: high
+tags:
+  - attack.privilege_escalation
+  - attack.t1068
+  - cwe.cwe-863
+---
+title: Write-Shaped Statement From Read-Only Role - Database Audit
+id: 8f2f6a1e-0c3b-4d5e-9a1b-2c3d4e5f6a71
+status: stable
+description: >
+  Generic DB-audit version: a statement with write shape executed by a
+  principal whose effective grants are read-only (role name/convention),
+  catching SELECT...INTO / SERVICE-forwarded writes and any future
+  statement variant the read-only filter misses.
+author: cipher
+date: 2026-12-17
+logsource:
+  # `definition` belongs at the rule level, not under logsource, and `db` is
+  # not a valid sigma `product` — keep the pipeline hint as a comment so the
+  # file translates cleanly (pgAudit, MySQL audit plugin, IoTDB audit, ...).
+  category: database
+detection:
+  write_shape:
+    statement|contains:
+      - 'INTO'
+      - 'INSERT'
+      - 'UPDATE'
+      - 'DELETE'
+      - 'CREATE'
+      - 'ALTER'
+      - 'DROP'
+      - 'GRANT'
+      - 'SERVICE'
+  readonly_principal:
+    user|contains:
+      - 'readonly'
+      - 'read_only'
+      - 'reader'
+      - 'viewer'
+      - 'guest'
+      - 'mcp'
+  condition: write_shape and readonly_principal
+falsepositives:
+  - Read-only roles that legitimately run CREATE TEMP TABLE (tune)
+level: medium
+tags:
+  - cwe.cwe-863

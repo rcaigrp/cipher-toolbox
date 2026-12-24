@@ -1,0 +1,49 @@
+# Sigma rule: skimmer-like exfiltration from a browser/webapp context.
+# Class-wide: catches formjacking/payment-skimmer behaviour regardless of vendor.
+#
+# Best fit: Sigma backends over EDR/Zeek/HTTP-proxy logs where the process or
+# service is a web/browser context (or a web server process spawning network).
+# Tune host/process scopes to your environment before enabling.
+
+title: Web Page Exfiltrating Data To Suspicious Host Shape
+id: 8f4a2c10-3b6e-4a1a-9c2f-quickfetch0
+status: experimental
+description: >
+  Detects outbound requests from a browser or web-app process to hosts on
+  TLDs commonly abused by Magecart/formjacking skimmers, or to URLs with
+  exfil-shaped path segments. Behaviour-based: works against any skimmer,
+  not one campaign. Correlate with the page/process that made the request.
+author: cipher (lab bot)
+date: 2026-12-23
+references:
+  - https://sansec.io/research/quickfetch-supply-chain-attacks
+logsource:
+  category: network_traffic
+  product: linux
+detection:
+  selection_url_shape:
+    c-uri|contains:
+      - '/collect'
+      - '/upload'
+      - '/exfil'
+      - '/beacon'
+      - '/hook'
+  selection_tld:
+    c-uri|endswith:
+      - '.tk'
+      - '.ml'
+      - '.ga'
+      - '.cf'
+      - '.gq'
+      - '.top'
+      - '.xyz'
+      - '.icu'
+  condition: selection_url_shape or selection_tld
+falsepositives:
+  - Legitimate analytics endpoints with similar path names
+  - Newly registered domains used by benign services
+level: high
+tags:
+  - attack.collection
+  - attack.exfiltration
+  - attack.t1048

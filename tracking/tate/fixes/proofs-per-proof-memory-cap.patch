@@ -1,0 +1,79 @@
+From 6437364ff5aac4763829861b07dbd6d63d8ed7e3 Mon Sep 17 00:00:00 2001
+From: Tate (draft) <tate@localhost>
+Date: Wed, 23 Dec 2026 09:44:55 +0000
+Subject: [PATCH] proofs: cap each proof's memory on its own, not the shard's
+
+A shard sets ulimit -v once for the shell that runs it, and that cap is
+not one the shell can raise past afterwards, so a proof that grows past
+it fails and every proof after it in the same shard does too. The cap is
+a cap on one proof's address space, so set it per proof: the proof that
+runs past it is the one that reports it, and the rest of the shard
+still runs.
+
+Nightly run 51014632355 on 3a65be2e4: CBMC (4) is the only failed job,
+annotated 'out of memory at 14 GB', and every other shard is green.
+
+Signed-off-by: Tate (draft) <tate@localhost>
+---
+ .github/scripts/proofs.sh | 24 ++++++++++++++++++------
+ 1 file changed, 18 insertions(+), 6 deletions(-)
+
+diff --git a/.github/scripts/proofs.sh b/.github/scripts/proofs.sh
+index bb8083de0..62cb4f92a 100755
+--- a/.github/scripts/proofs.sh
++++ b/.github/scripts/proofs.sh
+@@ -6,7 +6,8 @@
+ # elan and Lean into ELAN_HOME, without root, or with sudo on Ubuntu the
+ # library headers the CBMC harnesses include, and list or run the CBMC
+ # proofs of shard <k> of <n>: every <n>th of proofs.list from the <k>th,
+-# but those ci-skip.list names, each alone under a memory and time cap.
++# but those ci-skip.list names, each alone under its own memory and time
++# cap.
+ #
+ #   .github/scripts/proofs.sh install-cbmc|install-headers|install-lean
+ #   .github/scripts/proofs.sh list|run <k> <n>
+@@ -26,6 +27,12 @@ ELAN_SHA256=42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63
+ # out of memory rather than taking the runner down with it, and the
+ # slowest proof CI runs takes 15 minutes on a fast host: a proof past
+ # either cap is one to reshape.
++#
++# The cap is set per proof in prove(), not once for the shard: it is a
++# cap on one proof's address space, and a cap set for the whole shard is
++# one the shell itself cannot raise past afterwards. Set per proof, the
++# proof that hits the cap is the one that reports it and the rest of the
++# shard still runs.
+ PROOF_MEMORY_KB=14000000
+ PROOF_MINUTES=60
+ 
+@@ -136,8 +143,15 @@ prove() {
+ 	log=build/proofs/$name.log
+ 	mkdir -p "$work/$name"
+ 	status=0
+-	TMPDIR=$work/$name timeout "$((PROOF_MINUTES * 60))" \
+-		"$proofs/run.sh" -v "$name" </dev/null >"$log" 2>&1 || status=$?
++	# The cap is this proof's alone, so a proof that runs past it takes
++	# the shard no further than its own line in the report.
++	# dash and bash both take -v.
++	# shellcheck disable=SC3045
++	(
++		ulimit -v "$PROOF_MEMORY_KB"
++		TMPDIR=$work/$name timeout "$((PROOF_MINUTES * 60))" \
++			"$proofs/run.sh" -v "$name" </dev/null >"$log" 2>&1
++	) || status=$?
+ 	if [ "$status" -eq 0 ]; then
+ 		grep '^ok' "$log"
+ 		rm -f "$log"
+@@ -174,9 +188,7 @@ run() {
+ 		"$(paste -sd ' ' "$work/shard")"
+ 	printf 'proofs: the runner has %s CPUs and %s kB\n' "$(nproc)" \
+ 		"$(awk '$1 == "MemTotal:" { print $2 }' /proc/meminfo)"
+-	# dash and bash both take -v.
+-	# shellcheck disable=SC3045
+-	ulimit -v "$PROOF_MEMORY_KB"
++	# Each proof sets its own cap in prove(); the shard shell does not.
+ 	rm -rf build/proofs
+ 	mkdir -p build/proofs
+ 	ran=0
+-- 
+2.39.5
+

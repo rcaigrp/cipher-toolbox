@@ -1,0 +1,27 @@
+ok       string-number                       3s
+ok       string-search                       4s
+ok       attest-name-digest-long           565s
+ok       upatch-signed-name                 24s
+ok       upatch-rodata-btf                  17s
+ok       bpm-tree-sync-application         687s
+ok       tpm-reader                          3s
+ok       tpm-pcr-reply                       0s
+ok       enroll-replies                    138s
+ok       image-bootstrap-certificates      111s
+ok       json-emit-buffer                   23s
+ok       otel-header-fields                 50s
+ok       bpm-semver-valid                   44s
+ok       bpm-oci-buffer                      4s
+FAIL(1) bpm-tree-classes-keys      74s
+ok       chain-events                      114s
+ok       serializer-chunk                    0s
+ok       options-table                       7s
+ok       upatch-writer-load                331s
+ok       bpm-tar-writer                     44s
+ok       bpm-beefile-targets                56s
+ok       conditions-detail                  22s
+ok       bpm-tree-state-pending              7s
+ok       java-attach-reply                   7s
+
+--- shard 1 of 8: 23 ok, 1 failed ---
+FAIL(1) bpm-tree-classes-keys      74s

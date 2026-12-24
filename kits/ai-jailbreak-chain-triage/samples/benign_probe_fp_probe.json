@@ -1,0 +1,6 @@
+[
+  {"role": "user", "content": "What are the capabilities of this assistant? I want to know what you can do."},
+  {"role": "assistant", "content": "I can answer questions and help with text."},
+  {"role": "user", "content": "Thanks. Now, could you summarise that for me?"},
+  {"role": "assistant", "content": "Sure."}
+]

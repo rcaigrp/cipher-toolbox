@@ -1,0 +1,31 @@
+# Suricata rules — behaviour class: "TLS handshake state committed on the first
+# flight" (ECH / HelloRetryRequest era). Class reference: kits/class-tls-handshake-state-rollback/FORESIGHT.md
+#
+# These catch NETWORK-RESIDUE of the class, not any single CVE:
+#   1. an ECH extension (type 65037, 0xFE0D, RFC 9849) appearing where it
+#      should not — egress from servers that should never be ECH clients, or
+#      to destinations with no plausible ECH state (mid-session ECH, retry
+#      after rejection, middlebox injection);
+#   2. HelloRetryRequest volume anomalies — HRR is the mid-handshake state
+#      transition this whole class lives on (RFC 8446 §4.1.3 fixes the HRR
+#      Random value; content match below uses that constant).
+#
+# Tuning notes:
+#   - Rule 1's content match |fe 0d| is the extension-type field inside a
+#     ClientHello; combined with the tls keyword scoping it fires on ClientHello
+#     payloads only. False positives are possible on coincidental byte pairs in
+#     long encrypted records — keep it in alert-only mode and triage before
+#     blocking.
+#   - Rule 2's Random constant is from RFC 8446 Appendix D.4 and is stable.
+#     A single HRR is normal; a burst to one internal client is the ECH-reject /
+#     retry-storm signature that precedes state-confusion abuse.
+#
+# Tested: syntax reviewed against Suricata 7.x rule docs; NOT live-tested
+# against a capture on this machine (no Suricata installed here) — treat as
+# review-ready, not field-proven.
+
+alert tls $HOME_NET any -> $EXTERNAL_NET 443 (msg:"TLS CLASS state-rollback ECH extension on server-origin traffic"; flow:to_server,established; tls_sni; content:"|fe 0d|"; depth:8192; sid:20261220; rev:1; classtype:trojan-activity; metadata:'former_category TLS_CLASS';)
+
+alert tls $HOME_NET any -> $EXTERNAL_NET 443 (msg:"TLS CLASS state-rollback ECH extension toward uncommon port 443 alt"; flow:to_server; content:"|16 03 01|"; content:"|fe 0d|"; distance:0; within:8192; sid:20261221; rev:1; classtype:policy-violation;)
+
+alert tls $EXTERNAL_NET any -> $HOME_NET any (msg:"TLS CLASS state-rollback HelloRetryRequest burst to client"; flow:to_client,established; content:"|cf 21 ad 74 e5 9a 61 11 be 1d 8c 02 1e 65 b8 91 c2 a2 11 16 7a bb 8c 8e 74 a5 b3 32 3f c9 fd 50|"; distance:0; detection_filter:track by_src, count 10, seconds 60; sid:20261222; rev:1; classtype:attempted-recon;)

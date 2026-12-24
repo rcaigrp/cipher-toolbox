@@ -1,0 +1,21 @@
+# Suricata rules — LiteLLM proxy body-parser / Content-Type confusion
+# Target advisories: GHSA-6g5v-v6mm-qqfv (9.9, auth/route parse conflict, patched
+# 1.108.33 / 1.112.9 / 1.113.7 / 1.114.1) and, on the network side, the unauthenticated
+# spend-log injection path documented in GHSA-pr9m-xfj5-j534 (patched 1.108.21 / 1.111.1).
+#
+# Signal 1: a JSON-only API route receives a form-encoded Content-Type at all
+#           (broad; will also fire on sloppy clients — tune before blocking).
+# Signal 2: a MIXED-CASE form Content-Type (e.g. "Application/X-Www-Form-Urlencoded")
+#           aimed at LiteLLM-style API paths — the exact interpretation-conflict pattern.
+#
+# Both rules look at the request header only. They are detection signals, not proof of
+# exploitation: correlate with the log hunts in hunt.md before escalating.
+
+alert http any any -> any any (msg:"LITELLM form-encoded Content-Type on JSON API path (possible GHSA-6g5v-v6mm-qqfv body-parser confusion)"; flow:to_server,established; content:"Content-Type|3a|"; http_header; nocase; content:"urlencoded"; http_header; nocase; pcre:"/^\/(?:v1\/)?(?:chat\/completions|embeddings|images|responses|key(?:\/generate|\/new|\/update|\/delete|\/list)?|user(?:\/new|\/info|\/delete|\/list)?|team(?:\/new|\/list)?|spend(?:\/logs)?|global(?:\/spend)?|guardrails?|model(?:\/new|\/info|\/list)?|auth\/|login|health\/liveliness)/U"; classtype:attempted-recon; sid:1000001; rev:1;)
+
+alert http any any -> any any (msg:"LITELLM MIXED-CASE form Content-Type on JSON API path (likely GHSA-6g5v-v6mm-qqfv exploit attempt)"; flow:to_server,established; content:"Content-Type|3a|"; http_header; nocase; pcre:"/(?i:content-type):[^\r\n]*(?=[^\r\n]*[A-Z])(?i:application\/x-www-form-urlencoded|multipart\/form-data)/"; pcre:"/^\/(?:v1\/)?(?:chat\/completions|embeddings|images|responses|key(?:\/generate|\/new|\/update|\/delete|\/list)?|user(?:\/new|\/info|\/delete|\/list)?|team(?:\/new|\/list)?|spend(?:\/logs)?|global(?:\/spend)?|guardrails?|model(?:\/new|\/info|\/list)?|auth\/|login|health\/liveliness)/U"; classtype:attempted-admin; sid:1000002; rev:1;)
+
+# Unauth spend-forge / spend-log injection signal: POSTs to spend-log or auth endpoints
+# that carry SQL-ish payloads in the URI or body. Broad by design; false positives
+# expected from scanners — treat as hunt input, not auto-block.
+alert http any any -> any any (msg:"LITELLM spend-log or auth endpoint with SQL-ish payload (possible GHSA-pr9m-xfj5-j534 / GHSA-w3rf-r5cc-8jcg attempt)"; flow:to_server,established; content:"POST"; http_method; pcre:"/^\/(?:v1\/)?(?:spend\/(?:logs|keys)|global\/spend|auth|login|key\/generate)/U"; content:"|22|q|22|:|22|"; http_client_body; content:"union"; http_client_body; nocase; pcre:"/(?:union[\s\//*]{1,10}select|sleep\s*\(|pg_sleep|information_schema)/U"; classtype:web-application-attack; sid:1000003; rev:1;)

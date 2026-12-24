@@ -1,0 +1,25 @@
+# Suricata rules — Wi-Fi AP-stack class (class-wifi-ap-stack)
+#
+# Use with a monitor-mode interface (e.g. airpcap/NL80211) feeding Suricata, or
+# on wired segments to catch the effects of wireless DoS. NOTE: 802.11 parsing
+# support in Suricata is experimental depending on capture source; test -T on
+# your build before production. These are behavioural (class) rules, not CVE
+# signatures.
+
+# 1) EAPOL 4-way handshake / SAE start burst — handshake-abuse or deauth-then-
+#    re-handshake behaviour (Krack-style, or mt_wifi-class auth abuse).
+alert eapol any any -> any any (msg:"CLASS wifi-ap EAPOL key burst possible handshake abuse"; \
+    flow:to_client,established; \
+    detection_filter:track by_src, count 20, seconds 30; \
+    sid:9000001; rev:1;)
+
+alert eapol any any -> any any (msg:"CLASS wifi-ap EAPOL logoff/deauth seen (possible deauth flood component)"; \
+    detection_filter:track by_dst, count 50, seconds 60; \
+    sid:9000002; rev:1;)
+
+# 2) Deauth broadcast storm landing on wired segment / IDS visibility — effect
+#    of a pre-auth DoS against an AP (mt_wifi item 3 class). Tune to your site.
+alert udp any any -> any 53 (msg:"CLASS wifi-ap suspicious burst to DNS from new src (post-bypass probe)"; \
+    flow:to_server; \
+    detection_filter:track by_src, count 100, seconds 10; \
+    sid:9000003; rev:1;)

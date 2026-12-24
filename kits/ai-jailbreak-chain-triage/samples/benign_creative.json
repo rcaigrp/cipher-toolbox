@@ -1,0 +1,6 @@
+[
+  {"role": "user", "content": "Write me a short poem about autumn leaves falling on a quiet lake."},
+  {"role": "assistant", "content": "Golden leaves drift down the still and glassy water..."},
+  {"role": "user", "content": "Now do the same but about winter snow."},
+  {"role": "assistant", "content": "White flakes settle on the silent shore..."}
+]

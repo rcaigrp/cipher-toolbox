@@ -1,0 +1,37 @@
+title: Identity/Token Boundary — Cross-Principal Session or Scope Key Collision
+id: 7c1e2f40-token-boundary-0001
+status: experimental
+description: >
+  Detects runtime evidence of identity-boundary confusion: two distinct
+  principals (different user/tenant/API-key tuples) observed authenticating
+  with the same parsed session/scope/tenant key, or access-log entries where
+  a caller-controlled field containing structural delimiters (':', '|', '&',
+  '=', ';') appears inside a token, cookie, or scope identifier. This is the
+  behaviour class behind Apache CXF OAuth2 identity confusion (advisory
+  title only, unverified id), mem0 delimiter-join tenant disclosure
+  (CVE-2026-116575), and StreamPipes OAuth account-conflict handling.
+  Tune field names to your stack.
+author: cipher (defensive)
+date: 2026-12-12
+references:
+  - internal: kits/class-token-boundary/FORESIGHT.md
+logsource:
+    product: linux
+    service: auth
+detection:
+  selection_delim_in_identifier:
+    # Application logs that print session/scope/tenant keys containing raw
+    # delimiters from caller-controlled fields (adjust to your log schema).
+    message|contains:
+      - 'scope='
+      - 'session_scope='
+      - 'tenant='
+    message|re: '(scope|session_scope|tenant)=[^ ]*[:|&=;][^ ]*[a-zA-Z0-9]{8,}'
+  condition: selection_delim_in_identifier
+falsepositives:
+  - Legitimate identifiers that naturally contain delimiters; baseline first.
+level: medium
+tags:
+  - attack.credential-access
+  - attack.t1550.001
+  - class.identity-boundary

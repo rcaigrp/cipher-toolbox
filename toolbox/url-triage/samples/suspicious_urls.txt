@@ -1,0 +1,14 @@
+# Fictional fixture URLs for tests. IP ranges are RFC 5737 documentation
+# ranges; domain names are invented. Nothing here is real or reachable.
+http://198.51.100.23/login.office365.verify
+http://paypa1-secure.top/signin
+http://user:p%40ssw0rd@203.0.113.9/axis2/admin
+https://bit.ly/3xFakeBitly
+http://secure-login.d0cumeht.com/doc
+https://app--docusign.com.signin-alert.click/auth
+http://xn--80ak6aa92e.com/path
+https://paypal.com.evil-example.tk/checkout
+http://qzvxtrwlmkpojnuifbg.top/a
+https://example.test/ok/path
+https://paypal.com.checkout-secure.link@a-real-host.test/
+http://netflix.com:8443/notify

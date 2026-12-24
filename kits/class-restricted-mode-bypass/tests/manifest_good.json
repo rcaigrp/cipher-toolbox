@@ -1,0 +1,7 @@
+{
+  "name": "testdb-mcp-good",
+  "tools": [
+    {"name": "query", "description": "Run a read-only SQL query"},
+    {"name": "list_tables", "description": "List table names"}
+  ]
+}

@@ -1,0 +1,30 @@
+# Suricata rules — management-plane exposure class
+# Purpose: catch (1) management/monitoring ports reached from outside the admin network,
+# (2) unauthenticated probes of known appliance management endpoints (behavioural, no exploit).
+# Deploy in front of servers that legitimately run management planes.
+#
+# VALIDATED with `suricata -T` (Suricata 7.0.10 on this machine) — all 3 rules load,
+# 0 failures. Notes kept here so the rules stay loadable when edited:
+#
+#  * ADDRESS GROUPS: $EXTERNAL_NET is Suricata's built-in "not $HOME_NET", so
+#    "!$HOME_NET" below means "from outside your admin range". Tune HOME_NET in
+#    suricata.yaml (vars: address-groups:). The previous "$ADMIN_NET" variable was
+#    declared with a bare `var ...` line in this file — Suricata 7 rejects that
+#    ("detect-parse: no rule options") and refuses the whole file.
+#  * STICKY BUFFERS: http.method is a sticky buffer and cannot be followed by pcre:
+#    ("Expression seen with a sticky buffer still set"). Working order is:
+#      http.uri; pcre:"..."; http.method; content:"GET";
+#    Reversing it, or putting content: on the uri buffer before the pcre, both fail.
+#  * A pcre: pattern must not contain a bare "|" or ";" — both are option
+#    separators in a Suricata rule ("bad option value formatting (possible
+#    missing semicolon)"). Use the hex escapes \x7c (|) and \x3b (;).
+#  * Only one pcre: may target a given sticky buffer in a rule (duplicates warn).
+
+# 1) Known admin/management ports contacted from outside the admin network.
+alert ip !$HOME_NET any -> $HOME_NET [8080,8081,8888,9392,9393,5985,5986,3000,4443] (msg:"MGMT-PLANE admin port contacted from outside admin network"; flow:to_server; classtype:trojan-activity; sid:8100001; rev:2;)
+
+# 2) Probe of well-known appliance management/config endpoints.
+alert http any any -> $HOME_NET any (msg:"MGMT-PLANE probe of appliance config/status endpoint"; flow:to_server; http.uri; pcre:"/^\/(?:cgi|goform|api\/v1\/(?:settings|config)|management|admin\/(?:config|health)|\.env|config\.json)/Ui"; http.method; content:"GET"; classtype:web-application-attack; sid:8100002; rev:2;)
+
+# 3) Injection / expression-language lookup tokens in a URL (RCE recon or callback).
+alert http any any -> $HOME_NET any (msg:"MGMT-PLANE injection pattern in URL (lookup/shell token)"; flow:to_server; http.uri; pcre:"/(?:\x24\x7b[a-zA-Z]+\x3a|\x7c\x7c|%0A|\x3bls|\x24\x28)/Ui"; classtype:web-application-attack; sid:8100003; rev:2;)

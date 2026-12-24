@@ -1,0 +1,14 @@
+name: internal
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: my-org/internal-action@v2   # first-party: exempt from pinning rules
+      - run: make build

@@ -1,0 +1,51 @@
+title: DrayTek Vigor2960 mainfunction.cgi Command Injection (CVE-2026-155181/155182/155183)
+id: 8f2a1c34-9b7e-4d5a-a1c2-77b3e0d9f101
+status: experimental
+description: >
+  Detects OS command injection attempts against the DrayTek Vigor2960
+  /cgi-bin/mainfunction.cgi handler. Targets the apmupload (CVE-2026-155181),
+  cvmupload (CVE-2026-155182) and mac_addr/toswitch (CVE-2026-155183) handlers,
+  but is written to catch the class: shell metacharacters or command-substitution
+  syntax appearing in CGI query/body parameters on the router admin endpoint.
+  All three flaws are authenticated (CVSS PR:H) - a hit means an admin session
+  was used (or is being attempted) to inject commands.
+author: cipher (lab bot, defensive use only)
+date: 2026-12-17
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-155181
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-155182
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-155183
+tags:
+  - attack.t1190
+logsource:
+  category: webserver
+  product: generic
+detection:
+  selection_uri:
+    cs-uri|contains: '/cgi-bin/mainfunction.cgi'
+  selection_injection:
+    cs-uri-query|contains:
+      - 'apmupload'
+      - 'cvmupload'
+      - 'mac_addr'
+      - 'toswitch'
+  filter_metacharacters:
+    cs-uri-query|contains:
+      - ';'
+      - '|'
+      - '`'
+      - '$('
+      - '&&'
+      - '||'
+      - '%0a'
+      - '%3b'
+      - '%7c'
+      - '%24'
+      - '%26%26'
+      - '%7b'
+      - "'"
+  condition: selection_uri and selection_injection and filter_metacharacters
+falsepositives:
+  - Legitimate configuration uploads or management actions that carry shell-like
+    characters in parameters - unlikely on these specific handlers; review source IP.
+level: high

@@ -1,0 +1,3 @@
+Low-entropy verification code used for provider "password"
+Invalid verification code for user a@example.com
+auth:signIn created session for a@example.com

@@ -93,7 +93,12 @@ class Scanner:
                 for i, line in enumerate(fh, 1):
                     yield i, line
         except OSError as exc:
-            self.errors.append(f"{rel}: {exc.strerror}")
+            self._error(f"{rel}: {exc.strerror}")
+
+    def _error(self, msg: str):
+        """Record a read error once (the same file is often checked twice)."""
+        if msg not in self.errors:
+            self.errors.append(msg)
 
     def check_content(self, rel: str):
         """Line-level pattern scan shared by script-ish files."""
@@ -117,8 +122,12 @@ class Scanner:
             return
         if st.st_mode & stat.S_IWOTH:
             self.add("HIGH", rel, "world-writable persistence file")
-        elif as_script and st.st_mode & stat.S_IWGRP:
-            self.add("MEDIUM", rel, "group-writable persistence file")
+        elif st.st_mode & stat.S_IWGRP:
+            # Group-writable persistence files are a finding on their own (a
+            # same-group user can rewrite anything root will run); `as_script`
+            # only raises the severity for files executed as a shell script.
+            self.add("MEDIUM", rel, "group-writable persistence file"
+                     + (" (executed as a script)" if as_script else ""))
 
     def check_writable_tree(self, rel: str):
         """Flag writable directories that feed root-run mechanisms."""
@@ -166,7 +175,7 @@ class Scanner:
                     for name in sorted(os.listdir(dirpath)):
                         files.append(f"{d}/{name}")
                 except OSError as exc:
-                    self.errors.append(f"{d}: {exc.strerror}")
+                    self._error(f"{d}: {exc.strerror}")
         for spool in CRON_SPOOLDIRS:
             dirpath = self.p(spool)
             if os.path.isdir(dirpath):
@@ -174,7 +183,7 @@ class Scanner:
                     for name in sorted(os.listdir(dirpath)):
                         files.append(f"{spool}/{name}")
                 except OSError as exc:
-                    self.errors.append(f"{spool}: {exc.strerror}")
+                    self._error(f"{spool}: {exc.strerror}")
         for rel in files:
             if not self.exists(rel) or os.path.isdir(self.p(rel)):
                 continue
@@ -216,7 +225,7 @@ class Scanner:
                         self.check_content(rel)
                         self.check_writable(rel, as_script=False)
             except OSError as exc:
-                self.errors.append(f"{initd}: {exc.strerror}")
+                self._error(f"{initd}: {exc.strerror}")
         if self.exists("etc/rc.local") and os.access(self.p("etc/rc.local"), os.X_OK):
             rel = "etc/rc.local"
             self.check_content(rel)
@@ -237,7 +246,7 @@ class Scanner:
                         self.check_content(rel)
                         self.check_writable(rel)
             except OSError as exc:
-                self.errors.append(f"etc/profile.d: {exc.strerror}")
+                self._error(f"etc/profile.d: {exc.strerror}")
 
     def check_shell_rcs(self):
         homes = []
@@ -248,7 +257,7 @@ class Scanner:
             try:
                 homes.extend(f"home/{u}" for u in sorted(os.listdir(home_dir)))
             except OSError as exc:
-                self.errors.append(f"home: {exc.strerror}")
+                self._error(f"home: {exc.strerror}")
         for home in homes:
             for rc in (".bashrc", ".profile", ".bash_profile", ".zshrc"):
                 rel = f"{home}/{rc}"
@@ -301,7 +310,7 @@ class Scanner:
             try:
                 names = sorted(os.listdir(dirpath))
             except OSError as exc:
-                self.errors.append(f"{base}: {exc.strerror}")
+                self._error(f"{base}: {exc.strerror}")
                 continue
             for name in names:
                 if not name.endswith(".rules"):
@@ -324,7 +333,7 @@ class Scanner:
             try:
                 names = sorted(os.listdir(dirpath))
             except OSError as exc:
-                self.errors.append(f"{base}: {exc.strerror}")
+                self._error(f"{base}: {exc.strerror}")
                 continue
             for name in names:
                 rel = f"{base}/{name}"

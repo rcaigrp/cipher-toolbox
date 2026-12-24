@@ -1,0 +1,24 @@
+# Suricata rules: network-side detection for checkout skimmers / formjacking.
+# Class-wide behaviour detection — not tied to one campaign or IOC.
+#
+# Scope: place on egress traffic of the web tier / office / checkout VLANs.
+# These fire on hostnames and URL shapes typical of skimmer exfil and on
+# large POSTs of form-encoded data from browser-context processes to
+# low-reputation-looking hosts. Tune before production.
+
+# 1) Egress to hosts on TLDs widely abused by skimmer crews
+alert http any any -> $HOME_NET any (msg:"SUSPECTED skimmer exfil TLD in HTTP host"; flow:to_server; http.host; pcre:"/\.(tk|ml|ga|cf|gq|top|xyz|icu)$/i"; classtype:trojan-activity; sid:9000001; rev:1;)
+
+# 2) Exfil-shaped paths (/collect, /upload, /exfil, /beacon) from web-facing clients
+alert http any any -> $HOME_NET any (msg:"SUSPECTED skimmer-like exfil path"; flow:to_server; http.uri; pcre:"/(collect|upload|exfil|beacon|hook)($|\?|\/)/i"; classtype:trojan-activity; sid:9000002; rev:1;)
+
+# 3) Card-number-shaped data in outbound POST bodies (skimmer stealing PANs).
+#    Luhn is not checked here — this is a shape detector: 13-19 digit runs
+#    possibly separated by spaces/dashes, labelled like card fields.
+alert http any any -> any any (msg:"POSSIBLE card data in outbound POST body"; flow:to_server,established; http.method; content:"POST"; content:"card"; nocase; depth:200; pcre:"/(card|cc|pan|number)[^0-9]{0,20}[0-9][0-9 \-]{11,22}/i"; classtype:policy-violation; sid:9000003; rev:2;)
+
+# 4) Newly-observed script host first-seen for checkout pages: placeholder for
+#    DNS/SNI intelligence feeds. Wire your passive DNS / fresh-domain feed here;
+#    the rule shape shows how to alert when a script src resolves to a host
+#    first seen <7 days ago.
+alert dns any any -> any any (msg:"DNS: fresh-domain check — pair with intel feed"; dns.query; pcre:"/^[a-z0-9-]{8,}\.(top|xyz|icu|click|shop)$/i"; classtype:trojan-activity; sid:9000004; rev:1;)

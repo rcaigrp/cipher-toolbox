@@ -1,0 +1,21 @@
+name: vulnerable-ci
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux]
+    permissions: write-all
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: npm install
+      - run: echo "${{ github.event.comment.body }}"
+      - run: bash --history-file /tmp/hist.log -c "make test"
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      - uses: some-vendor/action@main
+      - uses: some-vendor/pinned@v3
+      - uses: other/tool@1234567890abcdef1234567890abcdef12345678

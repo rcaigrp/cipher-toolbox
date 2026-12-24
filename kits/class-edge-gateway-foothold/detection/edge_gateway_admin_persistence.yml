@@ -1,0 +1,136 @@
+title: Edge gateway compromise - admin account persistence
+id: 82fe1294-a696-5736-a86e-3ae0d055d074
+status: experimental
+description: >
+  Behaviour-based detection for the edge-gateway foothold class: after an internet-facing
+  VPN/firewall/WAF gateway is compromised (via any CVE), attackers create rogue admin
+  accounts. This rule keys on the persistence behaviour - admin account creation on a
+  gateway device - not on a specific CVE. Tune field names to your device log schema.
+author: cipher (Ryan's lab)
+date: 2026-12-17
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-142383
+logsource:
+  product: network_firewall
+  service: admin
+detection:
+  selection:
+    event_type|startswith: 'admin_user'
+    action|contains:
+      - 'create'
+      - 'add'
+      - 'insert'
+      - 'new'
+    target_role|contains:
+      - 'admin'
+      - 'super'
+      - 'privileged'
+      - 'root'
+  filter_change_ticket:
+    change_ticket: 'true'   # field value is the literal string 'true'; omit the field when no ticket exists
+  condition: selection and not filter_change_ticket
+level: critical
+tags:
+  - attack.persistence
+  - attack.t1136.001
+falsepositives:
+  - Legitimate admin provisioning (should carry a change ticket or come from IdP/SCIM).
+
+---
+title: Gateway admin role elevation
+id: eeec8f22-f5bb-59ee-8d15-10e608444432
+status: experimental
+description: An existing account's role is elevated to administrator on an edge gateway outside a change ticket.
+logsource:
+  product: network_firewall
+  service: admin
+detection:
+  selection:
+    event_type|contains: 'role_change'
+    new_role|contains:
+      - 'admin'
+      - 'super'
+      - 'root'
+  filter_change_ticket:
+    change_ticket|exists: true
+  condition: selection and not filter_change_ticket
+level: high
+tags:
+  - attack.persistence
+  - attack.t1098
+falsepositives:
+  - Break-glass elevation by on-call staff (document and allow-list the actor).
+
+---
+title: Gateway config export or admin certificate enrollment
+id: b3c28250-4952-5f50-9e33-09e1ffe75b99
+status: experimental
+description: >
+  Full-config export/download or admin-scope certificate enrollment on an edge gateway.
+  Attackers steal configs (credentials, tunnels, internal targets) and plant admin
+  certificates that survive firmware patching.
+logsource:
+  product: network_firewall
+  service: admin
+detection:
+  selection_export:
+    event_type|contains:
+      - 'config_export'
+      - 'config_download'
+      - 'backup_create'
+  selection_cert:
+    event_type|contains: 'cert'
+    action|contains:
+      - 'enroll'
+      - 'import'
+      - 'generate'
+    scope: 'admin'
+  condition: selection_export or selection_cert
+level: high
+tags:
+  - attack.collection
+  - attack.t1005
+  - attack.persistence
+falsepositives:
+  - Scheduled, ticketed configuration backups.
+
+---
+title: Auth-bypass shaped burst against gateway management plane
+id: 3c08aa14-21ee-5b98-b04e-6026cf8399db
+status: experimental
+description: >
+  Encoded path-traversal fragments in request URIs aimed at gateway admin/VPN web paths,
+  and/or a burst of 401/404 immediately followed by a 200 on an admin path. This is the
+  shape of the FortiWeb/ASA/ICS management-plane auth-bypass class regardless of the CVE.
+  Map cs-uri to your proxy/WAF/gateway log field names.
+logsource:
+  product: webserver
+  service: http
+detection:
+  traversal_uri:
+    cs-uri|contains:
+      - '%2e%2e'
+      - '%252e%252e'
+      - '..%2f'
+      - '%2f%2e%2e'
+  admin_paths:
+    cs-uri-stem|contains:
+      - '/admin'
+      - '/ui/'
+      - '/api/'
+      - '/remote/'
+      - '/cgi-bin'
+  unauth_burst:
+    sc-status|startswith:
+      - '401'
+      - '404'
+  success_after:
+    sc-status: 200
+  condition: traversal_uri and admin_paths or (unauth_burst and success_after)
+# NOTE: the burst half should be correlated over a 5m window; express that via your
+# backend's aggregation (e.g. event_count over 300s grouped by source IP) or hunt_queries.md.
+level: critical
+tags:
+  - attack.t1190
+falsepositives:
+  - Approved vulnerability scanners (allow-list their source IPs and user agents).

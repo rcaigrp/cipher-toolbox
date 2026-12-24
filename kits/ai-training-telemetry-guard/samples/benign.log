@@ -1,0 +1,4 @@
+[2026-12-17T07:55:12Z] auth: login success user=jsmith from 10.0.4.19
+[2026-12-17T07:55:14Z] agent: capture event=typing_sample len=42 (redacted at source)
+[2026-12-17T08:01:03Z] error: upload failed retry=1
+[2026-12-17T08:03:10Z] agent: capture event=clipboard_sample len=87

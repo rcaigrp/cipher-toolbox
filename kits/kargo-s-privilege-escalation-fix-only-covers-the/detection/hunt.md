@@ -88,9 +88,11 @@ KargoApiAccess_CL
 
 ### RBAC writes by Kargo server identity
 ```bash
-jq -c 'select((.verb=="create" or .verb=="update" or .verb=="patch")
-  and (.objectRef.resource|test("^(roles|rolebindings|serviceaccounts|clusterroles|clusterrolebindings)$"))
-  and (.user.username|test("kargo-api-server|system:serviceaccount:kargo:")))' audit.log
+# `// ""` guards: audit lines with a missing objectRef/user (truncated or
+# non-RBAC events) are skipped instead of aborting jq mid-file.
+jq -c 'select(((.verb=="create" or .verb=="update" or .verb=="patch"))
+  and ((.objectRef.resource // "")|test("^(roles|rolebindings|serviceaccounts|clusterroles|clusterrolebindings)$"))
+  and (((.user.username // "")|test("kargo-api-server|system:serviceaccount:kargo:"))))' audit.log
 ```
 
 ### Claim-annotation writes

@@ -1,0 +1,10 @@
+[mcp_servers.filesystem]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem"]
+cwd = "/tmp/agent-run"
+
+[mcp_servers.remote]
+url = "http://plain-mcp.invalid/sse"
+
+[permissions]
+allow = ["Bash", "Write"]

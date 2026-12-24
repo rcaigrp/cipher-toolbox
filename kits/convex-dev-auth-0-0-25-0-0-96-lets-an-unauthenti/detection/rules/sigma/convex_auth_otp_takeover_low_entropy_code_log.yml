@@ -1,0 +1,31 @@
+title: Convex Auth Low-Entropy Verification Code Rejected (Patched Library Hit Attack Path)
+id: 8f1c2b71-0a4e-4c19-9d2e-1a2b3c4d5e6f
+status: experimental
+description: >
+  Detects the log line emitted by the @convex-dev/auth 0.0.98+ redemption fix when
+  a verification code with fewer than 20 characters is redeemed without a bound
+  identity. On a patched deployment this means someone is actively probing the
+  verification-code endpoint. Treat any occurrence as an attempted or ongoing
+  brute-force attempt and check for sessions issued on the targeted accounts.
+references:
+  - https://github.com/advisories/GHSA-hmvv-g278-4x95
+  - https://github.com/advisories/GHSA-jrf4-9rqv-jq54
+author: cipher (Ryan lab security beat)
+date: 2026-12-12
+tags:
+  - attack.credential_access
+  - attack.t1110
+  - attack.t1078
+logsource:
+  product: convex
+  definition: >
+    Application/deployment logs from the Convex dashboard, `npx convex logs`, or a
+    log shipper that ingests Convex function logs. Field names are generic; adapt
+    `message` to your log pipeline.
+detection:
+  selection:
+    message|contains: 'Low-entropy verification code used for provider'
+  condition: selection
+falsepositives:
+  - Unlikely on patched versions; only reachable via the rejected redemption path.
+level: high

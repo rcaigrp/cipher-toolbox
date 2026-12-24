@@ -1,0 +1,17 @@
+# TEST SAMPLE ONLY — clean app: no auth auto-linking, CSPRNG codes, verified-email required.
+# check_exposure.py must NOT flag this file.
+
+auth:
+  providers:
+    github:
+      clientId: "fake-clean-id"     # TEST FAKE
+  accountLinking:
+    enabled: false                  # explicit link step only
+    requireConfirmedLink: true
+  requireEmailVerification: true
+
+verification:
+  codeLength: 8
+  generator: crypto.randomBytes     # CSPRNG
+  expiry: 300                       # 5 minutes
+  maxAttempts: 3

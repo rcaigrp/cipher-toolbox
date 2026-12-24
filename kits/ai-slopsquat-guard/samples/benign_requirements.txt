@@ -1,0 +1,6 @@
+# Benign sample: well-known, real packages only.
+# (Sample for tests - nothing here is installed by the guard.)
+requests==2.32.3
+flask>=3.0
+numpy
+pyyaml

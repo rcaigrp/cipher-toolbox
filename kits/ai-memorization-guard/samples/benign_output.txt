@@ -1,0 +1,11 @@
+A few notes on secure storage of credentials:
+
+- Never hard-code secrets in source; use a secrets manager or environment
+  injection at deploy time.
+- Rotate keys regularly and scope them to least privilege.
+- For PostgreSQL you can use a connection string with a credentials file
+  instead of embedding the password in the URL.
+- Example format placeholder only: your_key_here_not_a_real_one_000000
+
+The OWASP guidance recommends scanning outputs and repositories for
+secret-shaped strings before they reach logs or chat windows.

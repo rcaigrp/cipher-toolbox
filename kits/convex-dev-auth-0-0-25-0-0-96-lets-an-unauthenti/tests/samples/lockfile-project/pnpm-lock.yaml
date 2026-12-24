@@ -1,0 +1,10 @@
+lockfileVersion: '6.0'
+
+packages:
+  /@convex-dev/auth/0.0.96:
+    resolution: {integrity: sha512-abc}
+    dependencies:
+      cookie: 0.5.0
+
+  /cookie/0.5.0:
+    resolution: {integrity: sha512-def}

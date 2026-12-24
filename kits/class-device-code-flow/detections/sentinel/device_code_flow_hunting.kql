@@ -1,0 +1,62 @@
+// Device code flow (RFC 8628) exposure and abuse — Azure AD / Entra sign-in logs.
+// Run in Microsoft Graph API / Log Analytics (SigninLogs table) against your own tenant.
+// READ ONLY. Change nothing.
+//
+// 1) Baseline: every device code flow sign-in, last 30 days.
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where Protocol contains "DeviceCode"
+| project TimeGenerated, UserPrincipalName, AppDisplayName, ResourceDisplayName,
+          IPAddress, Location, AuthenticationRequirement, ResultType,
+          ConditionalAccessStatus, DeviceDetail, CorrelationId
+| summarize SignIns = count(), Users = dcount(UserPrincipalName),
+            Apps = make_set(AppDisplayName, 20), IPs = make_set(IPAddress, 20)
+          by AppDisplayName, bin(TimeGenerated, 1d)
+| order by TimeGenerated desc
+
+// 2) Device code sign-in from a non-corporate / non-typical network.
+let CorpCIDRs = dynamic(["203.0.113.0/24", "198.51.100.0/24"]);  // <-- replace with your ranges
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where Protocol contains "DeviceCode"
+| where not (IPInRanges(IPv4, dynamic([{"start": tostring("")}])) != true)
+| extend IsCorp = ip_in_range(todynamic(IPv4), todynamic(CorpCIDRs))
+| where IsCorp == false
+| project TimeGenerated, UserPrincipalName, AppDisplayName, IPAddress,
+          AuthenticationRequirement, ResultType, ConditionalAccessStatus
+| order by TimeGenerated desc
+
+// 3) Client-level inventory question: which apps are used with device code?
+//    Cross-check this list against your authorized app inventory; anything not
+//    on that list is either a shadow app or an attacker-registered app.
+SigninLogs
+| where TimeGenerated > ago(90d)
+| where Protocol contains "DeviceCode"
+| summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+            UniqueUsers = dcount(UserPrincipalName), Total = count()
+          by AppId, AppDisplayName
+| order by Total desc
+
+// 4) Device code sign-in that succeeded despite a Conditional Access block
+//    (the "policy did not fire" case — investigate, do not assume it is fine).
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where Protocol contains "DeviceCode"
+| where ResultType == 0
+| where ConditionalAccessPolicies !empty and ConditionalAccessPolicies has "report-only"
+| project TimeGenerated, UserPrincipalName, AppDisplayName, IPAddress,
+          ConditionalAccessPolicies, ConditionalAccessStatus
+
+// 5) Post-auth blast radius after any device code sign-in (60 minute window).
+let dcf = SigninLogs
+| where TimeGenerated > ago(7d)
+| where Protocol contains "DeviceCode" and ResultType == 0
+| project UserPrincipalName, DcfTime = TimeGenerated;
+AuditLogs
+| where TimeGenerated > ago(7d)
+| where OperationName in ("Add delegated permission grant", "New rule created",
+                          "Add service principal", "User credential added",
+                          "Consent to application")
+| join kind=inner (dcf) on UserPrincipalName
+| where TimeGenerated between (DcfTime .. DcfTime + 60m)
+| project TimeGenerated, UserPrincipalName, OperationName, TargetResources, InitiatedBy

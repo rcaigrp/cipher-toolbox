@@ -1,0 +1,32 @@
+title: Hunt - Chromium-family engine version floor (concurrency race class)
+id: 7f2a1c40-9b2d-4c11-8f77-3c1b0a9d5e21
+status: stable
+description: >
+  Hunt for engines whose version is below the fix floor for the 2026-12-15
+  Chromium concurrency batch (CVE-2026-153118 / 153186 / 153195 / 153253 /
+  153261 / 153264 and the 158.x batch). This is a PRECONDITION hunt, not an
+  exploitation hunt: a low version means the machine is reachable by the whole
+  class, which is what a race-driven sandbox escape needs first.
+  Source field: any proxy / CASB / web-gateway log line carrying a User-Agent
+  (Squid, Zscaler, Netskope, Prisma, PAN, FortiGate, nginx access log).
+logsource:
+  category: proxy
+  product: generic
+detection:
+  selection_engine:
+    cs(User-Agent)|contains: 'Chrome/'
+  filter_managed:
+    cs(User-Agent)|contains: 'Edge/'
+  condition: selection_engine and not filter_managed
+fields:
+  - src_ip
+  - cs(User-Agent)
+  - cs-host
+falsepositives:
+  - Embedded CEF/Electron apps that pin an old engine on purpose (kiosks, RPA).
+    Those are exactly the machines with no update path - keep them on the list.
+level: medium
+tags:
+  - cwe.cwe-362
+  - cwe.cwe-367
+  - attack.t1068

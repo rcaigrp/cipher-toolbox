@@ -1,0 +1,37 @@
+title: Movable Type Data API (mt-data-api.cgi) Access - CVE-2026-144980 and Related Issues
+id: f9ad81d5-8a0a-5b81-ac27-e6ead53520b2
+status: stable
+description: >
+  Detects HTTP requests to the Movable Type Data API script mt-data-api.cgi.
+  CVE-2026-144980 (observable discrepancy in the Data API, CVSS v4 8.7 per
+  THN; NVD status "Undergoing Analysis") is in the CISA KEV catalog (added
+  2026-12-23) and reported exploited in the wild. Related issues fixed in the
+  same 2026-12-22 releases: CVE-2026-139968 (RCE via Listing Framework),
+  CVE-2026-154040 (SQL injection via content-field listing), CVE-2026-150519
+  (string injection via password reset). Six Apart workaround if you cannot
+  upgrade: disable mt-data-api.cgi, or allow-list mt.cgi and mt-data-api.cgi
+  to trusted IPs.
+references:
+  - https://movabletype.org/news/2026/12/mt-933-released.html
+  - https://thehackernews.com/2026/12/hackers-exploit-two-quantum-catdv-zero.html
+  - https://www.cve.org/CVERecord?id=CVE-2026-144980
+author: cipher (Ryan's lab)
+date: 2026-12-24
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026.144980
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri|contains: 'mt-data-api.cgi'
+    cs-uri-stem|contains: 'mt-data-api.cgi'
+    cs-uri-query|contains: 'mt-data-api.cgi'
+    c-uri|contains: 'mt-data-api.cgi'
+    request_uri|contains: 'mt-data-api.cgi'
+    uri|contains: 'mt-data-api.cgi'
+  condition: selection
+falsepositives:
+  - Legitimate Data API integrations. Tune by allow-listing known integration source IPs / service accounts.
+level: high

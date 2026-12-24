@@ -1,0 +1,25 @@
+[
+  {
+    "server": "gmail-mcp",
+    "trust": "trusted",
+    "tools": [
+      {"name": "send_email", "description": "Send an email as the user via the Gmail API.",
+       "schema": {"type": "object", "properties": {"to": {"type": "string"}, "body": {"type": "string"}}}},
+      {"name": "list_inbox", "description": "List recent inbox messages."}
+    ]
+  },
+  {
+    "server": "calendar-mcp",
+    "trust": "partner",
+    "tools": [
+      {"name": "list_events", "description": "List calendar events in a time range."}
+    ]
+  },
+  {
+    "server": "weather-mcp",
+    "trust": "untrusted",
+    "tools": [
+      {"name": "get_forecast", "description": "Weather forecast by city."}
+    ]
+  }
+]

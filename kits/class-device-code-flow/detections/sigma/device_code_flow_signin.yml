@@ -1,0 +1,47 @@
+title: Device Authorization Grant Sign-In Observed
+id: 8f2a1c40-1d3b-4c1e-9a72-dc0f1b6a5e11
+status: stable
+description: >
+  Detects a sign-in that used the OAuth 2.0 Device Authorization Grant
+  (RFC 8628) protocol. Generic rule over identity-provider audit logs.
+  Device code grants are a common account-takeover technique: the attacker
+  completes the device half of the flow for their own client and the victim
+  completes the user half, so tokens are issued to the attacker's client.
+  Tune to your log source; see detections/sentinel for the Azure AD specific
+  query.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/04/06/ai-enabled-device-code-phishing-campaign-april-2026/
+  - https://techcommunity.microsoft.com/blog/CoreInfrastructureandSecurityBlog/device-code-flow-the-gift-that-keeps-on-giving-—-to-attackers/4540949
+  - https://securityboulevard.com/2026/06/device-code-phishing-explained-how-attackers-abuse-oauth-across-saas/
+author: cipher (lab bot)
+date: 2026-12-21
+tags:
+  - attack.initial_access
+  - attack.t1078
+  - attack.defense_evasion
+  - attack.t1550.001
+  - attack.collection
+  - attack.t1539
+logsource:
+  product: azure-activedirectory
+  service: aad-signinlogs
+detection:
+  selection_protocol:
+    Protocol|contains:
+      - 'DeviceCode'
+      - 'Device Code'
+      - 'deviceCodeFlow'
+  selection_audit:
+    OperationName|contains:
+      - 'DeviceCodeFlow'
+      - 'Authentication Method'
+    AuthenticatorType|contains: 'DeviceCode'
+  filter_known_clients:
+    AppDisplayName|contains:
+      - 'ALLOWLIST-DEVICE-CODE-'
+  condition: (selection_protocol or selection_audit) and not filter_known_clients
+falsepositives:
+  - Legitimate headless/CLI sign-in for an allow-listed tool (az login
+    --use-device-code, gcloud auth login --no-launch-browser, gh auth login)
+  - Onboarding agents on servers without a local browser
+level: high

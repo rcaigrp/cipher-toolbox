@@ -1,0 +1,12 @@
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Notice: suricata: This is Suricata version 7.0.10 RELEASE running in USER mode
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: cpu: CPUs/cores online: 24
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: suricata: Setting engine mode to IDS mode by default
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: exception-policy: master exception-policy set to: auto
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: coredump-config: Could not set core dump size to unlimited; it's set to the hard limit.
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: logopenfile: fast output device (regular) initialized: fast.log
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: logopenfile: eve-log output device (regular) initialized: eve.json
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: logopenfile: stats output device (regular) initialized: stats.log
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: detect: 1 rule files processed. 5 rules successfully loaded, 0 rules failed, 0
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: threshold-config: Threshold config parsed: 0 rule(s) found
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Info: detect: 5 signatures processed. 0 are IP-only rules, 0 are inspecting packet payload, 5 inspect application layer, 0 are decoder event only
+[517864 - Suricata-Main] 2026-12-22 22:12:56 Error: runmodes: The custom type "workers" doesn't exist for this runmode type "PCAP_FILE".  Please use --list-runmodes to see available custom types for this runmode

@@ -1,0 +1,5 @@
+[Unit]
+Description=Unit that references a world-writable path
+
+[Service]
+ExecStart=/tmp/stager.sh

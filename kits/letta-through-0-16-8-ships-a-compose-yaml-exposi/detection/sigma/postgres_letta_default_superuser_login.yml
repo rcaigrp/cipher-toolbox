@@ -1,0 +1,43 @@
+title: Postgres superuser login with default letta credentials (CVE-2026-150649)
+id: 7c1f4b21-9d3a-4c6e-8b1f-0a2e5d7c9b31
+status: test
+description: >
+  Detects successful PostgreSQL authentication as the default 'letta' superuser,
+  which is the insecure default shipped in Letta through 0.16.8 compose.yaml
+  (POSTGRES_USER/POSTGRES_PASSWORD default to 'letta'). An unauthenticated remote
+  attacker with network reach to published port 5432 can use this role to read or
+  modify every tenant's data and execute OS commands via COPY ... FROM PROGRAM.
+  Works on PostgreSQL log_line_prefix entries that include user/database info
+  (e.g. '%m %p %u %d'). Tune host/user filters to your environment.
+author: cipher (defensive kit for Ryan's lab)
+date: 2026-12-12
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-150649
+logsource:
+  product: postgresql
+  service: database
+detection:
+  selection_auth_ok:
+    message|contains:
+      - 'authentication succeeded'
+      - 'COMPLETED'
+      - 'login was successful'
+  selection_default_user:
+    user|contains:
+      - 'letta'
+    # If your logs do not parse a 'user' field, match the raw message instead:
+    message|contains: 'letta'
+  filter_local_tooling:
+    # Optional: silence local admin sessions from the DB host itself.
+    client_addr|startswith:
+      - '127.0.0.1'
+      - '::1'
+  condition: selection_auth_ok and selection_default_user and not filter_local_tooling
+falsepositives:
+  - Legitimate DBA/maintenance sessions using the letta role (rename the role
+    and update this rule once migrated).
+level: critical
+tags:
+  - attack.initial_access
+  - attack.t1078
+  - cve.2026.150649

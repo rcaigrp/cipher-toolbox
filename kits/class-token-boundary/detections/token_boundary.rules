@@ -1,0 +1,10 @@
+# Suricata rules — identity/token boundary confusion (defensive, detection-only)
+# Fires on request-side anomalies typical of token/scope re-parse confusion:
+# caller-controlled identity fields carrying structural delimiters, and
+# OAuth state/code parameters carrying injection shapes. Tune to your estate.
+
+alert http any any -> $HOME_NET any (msg:"IDENTITY-BOUNDARY OAuth state param with delimiter injection shapes"; flow:to_server; http.uri; content:"state="; distance:0; pcre:"/state=[^&]*[|;]/Ui"; classtype:web-application-attack; sid:9000001; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"IDENTITY-BOUNDARY token/scope field with embedded scope separator"; flow:to_server; http.uri; content:"scope"; distance:0; pcre:"/scope=[^&]*[:|;]/Ui"; classtype:web-application-attack; sid:9000002; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"IDENTITY-BOUNDARY cookie carrying JSON/serialized identity blob"; flow:to_server; http.cookie; pcre:"/(session|scope|identity|principal)[^=]*=[^;]*(%7B|%5B|%22|%7D|%5D)/Ui"; classtype:web-application-attack; sid:9000003; rev:1;)

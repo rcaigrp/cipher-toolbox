@@ -1,0 +1,7 @@
+{
+  "name": "sample-new-electron-app",
+  "version": "2.0.0",
+  "dependencies": {
+    "electron": "^41.0.0"
+  }
+}

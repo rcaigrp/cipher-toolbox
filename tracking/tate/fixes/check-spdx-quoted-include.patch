@@ -1,0 +1,52 @@
+diff --git a/.github/scripts/check-spdx.sh b/.github/scripts/check-spdx.sh
+index 5d3b0508..947b08c1 100755
+--- a/.github/scripts/check-spdx.sh
++++ b/.github/scripts/check-spdx.sh
+@@ -238,7 +238,10 @@ while [ -s "$work/bpf.pending" ]; do
+ 		if [ "$expr" != "$DUAL" ]; then
+ 			report "$f" "compiled into a BPF object${from:+ (included from $from)} but licensed '${expr:-no tag}'; BPF objects carry '$DUAL'"
+ 		fi
+-		for inc in $(sed -n 's/^[[:space:]]*#[[:space:]]*include[[:space:]]*"\([^"]*\)".*/\1/p' "$f"); do
++		# One include per line: a quoted header name may carry
++		# spaces, which word splitting would tear apart.
++		sed -n 's/^[[:space:]]*#[[:space:]]*include[[:space:]]*"\([^"]*\)".*/\1/p' "$f" |
++		while IFS= read -r inc; do
+ 			for dir in "$(dirname "$f")" bpf/lib; do
+ 				[ -f "$dir/$inc" ] || continue
+ 				cand=$(realpath --relative-to=. "$dir/$inc")
+diff --git a/testing/ci-checks/t0002-check-spdx.sh b/testing/ci-checks/t0002-check-spdx.sh
+index ea76dcad..eded10f7 100755
+--- a/testing/ci-checks/t0002-check-spdx.sh
++++ b/testing/ci-checks/t0002-check-spdx.sh
+@@ -94,6 +94,10 @@ put "$B/bpf/sub/inner.h" '/* SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause */
+ put "$B/bpf/deep.h" '/* SPDX-License-Identifier: BSD-2-Clause */'
+ put "$B/fx/a.bpf.c" '// SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause' \
+ 	'#include "common.h"'
++put "$B/fx/quoted.bpf.c" '// SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause' \
++	'#include "shared types.h"'
++put "$B/fx/shared types.h" '/* SPDX-License-Identifier: BSD-2-Clause */'
++put "$B/fx/types.h" '/* SPDX-License-Identifier: BSD-2-Clause */'
+ put "$B/bpf/lib/common.h" '/* SPDX-License-Identifier: BSD-2-Clause */'
+ put "$B/pkg/Beefile" '[package]' 'license = "GPL-2.0 OR BSD-2-Clause"' \
+ 	'[[files]]' 'source = "decoders/x.lua"' '[[files]]' 'source = "gen.py"'
+@@ -109,7 +113,7 @@ put "$B/notag.toml" 'name = "x"'
+ 
+ test_expect_success 'a tree of badly tagged files fails' '
+ 	! check "$B" &&
+-	grep -q "^19 SPDX problems" "$W/err"
++	grep -q "^20 SPDX problems" "$W/err"
+ '
+ 
+ test_expect_success 'the form of the tag follows the file type' '
+@@ -131,6 +135,11 @@ test_expect_success 'only the two expressions of the tree are accepted' '
+ 	grep -q "^dual.c: licence expression .BSD-2-Clause OR GPL-2.0. is neither" "$W/err"
+ '
+ 
++test_expect_success 'a quoted include name keeps its spaces' '
++	grep -q "^fx/shared types.h: compiled into a BPF object (included from fx/quoted.bpf.c)" "$W/err" &&
++	! grep -q "fx/types.h: compiled into a BPF object (included from fx/quoted.bpf.c)" "$W/err"
++'
++
+ test_expect_success 'BPF objects and the headers they include carry the dual licence' '
+ 	grep -q "^prog.bpf.c: compiled into a BPF object but licensed .BSD-2-Clause." "$W/err" &&
+ 	grep -q "^bpf/lib.h: compiled into a BPF object (included from bpf/lsm.c) but licensed" "$W/err" &&

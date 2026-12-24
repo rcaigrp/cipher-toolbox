@@ -1,0 +1,42 @@
+title: LiteLLM Proxy - Possible GHSA-6g5v-v6mm-qqfv Body-Parser Confusion Attempt
+id: 6g5v-v6mm-chain-0004
+status: stable
+description: >
+  A JSON-only LiteLLM API route received a request whose Content-Type header was
+  form-encoded (ideally with odd/mixed casing, e.g. "Application/X-Www-Form-Urlencoded").
+  In GHSA-6g5v-v6mm-qqfv the auth layer parses such a body as empty while the route
+  handler parses it as JSON (CWE-436), letting any valid virtual key bypass request-body
+  checks. Any such request against an unpatched proxy (<1.108.33 / <1.112.9 / <1.113.7 /
+  <1.114.1) should be treated as an attack attempt.
+references:
+  - https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html
+author: cipher (Ryan's lab)
+date: 2026-12-19
+logsource:
+  category: webserver
+  product: generic   # nginx-style access log (combined format) or equivalent
+detection:
+  selection_path:
+    cs-uri-stem|startswith:
+      - '/v1/chat/completions'
+      - '/v1/embeddings'
+      - '/v1/responses'
+      - '/v1/key'
+      - '/v1/user'
+      - '/v1/spend'
+      - '/v1/guardrails'
+      - '/v1/model'
+      - '/key/generate'
+      - '/user/new'
+      - '/spend/logs'
+  selection_form_ct:
+    c-content-type|contains:
+      - 'form-urlencoded'
+      - 'Form-Urlencoded'
+      - 'FORM-URLENCODED'
+      - 'multipart/form-data'
+      - 'Multipart/Form-Data'
+  condition: selection_path and selection_form_ct
+falsepositives:
+  - Misconfigured internal clients posting form data to the API; still worth a look on an unpatched proxy.
+level: critical

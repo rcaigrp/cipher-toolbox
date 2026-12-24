@@ -1,0 +1,43 @@
+title: Kargo CRM SQL Injection - Raw Database Or Framework Error Messages
+id: 7f2a1c10-0002-4a10-9001-000000000002
+status: stable
+description: >
+  Detects database or framework error text that commonly follows a SQL injection
+  probe against Mysoft Kargo CRM (CVE-2026-19235): unclosed quotation mark, SQLSTATE
+  codes, ODBC/OLE DB provider errors, quoted-string-not-terminated. If the source
+  had not authenticated yet, treat it as unauthenticated pre-auth injection and
+  correlate with the web-log rule.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-19235
+  - https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1808
+author: cipher (Ryan's lab)
+date: 2026-12-23
+tags:
+  - attack.credential-access
+  - attack.t1505
+  - cve.2026-19235
+logsource:
+  category: database
+detection:
+  selection_unclosed_quote:
+    Message|contains:
+      - "Unclosed quotation mark"
+      - "quoted string not properly terminated"
+      - "Quote wasn't terminated"
+  selection_sqlstate:
+    Message|contains:
+      - "SQLSTATE["
+      - "ODBC SQL Server Driver"
+      - "Microsoft OLE DB Provider for SQL Server"
+      - "mysqli_sql_exception"
+      - "mysql_fetch"
+  selection_framework_500:
+    EventID|startswith: "500"
+    Message|contains:
+      - "SQL"
+      - "syntax error near"
+  condition: selection_unclosed_quote or selection_sqlstate or selection_framework_500
+falsepositives:
+  - Application bugs that surface raw DB errors (fix them, do not silence)
+  - Legitimate admin tooling issuing malformed queries
+level: high

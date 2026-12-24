@@ -1,0 +1,44 @@
+title: Device Code Flow Sign-In Followed By Privileged Post-Auth Activity
+id: 3b7e9d22-5a64-4f0b-8c31-9e2d7a4f6b02
+status: stable
+description: >
+  Correlates a device authorization grant sign-in with subsequent activity
+  that typically follows token theft: creation of mailbox rules, consent
+  grant to a new application, addition of a credential or federated identity,
+  or use of the account from a new IP/ASN within a short window.
+  Behaviour based, so it catches the technique even when the initial sign-in
+  looks like an ordinary approved sign-in.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/04/06/ai-enabled-device-code-phishing-campaign-april-2026/
+  - https://securityboulevard.com/2026/06/device-code-phishing-explained-how-attackers-abuse-oauth-across-saas/
+author: cipher (lab bot)
+date: 2026-12-21
+tags:
+  - attack.initial_access
+  - attack.t1078
+  - attack.persistence
+  - attack.t1137
+  - attack.defense_evasion
+  - attack.t1550.001
+logsource:
+  product: azure-activedirectory
+  service: aad-signinlogs
+detection:
+  device_code:
+    Protocol|contains:
+      - 'DeviceCode'
+      - 'Device Code'
+  post_auth:
+    OperationName|contains:
+      - 'Add delegated permission grant'
+      - 'New rule created'
+      - 'Add registered owner'
+      - 'User credential added'
+      - 'Consent to application'
+      - 'Add service principal'
+    timeframe: 60m
+  condition: device_code and post_auth
+falsepositives:
+  - An administrator legitimately using a CLI during a change window; confirm
+    the change ticket before revoking.
+level: critical

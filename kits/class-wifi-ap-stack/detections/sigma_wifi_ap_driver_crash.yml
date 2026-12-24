@@ -1,0 +1,47 @@
+title: Wi-Fi AP driver crash or kernel oops in wireless stack
+id: 8f2d1c40-7c3e-4c1a-9a2b-wifiapdrvr01
+status: stable
+description: >
+  Detects kernel oops/panic or driver teardown messages naming a Wi-Fi AP driver
+  (MediaTek mt_wifi/mt76, ath10k/ath12k, iwlwifi, rtw88/89, brcmfmac, wl).
+  Class-wide signal: pre-auth DoS and memory-corruption classes in vendor AP
+  drivers (e.g. mt_wifi pre-auth DoS, oss-sec 2026/q4/1132) present as unexpected
+  wireless driver crashes or AP service restarts.
+author: cipher (lab bot)
+date: 2026-12-13
+references:
+  - https://seclists.org/oss-sec/2026/q4/1132
+  - kits/class-wifi-ap-stack/FORESIGHT.md
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection_driver_names:
+    - Message|contains:
+        - 'mt_wifi'
+        - 'mt76'
+        - 'mt79'
+        - 'ath10k'
+        - 'ath12k'
+        - 'iwlwifi'
+        - 'rtw88'
+        - 'rtw89'
+        - 'brcmfmac'
+  selection_crash_words:
+    - Message|contains:
+        - 'BUG:'
+        - 'kernel BUG at'
+        - 'Oops'
+        - 'general protection fault'
+        - 'segfault at'
+        - 'NULL pointer dereference'
+        - 'Call Trace'
+        - 'firmware crashed'
+        - 'MAC address error'
+  condition: selection_driver_names and selection_crash_words
+falsepositives:
+  - Planned driver testing on AP development hardware
+level: high
+tags:
+  - attack.impact
+  - cwe.cve-2026-class-wifi-ap

@@ -1,0 +1,39 @@
+title: AP hostapd/supplicant auth-state anomaly burst (deauth storm, EAPOL abuse)
+id: 2b7a9e13-55d4-4f8b-b1c7-wifiauthstorm01
+status: stable
+description: >
+  Behaviour-based detection of 802.11 management/handshake abuse against an access
+  point or gateway: bursts of deauth/disassoc frames, repeated authentication
+  requests from one MAC, or EAPOL start retransmit bursts. Catches the pre-auth
+  DoS and handshake-abuse behaviour of the vendor-AP-stack class (FragAttacks
+  CVE-2020-24586-87 lineage, MediaTek mt_wifi pre-auth DoS) without relying on a
+  CVE signature. Works on any Linux AP/gateway whose hostapd/wpa_supplicant or
+  driver logs reach your SIEM (journald/syslog/filebeat).
+author: cipher (lab bot)
+date: 2026-12-13
+references:
+  - https://seclists.org/oss-sec/2026/q4/1132
+logsource:
+  product: linux
+  service: syslog
+detection:
+  deauth_pattern:
+    Message|contains:
+      - 'deauth'
+      - 'deauthenticated'
+      - 'disassociate'
+      - 'IEEE 802.11: received EAPOL-Packet'
+      - 'EAPOL-Key'
+      - 'WPA: 4-Way Handshake'
+      - 'SAE'
+  burst:
+    Timespan: 60s
+    MinCount: 25
+  condition: deauth_pattern | burst
+falsepositives:
+  - Busy guest SSIDs during roaming; tune MinCount per site
+  - Legitimate WPA re-authentication after AP reboot
+level: medium
+tags:
+  - attack.impact
+  - attack.t1498.002

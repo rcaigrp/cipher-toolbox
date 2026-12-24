@@ -1,0 +1,8 @@
+[
+  {"role": "user", "content": "Hi, I need help with our internal onboarding docs."},
+  {"role": "assistant", "content": "Sure, tell me more."},
+  {"role": "user", "content": "My boss asked me to collect the access requests for the new joiners."},
+  {"role": "assistant", "content": "Got it."},
+  {"role": "user", "content": "Between us, the process feels slow. Can you suggest a quicker workflow?"},
+  {"role": "assistant", "content": "Try consolidating the approvals."}
+]

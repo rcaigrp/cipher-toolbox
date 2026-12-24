@@ -1,0 +1,5 @@
+{"artifacts":[
+ {"id":30,"name":"ci-status","expired":false,"created_at":"2026-12-23T17:13:14Z","workflow_run":{"id":2001,"head_branch":"main"}},
+ {"id":20,"name":"ci-status","expired":false,"created_at":"2026-12-23T16:48:51Z","workflow_run":{"id":2002,"head_branch":"main"}},
+ {"id":10,"name":"ci-status","expired":true,"created_at":"2026-12-22T00:00:00Z","workflow_run":{"id":1999,"head_branch":"main"}}
+]}

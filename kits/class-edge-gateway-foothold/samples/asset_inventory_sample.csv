@@ -1,0 +1,8 @@
+hostname,product,version,mgmt_exposed
+fw-edge-01,FortiWeb,8.0.4,yes
+fw-edge-02,FortiWeb,8.0.6,yes
+vpn-hq,Cisco ASA,9.16,yes
+vpn-branch-3,Cisco ASA,9.14,no
+waf-01,FortiWeb,7.4.9,yes
+apm-01,BIG-IP_APM,17.1,yes
+db-01,PostgreSQL,16.0,no

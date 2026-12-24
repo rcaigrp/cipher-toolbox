@@ -1,0 +1,48 @@
+diff --git a/Documentation/internals/measurement-register.rst b/Documentation/internals/measurement-register.rst
+index 87e85e8f..692294e5 100644
+--- a/Documentation/internals/measurement-register.rst
++++ b/Documentation/internals/measurement-register.rst
+@@ -97,8 +97,15 @@ NV writer
+ ~~~~~~~~~
+ 
+ The writer is an RSA-3072 RSASSA SHA-256 primary key in the owner
+-hierarchy with object attributes ``0x00040072``: ``fixedTPM``,
+-``fixedParent``, ``sensitiveDataOrigin``, ``userWithAuth`` and ``sign``.
++hierarchy with object attributes ``0x00040472``: ``fixedTPM``,
++``fixedParent``, ``sensitiveDataOrigin``, ``userWithAuth``, ``noDA`` and
++``sign``.
++
++``noDA`` matters because the input is not secret: a caller that
++recreates the key with wrong data would otherwise burn the TPM's
++dictionary-attack counter and, once it reaches its limit, lock the TPM
++out for a cooldown period instead of failing harmlessly.
++
+ ``init`` creates it from 32 random bytes in the ``unique`` field, and
+ freezes those bytes and the resulting 384-byte modulus in the identity
+ map. Each later command recreates the primary from the frozen input,
+diff --git a/testing/functional/tpm/t4001-tpm-wire.sh b/testing/functional/tpm/t4001-tpm-wire.sh
+index 0064926c..93a7cd44 100644
+--- a/testing/functional/tpm/t4001-tpm-wire.sh
++++ b/testing/functional/tpm/t4001-tpm-wire.sh
+@@ -13,7 +13,7 @@ H=helper/test-tpm-wire
+ Z=0000000000000000000000000000000000000000000000000000000000000000
+ 
+ py() { python3 -c "$1"; }
+-PUB=$(py 'import struct; print((struct.pack(">HHIHHHHHIH", 1, 11, 0x40072, 0, 16, 20, 11, 3072, 65537, 384) + bytes.fromhex("80" + "00"*382 + "01")).hex())')
++PUB=$(py 'import struct; print((struct.pack(">HHIHHHHHIH", 1, 11, 0x40472, 0, 16, 20, 11, 3072, 65537, 384) + bytes.fromhex("80" + "00"*382 + "01")).hex())')
+ MODULUS=$(py 'print("80" + "00"*382 + "01")')
+ 
+ test_expect_success 'the writer public area fixes RSA-3072, RSASSA and SHA-256' '
+diff --git a/util/tpm_wire.h b/util/tpm_wire.h
+index 69fb1c06..c1be5ee3 100644
+--- a/util/tpm_wire.h
++++ b/util/tpm_wire.h
+@@ -49,7 +49,7 @@ BUILD_BUG_ON_MSG(TPM_NAME_LEN != 2 + TPM_DIGEST_LEN,
+ #define TPM_PCR_COUNT		(8 * TPM_PCR_SELECT_LEN)
+ #define TPM_PCR_SELECTION_LEN	(7 + TPM_PCR_SELECT_LEN)
+ #define TPM_NV_POLICY_REF		"shirudo-nv-writer-v1"
+-#define TPM_WRITER_ATTRS		0x00040072u
++#define TPM_WRITER_ATTRS		0x00040472u
+ 
+ void tpm_writer_public(const __u8 modulus[TPM_NV_RSA_BYTES],
+ 		       __u8 out[TPM_NV_RSA_PUBLIC_AREA_LEN]);

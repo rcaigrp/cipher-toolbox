@@ -1,0 +1,29 @@
+title: LiteLLM Proxy - New Or Changed Virtual Key Outside Change Window
+id: 6g5v-v6mm-chain-0002
+status: stable
+description: >
+  A virtual key was generated, updated or its models changed. In the
+  GHSA-w3rf-r5cc-8jcg chain the attacker mints virtual keys after creating a
+  proxy_admin user. Keys created outside an approved change process are a
+  persistence marker.
+references:
+  - https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html
+author: cipher (Ryan's lab)
+date: 2026-12-19
+logsource:
+  product: litellm_proxy
+detection:
+  selection:
+    message|contains:
+      - 'key/generate'
+      - 'generated key'
+      - 'new virtual key'
+      - 'key/update'
+  filter_service_accounts:
+    message|contains:
+      - 'service_account=true'
+      - 'created_by=litellm-bootstrap'
+  condition: selection and not filter_service_accounts
+falsepositives:
+  - Normal key issuance by developers; correlate key owner and ticket.
+level: high

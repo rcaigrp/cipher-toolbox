@@ -1,0 +1,16 @@
+# Suricata rules for the Letta legacy compose.yaml exposure cluster.
+# CVE-2026-150649 (Postgres superuser on 5432), CVE-2026-77936/77937/77938 (unauth API).
+# NOTE: these detect the *network tell*; the real fix is not publishing these ports.
+# Place in /etc/suricata/rules/ and enable in suricata.yaml.
+
+# --- CVE-2026-77936 / 77937: requests to sensitive unauthenticated Letta endpoints ---
+alert http any any -> $HOME_NET 8283 (msg:"LETTA unauth API access to /v1/admin/ (CVE-2026-77936)"; flow:to_server,established; content:"/v1/admin/"; http_uri; classtype:attempted-recon; sid:20260001; rev:1;)
+alert http any any -> $HOME_NET 8283 (msg:"LETTA unauth API access to POST /v1/tools/run (CVE-2026-77936)"; flow:to_server,established; content:"/v1/tools/run"; http_uri; classtype:attempted-admin; sid:20260002; rev:1;)
+alert http any any -> $HOME_NET 8283 (msg:"LETTA forged x-letta-user-id header (CVE-2026-77937 tenant impersonation)"; flow:to_server,established; content:"x-letta-user-id"; http_header; classtype:policy-violation; sid:20260003; rev:1;)
+
+# --- CVE-2026-150649: Postgres COPY ... PROGRAM (OS command execution primitive) ---
+alert tcp any any -> $HOME_NET 5432 (msg:"LETTA Postgres COPY ... PROGRAM attempt (CVE-2026-150649)"; flow:to_server,established; content:"COPY"; nocase; distance:0; within:64; content:"PROGRAM"; nocase; distance:0; within:128; classtype:attempted-user; sid:20260004; rev:1;)
+
+# --- CVE-2026-150649: any Postgres traffic reaching the letta_db port from outside ---
+# (Only meaningful if you still publish 5432; after hardening this should never fire.)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 5432 (msg:"LETTA external connection to published letta_db Postgres port 5432 (CVE-2026-150649)"; flow:to_server,established; classtype:attempted-recon; sid:20260005; rev:1;)

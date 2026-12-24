@@ -1,0 +1,78 @@
+title: TLS handshake state anomaly — ECH-era stack crash or verification failure spike
+id: 9f2c7c1a-0000-4000-8000-122020261220
+status: experimental
+description: >
+  Endpoint-side behaviour detections for the "TLS handshake state committed
+  before final verification" class (ECH / HelloRetryRequest). Catches the
+  aftermath of exploitation attempts against the class: TLS-stack crashes or
+  restarts on ECH-era builds, and certificate-verification failure spikes
+  (a state-rollback bug shows up as certs validated against the WRONG name —
+  clients log mismatches, or the stack dies when the confused state is hit).
+  Does not depend on any single CVE.
+references:
+  - internal foresight: kits/class-tls-handshake-state-rollback/FORESIGHT.md
+author: cipher (Ryan's lab)
+date: 2026-12-20
+tags:
+  - attack.command-and-control
+  - attack.t1557
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection_tls_stack_crash:
+    - ProcessName|contains:
+        - 'nginx'
+        - 'haproxy'
+        - 'stunnel'
+        - 'caddy'
+        - 'openvpn'
+        - 'python'
+        - 'curl'
+    - Message|contains:
+        - 'SIGSEGV'
+        - 'signal 11'
+        - 'core dumped'
+        - 'SSL error'
+        - 'certificate verify failed'
+        - 'tlsext'
+        - 'ECH'
+        - 'ech_'
+        - 'HelloRetryRequest'
+  condition: selection_tls_stack_crash
+falsepositives:
+  - Unrelated crashes of TLS-terminating daemons — correlate version against
+    the OpenSSL 3.5 ECH advisory (20261201) before escalating.
+level: medium
+
+---
+
+title: Go TLS ECH state anomaly — crypto/tls handshake errors on pre-fix Go builds
+id: 9f2c7c1a-0000-4000-8000-122020261221
+status: experimental
+description: >
+  Hunt for the Go crypto/tls instance of the class (echAccepted / inner
+  serverName not rolled back on final-ServerHello ECH rejection; reported to
+  oss-security 2026-12-19, no CVE known yet). Any Go service logging repeated
+  TLS handshake failures or certificate name mismatches against hosts it
+  reaches with ECH is either hitting the bug or an active on-path attempt.
+references:
+  - internal foresight: kits/class-tls-handshake-state-rollback/FORESIGHT.md
+logsource:
+  product: linux
+  service: generic
+detection:
+  selection:
+    Message|contains:
+      - 'x509: certificate is valid for'
+      - 'tls: failed to verify certificate'
+      - 'tls: bad server hello'
+      - 'remote error: illegal parameter'
+      - 'ech'
+  filter_known:
+    Message|contains:
+      - 'self-signed certificate in certificate chain'
+  condition: selection and not filter_known
+falsepositives:
+  - Routine cert expiry / hostname misconfiguration; correlate bursts.
+level: low

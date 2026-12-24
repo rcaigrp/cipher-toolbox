@@ -1,0 +1,8 @@
+# Fixture: fake Grails app with an AFFECTED version (for test run only)
+plugins {
+    id 'org.grails.grails-plugin' version '7.0.17' // plugin coords: org.grails:grails-plugin:7.0.17
+}
+grailsVersion = '7.0.17'
+
+grails.gorm.tenant.resolver = 'com.example.SubDomainTenantResolver'
+grails.gorm.tenant.mode = 'DiscriminatorTenants'

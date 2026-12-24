@@ -1,0 +1,35 @@
+title: Movable Type Install Wizard (mt-wizard.cgi) Access - Possible CVE-2026-125615 Exploitation
+id: 493edd02-1002-5a05-bbf8-84b273a3fb5f
+status: stable
+description: >
+  Detects HTTP requests to the Movable Type / PowerCMS install wizard script
+  mt-wizard.cgi. CVE-2026-125615 (CVSS v4 9.3 per THN; NVD/CVE record:
+  unauthenticated OS command injection in the install wizard) was added to
+  the CISA KEV catalog on 2026-12-23 and is reported exploited in the wild.
+  The wizard is only needed during initial installation; ANY request to it
+  after install should be treated as suspicious. Six Apart's 2026-12-01
+  advisory explicitly recommends reviewing access logs for requests to this
+  script and deleting it.
+references:
+  - https://thehackernews.com/2026/12/hackers-exploit-two-quantum-catdv-zero.html
+  - https://www.cve.org/CVERecord?id=CVE-2026-125615
+author: cipher (Ryan's lab)
+date: 2026-12-24
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026.125615
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri|contains: 'mt-wizard.cgi'
+    cs-uri-stem|contains: 'mt-wizard.cgi'
+    cs-uri-query|contains: 'mt-wizard.cgi'
+    c-uri|contains: 'mt-wizard.cgi'
+    request_uri|contains: 'mt-wizard.cgi'
+    uri|contains: 'mt-wizard.cgi'
+  condition: selection
+falsepositives:
+  - Legitimate re-run of the installer on a brand-new deployment (should never happen in production; delete the script after install)
+level: critical

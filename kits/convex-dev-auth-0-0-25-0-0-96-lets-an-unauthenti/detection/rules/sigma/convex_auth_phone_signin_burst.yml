@@ -1,0 +1,36 @@
+title: Convex Auth Phone (SMS) Sign-In Burst On One Account
+id: 7a4e8d21-5c63-4b90-a1f2-3c4d5e6f7a8b
+status: experimental
+description: >
+  Detects bursts of phone (SMS) sign-in / verification events for a single account
+  or destination number. Matches the pre-0.0.99 GHSA-v5f6-vr9p-5pr6 phone
+  account-takeover path: the redemption check did not bind the code to the
+  requesting identity. Cloud deployments got a server-side fix; self-hosted/local
+  deployments did NOT, so treat self-hosted as fully exposed until upgraded to
+  0.0.100+. Thresholds are placeholders - tune to your traffic.
+references:
+  - https://github.com/advisories/GHSA-v5f6-vr9p-5pr6
+author: cipher (Ryan lab security beat)
+date: 2026-12-12
+tags:
+  - attack.credential_access
+  - attack.t1078
+  - attack.t1110
+logsource:
+  product: convex
+  definition: >
+    Convex function-call logs. Map `target_account` to the email/phone/subjectId
+    and `src_ip` to the caller origin in your log pipeline.
+detection:
+  selection:
+    message|contains:
+      - 'phone'
+      - 'sms'
+      - 'signIn'
+  timeframe: 10m
+  threshold:
+    selection | count() by target_account > 10
+  condition: selection and threshold
+falsepositives:
+  - Legitimate users retrying SMS sign-in; baseline first, then tune.
+level: high

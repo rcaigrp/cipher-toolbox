@@ -1,0 +1,43 @@
+title: Quantum CatDV Server - Web-Process File Writes to Script Directories (THN chain - write files)
+id: 3b678852-9fd8-5707-983d-2327e127420f
+status: stable
+description: >
+  Detects file-creation events by a server process writing executable/script
+  content (web shell pattern). Based on THN reporting that the CatDV chain
+  (CVE-2026-156441 + CVE-2026-156442) was used to "create admin accounts and
+  write files". No confirmed file names or paths were published by the
+  vendors, so this rule detects the BEHAVIOR: a service account under the web
+  server / application data directories writing .jsp/.php/.ps1/.exe or dotfiles
+  outside normal operation. Adapt the process paths to your CatDV install.
+references:
+  - https://thehackernews.com/2026/12/hackers-exploit-two-quantum-catdv-zero.html
+author: cipher (Ryan's lab)
+date: 2026-12-24
+tags:
+  - attack.persistence
+  - attack.t1505.003
+  - cve.2026.156441
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: 11   # FileCreate
+    TargetFilename|endswith:
+      - '.jsp'
+      - '.jspx'
+      - '.php'
+      - '.phtml'
+      - '.ps1'
+      - '.bat'
+      - '.cmd'
+      - '.vbs'
+      - '.wsf'
+      - '.war'
+  filter_user:
+    # CatDV typically runs as a service account; adjust to yours.
+    User|startswith: 'nt service\'
+  condition: selection and filter_user
+falsepositives:
+  - Legitimate application updates writing scripts into their own tree; allow-list the exact install path after baseline.
+level: high

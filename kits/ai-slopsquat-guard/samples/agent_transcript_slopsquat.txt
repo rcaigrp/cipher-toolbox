@@ -1,0 +1,25 @@
+# Malicious-looking sample (fictional; NO installation happens anywhere).
+
+# AI agent transcript excerpt: agent suggested invented package names and a
+# hallucinated download endpoint, retried after 404s, then found a lookalike
+# package that an attacker may have registered.
+
+$ pip install react-codeshift
+ERROR: Could not find a version that satisfies the requirement react-codeshift
+ERROR: No matching distribution found for react-codeshift
+
+# agent retries with a fused name:
+$ pip install fastapi-jwt-authx
+ERROR: 404 Not Found (this package doesn't exist in the registry)
+
+# agent then "fixes" it by installing a plausible-sounding name it now
+# claims exists (a potential slopsquat candidate):
+$ pip install dataframe-utils-pro
+Successfully installed dataframe-utils-pro-0.1.3
+
+# agent also cites a docs page it hallucinated (halluSquatting pattern):
+The API endpoint is documented at http://fastapi-jwtauthx-docs.xyz/login
+and raw responses can be checked at http://198.51.100.23:8080/status
+
+npm install chalk
+npm install lodash

@@ -1,0 +1,25 @@
+title: Hunt - predictable temp/cache/download paths requested over HTTP
+id: 7f2a1c42-9b2d-4c11-8f77-3c1b0a9d5e23
+status: stable
+description: >
+  Generic hunt for the CWE-377 / CWE-590 shape (insecure temp file, free of
+  memory on the wrong thread) that underlies download-cache, unzip and
+  installer races. Works against any server, not just browsers.
+logsource:
+  category: webserver
+  product: generic
+detection:
+  selection:
+    cs-uri-query|re: '(?i)(?:^|[/?&=])(?:[a-z0-9_.\-]*(?:tmp|temp|cache)[a-z0-9_.\-]*)(?:[/?&=])(?=[^?&]*\.(?:tmp|lock|part|crdownload|zip|jar|tar|gz|sh|dll|exe)(?:[?&]|$))|(?:^|[/?&=])[a-z0-9_.\-]*\.(?:tmp|lock|part|crdownload|zip|jar|tar|gz|sh|dll|exe)(?:[?&]|$)'
+  condition: selection
+fields:
+  - src_ip
+  - cs-uri
+  - sc_status
+falsepositives:
+  - Build systems and package mirrors that use fixed temp names; whitelist the
+    host, keep the rule for everything else.
+level: low
+tags:
+  - cwe.cwe-377
+  - cwe.cwe-590

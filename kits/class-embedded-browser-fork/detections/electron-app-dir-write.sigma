@@ -1,0 +1,37 @@
+# Write into an embedded-Chromium app's install/resources directory (ASAR tamper class)
+# Behaviour class: persistence/supply-chain via app-file modification.
+title: Write To Embedded Browser App Resources Directory
+id: 1d9e4f6a-7c2b-4d8e-9a1f-3b5c7d9e1f22
+status: experimental
+description: >
+  Detects a process other than the app's own signed updater writing into an
+  application's resources directory (app.asar, resources.pak, locales, DLLs).
+  This is the tamper/ASAR-swap behaviour seen in embedded-Chromium app
+  compromise and supply-chain attacks.
+author: cipher
+date: 2026-12-19
+tags:
+  - attack.persistence
+  - attack.t1546
+  - attack.t1574
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection_target:
+    TargetFilename|contains:
+      - '\resources\app.asar'
+      - '\resources\app.asar.unpacked\'
+      - '\resources\resources.pak'
+  selection_exclude_self:
+    Image|startswith:
+      - 'C:\Program Files\'
+      - 'C:\Program Files (x86)\'
+  filter_signed_updater:
+    Image|endswith:
+      - '\Update.exe'
+  condition: selection_target and not filter_signed_updater
+falsepositives:
+  - Legitimate app updates (verify Authenticode signature of writing process)
+  - Uninstallers
+level: medium

@@ -1,0 +1,22 @@
+# Suricata rules - SonicWall SMA 1000 management console REST API abuse (CVE-2026-152654 class)
+#
+# Context: authentication bypass in the SMA 1000 (models 6210/7210/8200v, 12.4.x)
+# management console REST API. No public PoC signature exists in the material reviewed,
+# so these rules flag SUSPICIOUS ACCESS to the management surface, not the bypass itself.
+#
+# Tuning before enable:
+#  - $HOME_NET must cover the appliance mgmt IP; $EXTERNAL_NET your untrusted zones.
+#  - Add $SMA_MGMT_NET (or inline your trusted mgmt ranges) and use it in "not" lists.
+#  - Test in alert-only mode; these can be noisy on busy mgmt VLANs.
+
+# --- 1. HTTP request to SMA management console/API paths from external zone ---
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"SMA1000 mgmt console/API path hit from external zone (CVE-2026-152654 class)"; flow:to_server,established; http.uri; content:"/cgi-bin/dispatch"; nocase; depth:300; reference:url,https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024; sid:20261220; rev:1; metadata:created_at 2026-12-20, cve CVE-2026-152654;)
+
+# --- 2. SMA management REST-style API access from external zone ---
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"SMA1000 mgmt REST API hit from external zone (CVE-2026-152654 class)"; flow:to_server,established; http.uri; pcre:"/^\/api\//Ui"; reference:url,https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024; sid:20261221; rev:1; metadata:created_at 2026-12-20, cve CVE-2026-152654;)
+
+# --- 3. SSH to the SMA management interface from external zone (post-bypass OS takeover risk) ---
+alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:"SSH to SMA mgmt interface from external zone (CVE-2026-152654 follow-on risk)"; flow:to_server,established; reference:url,https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024; sid:20261222; rev:1; metadata:created_at 2026-12-20, cve CVE-2026-152654;)
+
+# --- 4. Burst of distinct mgmt API URIs from one source (enumeration before/after bypass) ---
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"SMA1000 mgmt API enumeration burst from one source (CVE-2026-152654 class)"; flow:to_server,established; http.uri; pcre:"/^\/(api|cgi-bin)\//Ui"; detection_filter:track by_src, count 50, seconds 60; reference:url,https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024; sid:20261223; rev:1; metadata:created_at 2026-12-20, cve CVE-2026-152654;)

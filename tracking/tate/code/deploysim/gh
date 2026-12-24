@@ -1,0 +1,6 @@
+#!/bin/sh
+# Stand-in for `gh`, answering exactly what download-ci-status.sh asks.
+for a in "$@"; do case "$a" in
+  *actions/artifacts*) exec cat fixtures/artifacts.json ;;
+esac; done
+echo "unexpected gh call: $*" >&2; exit 3

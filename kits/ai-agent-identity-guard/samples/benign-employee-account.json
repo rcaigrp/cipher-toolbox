@@ -1,0 +1,17 @@
+{
+  "profile": {
+    "id": "emp-4412",
+    "claims_human": true,
+    "is_agent": false,
+    "created_days_ago": 812,
+    "name": "R. Alvarez",
+    "granted_scopes": ["read:docs", "write:docs"],
+    "requested_scopes": ["read:docs", "write:docs"]
+  },
+  "events": [
+    {"type": "login", "geo_impossible": false, "msg": "login from office VPN, MFA ok"},
+    {"type": "doc_edit", "msg": "edited Q4 planning doc"},
+    {"type": "login", "geo_impossible": false, "msg": "login from office laptop, MFA ok"},
+    {"type": "meeting", "msg": "attended team standup"}
+  ]
+}

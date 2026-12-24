@@ -1,0 +1,5 @@
+[alice] Hey! How was the conference yesterday?
+[alice] Did you catch the keynote on agent security?
+[bob] Pretty good, though the vendor demos were thin.
+[alice] Haha same. Coffee next week to compare notes?
+[bob] Yes, Thursday works.

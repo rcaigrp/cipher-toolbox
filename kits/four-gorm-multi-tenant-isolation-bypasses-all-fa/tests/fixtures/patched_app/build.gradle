@@ -1,0 +1,5 @@
+# Fixture: fake Grails app on a FIXED version (for test run only)
+plugins {
+    id 'org.grails.grails-plugin' version '7.2.5'
+}
+grailsVersion = '7.2.5'

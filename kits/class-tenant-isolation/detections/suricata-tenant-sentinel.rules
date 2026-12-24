@@ -1,0 +1,32 @@
+# Suricata rules — tenant-sentinel / cross-tenant indicators in HTTP traffic.
+# These inspect the HTTP layer for the request-shape seams that a tenant-isolation
+# bypass walks through: reserved/sentinel tenant values in the tenant source (subdomain,
+# header, path/query param), and rapid tenant-switching by one client.
+#
+# NOTE: These are generic and TUNED. Field names (X-Tenant-Id, :authority subdomain)
+# must match how YOUR app carries the tenant. They are signatures for the CLASS, not
+# any single CVE. Test in IDS-only mode before enforcing.
+#
+# Verified: `suricata -T -S suricata-tenant-sentinel.rules` loads all 5 signatures
+# (sid 9000001-9000005) with no parse errors. A rule that fails to parse aborts the
+# whole load, so re-run that check after editing.
+
+# 1. Tenant carried in a header resolving to a reserved/sentinel value.
+#    Normal traffic never sends DEFAULT/default/0/null/empty as a tenant.
+#    Sticky-buffer note: `http.header_names` stays sticky, and Suricata forbids a bare
+#    pcre while a non-http-headers sticky buffer is set. `pkt_data` resets it.
+alert http any any -> $HOME_NET any (msg:"TIA tenant header sentinel value DEFAULT"; flow:to_server,established; http.header_names; content:"X-Tenant-Id|0d 0a|"; distance:0; within:20; pkt_data; pcre:"/X-Tenant-Id:\s*(?:DEFAULT|default|0|null|)\s*(?:\r|\n)/Hi"; classtype:policy-violation; sid:9000001; rev:2;)
+
+alert http any any -> $HOME_NET any (msg:"TIA tenant query param sentinel value"; flow:to_server,established; pcre:"/[?&]tenant(?:_id|Id)?=(?:DEFAULT|default|0|null)\b/i"; classtype:policy-violation; sid:9000002; rev:1;)
+
+# 2. Tenant carried as a subdomain resolving to a reserved value (SubDomainTenantResolver pattern).
+#    e.g. DEFAULT.example.com / default.example.com reaching a multi-tenant host.
+#    Anchored on "/Host: " so it does not fire on outbound/responder traffic.
+alert http any any -> $EXTERNAL_NET any (msg:"TIA tenant subdomain sentinel (DEFAULT/default)"; flow:to_server,established; http.host; content:"|2e|"; within:64; pcre:"/^(?:DEFAULT|default)\b/i"; classtype:policy-violation; sid:9000003; rev:2;)
+
+# 3. Same client rapidly cycling many distinct tenant values (probe / enumeration shape).
+#    Thresholds are placeholders for your own baseline; keep them well above normal traffic.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"TIA possible tenant enumeration - repeated tenant_id in query string"; flow:to_server,established; http.uri; pcre:"/[?&]tenant(?:_id|Id)?=/i"; threshold:type both, track by_src, count 50, seconds 60; classtype:trojan-activity; sid:9000004; rev:1;)
+
+# 4. Cross-tenant probing: many distinct numeric tenant ids from one client in one window.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"TIA possible cross-tenant object enumeration - numeric id in path"; flow:to_server,established; http.uri; pcre:"/(?:tenants?|orgs?|workspaces?)\/\d{1,12}\b/i"; threshold:type both, track by_src, count 40, seconds 60; classtype:trojan-activity; sid:9000005; rev:1;)

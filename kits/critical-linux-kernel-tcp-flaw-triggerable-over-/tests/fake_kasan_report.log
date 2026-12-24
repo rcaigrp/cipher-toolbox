@@ -1,0 +1,10 @@
+BUG: KASAN: use-after-free in ip_options_build+0x2b4/0x3f0
+Read of size 1 at addr ffff88810a2b6c40 by task sshd/1234
+
+CPU: 3 PID: 1234 Comm: sshd Not tainted 6.1.190-1 #1
+Call Trace:
+ <TASK>
+ ip_build_and_send_pkt+0x1a2/0x2c0
+ tcp_v4_send_synack+0x89/0x1e0
+ tcp_check_req+0x345/0x6b0
+ </TASK>

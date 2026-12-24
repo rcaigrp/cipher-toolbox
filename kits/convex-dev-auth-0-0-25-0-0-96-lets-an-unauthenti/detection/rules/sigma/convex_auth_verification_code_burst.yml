@@ -1,0 +1,40 @@
+title: Convex Auth Verification-Code Redemption Burst
+id: 2b6d9e04-77c1-4f8a-b3c5-9e0d1f2a3b4c
+status: experimental
+description: >
+  Detects a burst of verification-code (OTP) failures or redemption attempts for a
+  single account/email/phone within a short window. This is the pre-takeover signal
+  for the @convex-dev/auth 0.0.25-0.0.96 account-takeover class (GHSA-hmvv-g278-4x95
+  and the 0.0.97-0.0.99 follow-ups): an unauthenticated attacker brute-forces
+  email/phone verification codes, then a valid-looking redemption issues a session
+  on the victim account. Thresholds are placeholders - tune to your traffic.
+references:
+  - https://github.com/advisories/GHSA-hmvv-g278-4x95
+  - https://github.com/advisories/GHSA-jrf4-9rqv-jq54
+  - https://github.com/advisories/GHSA-v5f6-vr9p-5pr6
+author: cipher (Ryan lab security beat)
+date: 2026-12-12
+tags:
+  - attack.credential_access
+  - attack.t1110
+  - attack.t1078
+logsource:
+  product: convex
+  definition: >
+    Convex function-call logs (dashboard, `npx convex logs`, or shipped copies).
+    Adapt message/field names and function names to your app's auth providers.
+detection:
+  selection_events:
+    message|contains:
+      - 'Invalid verification code'
+      - 'verificationCode'
+      - 'verifyCode'
+      - 'code is invalid'
+  timeframe: 5m
+  threshold:
+    selection_events | count() by src_ip, target_account > 20
+  condition: selection_events and threshold
+falsepositives:
+  - Users retrying a mistyped code a handful of times; tune the count threshold up.
+  - Legitimate high-volume sign-in for service accounts; exclude known accounts.
+level: high

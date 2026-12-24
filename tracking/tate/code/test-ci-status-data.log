@@ -1,0 +1,22 @@
+getRuns()
+  ok   one page is returned as is
+  ok   QUIRK: three pages that add up are discarded and re-queried, not reported
+  ok   a total_count the pages cannot satisfy throws after re-querying
+  ok   a duplicate id across pages makes it re-query in halves
+  ok   an incomplete response throws
+workflowResults()
+  ok   runs outside .github/workflows/ and short shas are dropped
+  ok   the mapping keeps the attempt, state and first subject line
+commitRuns()
+  ok   a push run wins over a scheduled run of the same sha
+  ok   one commit map entry per sha, keyed by sha
+  ok   QUIRK: for equal push state the kept run follows the caller's order, not the newer one
+getExternal()
+  ok   a repeated status context keeps the first entry listed
+  ok   group is kind:app:name
+  ok   a non-https target URL falls back to the commit checks page
+  ok   github-actions check runs are dropped
+  ok   html_url is used when there is no details_url
+  ok   an incomplete check response throws
+
+16 passed, 0 failed

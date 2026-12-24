@@ -1,0 +1,36 @@
+download-ci-status.sh  (under test: ../src/.github/scripts/download-ci-status.sh)
+
+model check: the stand-in answers --paginate the way gh api does
+             (2 artifacts, GH_PAGESIZE=1, so the answer comes back
+              on two pages, joined by a newline: 2001 then 2002)
+  ok   the script exits 0 on a two-page answer
+  ok   first page's candidate is seen: asked for run 2001's path
+  ok   2001 is a docs build's run, so it is passed over
+  FAIL second page's candidate is seen: asked for run 2002's path: expected '1', got '0'
+  FAIL 2002 is a Main status run, so its snapshot is taken: expected '2002', got ''
+
+case 1: one snapshot, taken from a Main status run on main
+  ok   exits 0
+  ok   downloads from run 2001
+  ok   leaves a snapshot in the output directory
+  ok   asked for main's artifacts by name, paginated
+  ok   downloaded the ci-status artifact of that one run
+
+case 2: the newest unexpired snapshot on main is a docs build's own
+  ok   exits 0
+  ok   walks past 2001 and 1999 and takes 2002
+  ok   leaves a snapshot in the output directory
+
+case 3: no snapshot at all
+  ok   exits 0 (the step is continue-on-error)
+  ok   publishes nothing
+       what the script printed on that path: <nothing at all>
+
+case 4: gh itself fails (rate limit, auth, network)
+  ok   exits non-zero
+  ok   prints why
+
+shellcheck on the script under test
+  ok   no findings
+
+18 checks, 2 failed

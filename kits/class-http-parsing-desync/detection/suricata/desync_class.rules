@@ -1,0 +1,45 @@
+# Suricata rules for HTTP request smuggling / parser-desync behaviour (a class, not one CVE).
+#
+# These match the BEHAVIOUR of desync attempts in cleartext HTTP on the wire:
+#   - Transfer-Encoding together with Content-Length (CL.TE / TE.CL ambiguity)
+#   - duplicate Transfer-Encoding (TE.TE obfuscation)
+#   - bare-LF (single \n) header terminators inside a CRLF request head
+#   - a second complete request head appearing after a declared body
+#   - HTTP/1.0 requests carrying a Content-Length body (close-delimited ambiguity)
+#
+# Deploy on the segment where the FRONT hop sees client traffic (edge/LB ingress),
+# so you observe the ambiguity BEFORE the hop pair resolves it differently.
+#
+# Status: alert-only until baselined for a week. These are heuristic and WILL
+# false-positive on unusual clients and scanners; treat a burst from one source
+# as a probe, not an incident.
+#
+# HTTP/2 -> HTTP/1.1 downgrade desync is NOT visible to cleartext HTTP rules.
+# That sub-class is covered by the config audit in ../check_exposure.py instead.
+#
+# RULE-FORM NOTES (validated on Suricata 7.0.10, see tests/run_suricata.sh):
+#   * `content` + `within` in the SAME option works, but two `content` keywords
+#     where the second carries `within` does NOT behave as expected, so the
+#     both-framings-present test is written as one pcre instead.
+#   * A pcre with a `[\s\S]{0,N}` window is the reliable way to say "these two
+#     headers are near each other in one request head".
+#   * Keep `flow:to_server,established` so you only judge complete requests.
+
+# --- CL.TE / TE.CL: both framings declared in one request head ---
+alert http any any -> $HOME_NET any (msg:"DESYNC-CLASS Transfer-Encoding with Content-Length in same request head"; flow:to_server,established; pcre:"/Transfer-Encoding[\s\S]{0,400}Content-Length|Content-Length[\s\S]{0,400}Transfer-Encoding/i"; classtype:web-application-attack; sid:4100001; rev:2;)
+
+# --- TE.TE: Transfer-Encoding repeated (obfuscation of the framing header) ---
+alert http any any -> $HOME_NET any (msg:"DESYNC-CLASS duplicate Transfer-Encoding header"; flow:to_server,established; pcre:"/Transfer-Encoding[\s\S]{0,200}Transfer-Encoding/i"; classtype:web-application-attack; sid:4100002; rev:2;)
+
+# --- bare LF: a header line terminated by \n only, inside a CRLF head ---
+alert http any any -> $HOME_NET any (msg:"DESYNC-CLASS bare-LF header terminator in request head"; flow:to_server,established; pcre:"/[^\n]:[^\n]*\n[^\r\n]/"; classtype:web-application-attack; sid:4100003; rev:2;)
+
+# --- a second request head following a declared body ---
+alert http any any -> $HOME_NET any (msg:"DESYNC-CLASS second request head after declared body"; flow:to_server,established; pcre:"/HTTP\/1\.[01][^\n]*\r?\nHost:[\s\S]*HTTP\/1\.[01]/i"; classtype:web-application-attack; sid:4100004; rev:2;)
+
+# --- HTTP/1.0 request carrying Content-Length (close-delimited ambiguity) ---
+alert http any any -> $HOME_NET any (msg:"DESYNC-CLASS HTTP/1.0 request with Content-Length"; flow:to_server,established; pcre:"/^POST[^\n]*HTTP\/1\.0[\s\S]{0,400}Content-Length/i"; classtype:web-application-attack; sid:4100005; rev:2;)
+
+# --- high-signal companion: a request head with BOTH framings from one source,
+#     repeated (what a smuggling probe looks like in practice) ---
+alert http any any -> $HOME_NET any (msg:"DESYNC-CLASS ambiguous framing probe burst"; flow:to_server,established; pcre:"/Transfer-Encoding[\s\S]{0,400}Content-Length|Content-Length[\s\S]{0,400}Transfer-Encoding/i"; threshold:type both, track by_src, count 5, seconds 60; classtype:web-application-attack; sid:4100006; rev:2;)

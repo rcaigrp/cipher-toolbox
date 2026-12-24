@@ -1,0 +1,129 @@
+title: "Identity Account-Linking Anomalies (class: account-linking / verification flaws)"
+id: class-account-linking-2026
+status: stable
+description: >
+  Behaviour-based detection for the class of flaws where products merge local and federated
+  identities by trusting email assertions (auto-link ATO, e.g. CVE-2026-53516 / CVE-2026-55216 /
+  CVE-2026-134312) or where verification codes are brute-forceable (GHSA-hmvv-g278-4x95).
+  These rules catch the BEHAVIOUR (link bursts, callback churn, code guessing, pre-registration
+  spikes, identity collisions), not one CVE. Adapt field names to your SIEM.
+author: cipher (defensive research)
+date: 2026-12-12
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-53516
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-55216
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-134312
+  - https://github.com/advisories/GHSA-hmvv-g278-4x95
+logsource:
+  product: custom
+  service: auth
+detection:
+  selection:
+    event_type:
+      - account_linked
+      - identity_linked
+      - oauth_callback
+      - auth.link
+  condition: selection
+---
+title: Account Link Burst - Many Identities Linked To One Account
+id: 7a1c0d2e-0001-4a1b-9c3d-accountlink01
+status: stable
+description: >
+  One local account receiving many federated identity links in a short window, or many accounts
+  receiving links from one source. Classic pre-registration + auto-link ATO behaviour: attacker
+  binds provider identities to accounts they control (or harvests links from accounts they
+  pre-registered with a victim email).
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-53516
+logsource:
+  product: custom
+  service: auth
+detection:
+  selection_link:
+    event_type: account_linked
+  timeframe: 10m
+  condition: selection_link | count() by target_account > 5 or count() by source_ip > 20
+level: high
+---
+title: OAuth Callback Source-IP Churn Or New-IP First Login
+id: 7a1c0d2e-0002-4a1b-9c3d-accountlink02
+status: stable
+description: >
+  A single user authenticating via OAuth callbacks from many distinct source IPs within a short
+  window, or an OAuth callback for an account never seen from that IP range completing a link to
+  an existing local account. Indicates automated identity probing or a taken-over provider
+  session being replayed against the merge logic.
+logsource:
+  product: custom
+  service: auth
+detection:
+  selection_callback:
+    event_type: oauth_callback
+  timeframe: 30m
+  condition: selection_callback | count Distinct(src_ip) by user > 5
+level: medium
+---
+title: Verification Code Brute Force (OTP / magic link / reset)
+id: 7a1c0d2e-0003-4a1b-9c3d-accountlink03
+status: stable
+description: >
+  Repeated verification-code submissions against the same account or from the same source with a
+  high failure rate. Covers GHSA-hmvv-g278-4x95 style weaknesses (weak randomness, no expiry, no
+  attempt limit) and generic OTP guessing. Also fires on password-reset enumeration.
+logsource:
+  product: custom
+  service: auth
+detection:
+  selection_verify:
+    event_type:
+      - verification_attempt
+      - otp_verify
+      - magic_link_used
+      - password_reset_attempt
+  filter_success:
+    outcome: success
+  timeframe: 5m
+  condition: selection_verify and not filter_success | count() by (account, src_ip) > 8
+level: high
+---
+title: Pre-Registration Spike Before Federated Sign-In
+id: 7a1c0d2e-0004-4a1b-9c3d-accountlink04
+status: stable
+description: >
+  Email+password signups (often with unverified email) followed within a short window by an OAuth
+  login that resolves to the same email address from a DIFFERENT source IP. This is the
+  pre-register-then-auto-link primitive from CVE-2026-53516 / CVE-2026-55216: attacker registers
+  the victim email locally, then completes a provider login that gets auto-linked.
+logsource:
+  product: custom
+  service: auth
+detection:
+  signup:
+    event_type: signup
+  oauth:
+    event_type: oauth_login
+  timeframe: 60m
+  condition: signup and oauth by email | where signup.src_ip != oauth.src_ip
+level: high
+---
+title: Identity Collision - Same Verified Email On Multiple Tenant/Provider Identities
+id: 7a1c0d2e-0005-4a1b-9c3d-accountlink05
+status: stable
+description: >
+  The same email address (normalized: lowercased, Gmail dot/plus-alias-stripped) appearing as the
+  verified identity of accounts in different tenants, or of two different provider identities,
+  within a short window. Catches cross-tenant auto-link confusion and alias-squatting against
+  email-keyed merge logic.
+logsource:
+  product: custom
+  service: auth
+detection:
+  selection:
+    event_type:
+      - account_created
+      - account_linked
+  condition: selection | count Distinct(tenant) by normalized_email > 1 within 24h
+level: medium
+falsepositives:
+  - Legitimate shared mailboxes / team aliases; whitelist known service addresses.

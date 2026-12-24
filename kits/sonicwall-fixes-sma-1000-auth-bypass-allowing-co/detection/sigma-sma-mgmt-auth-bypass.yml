@@ -1,0 +1,102 @@
+title: SMA 1000 Management API Access From Unexpected Source
+id: 8f2a1c34-5b6d-4e7f-9a01-cve2026152654a
+status: stable
+description: >
+  Detects access to a SonicWall SMA 1000 management console/API from a source that is
+  not an allowlisted administration network. Tied to CVE-2026-152654 (SMA 1000 12.4.x
+  management REST API authentication bypass) as a compensating detection while patching.
+  Field names are generic: map dst_ip/user_agent/src_ip to your parser.
+references:
+  - https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024
+  - https://www.securityweek.com/sonicwall-fixes-sma-1000-flaw-after-suspected-attacks/
+author: cipher (defensive kit)
+date: 2026-12-20
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026-152654
+logsource:
+  product: firewall
+  service: web_filter
+detection:
+  selection_mgmt_path:
+    cs-uri|contains:
+      - '/cgi-bin/dispatch'
+      - '/api/'
+      - '/-/sat/'
+  filter_allowlisted_src:
+    src_ip|cidr:
+      - '10.0.0.0/8'      # TODO: replace with YOUR trusted mgmt ranges
+      - '192.168.0.0/16'
+  condition: selection_mgmt_path and not filter_allowlisted_src
+falsepositives:
+  - Legitimate off-hours admin access from ranges you forgot to allowlist
+  - Vulnerability scanners run by your own team (coordinate before enabling)
+level: high
+
+---
+
+title: SMA 1000 Management Console Login Spike
+id: 3c7d9e02-1f45-4b8a-b6cd-cve2026152654b
+status: stable
+description: >
+  Detects a spike of requests to the SMA management console login/dispatch endpoints from a
+  single source, consistent with scanning or automated probing of the auth-bypass surface.
+references:
+  - https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024
+author: cipher (defensive kit)
+date: 2026-12-20
+tags:
+  - attack.discovery
+  - attack.t1595
+  - cve.2026-152654
+logsource:
+  product: firewall
+  service: web_proxy
+detection:
+  selection:
+    cs-uri|contains:
+      - '/cgi-bin/dispatch'
+      - '/api/'
+  timeframe: 5m
+  condition: selection | count() by src_ip > 100
+falsepositives:
+  - Busy admin automation (scripts polling the appliance) - allowlist known automation hosts
+level: medium
+
+---
+
+title: SMA 1000 Configuration Read / Export Endpoints Accessed
+id: b5e60f18-9c27-4d31-8e55-cve2026152654c
+status: stable
+description: >
+  Detects access patterns consistent with reading or exporting appliance configuration
+  (the stated impact of CVE-2026-152654 is config read + security-setting change).
+  Generic names; map to your SMA log fields.
+references:
+  - https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024
+author: cipher (defensive kit)
+date: 2026-12-20
+tags:
+  - attack.credential_access
+  - attack.t1552
+  - cve.2026-152654
+logsource:
+  product: firewall
+  service: appliance_admin
+detection:
+  selection_config:
+    cs-uri|contains:
+      - 'config'
+      - 'export'
+      - 'backup'
+    http_method:
+      - 'GET'
+      - 'POST'
+  filter_allowlisted_src:
+    src_ip|cidr:
+      - '10.0.0.0/8'      # TODO: replace with YOUR trusted mgmt ranges
+  condition: selection_config and not filter_allowlisted_src
+falsepositives:
+  - Planned configuration backups from admin hosts (allowlist them)
+level: high

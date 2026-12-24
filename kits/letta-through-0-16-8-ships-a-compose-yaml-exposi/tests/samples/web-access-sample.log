@@ -1,0 +1,5 @@
+# TEST FIXTURE — synthetic web access log lines (fake data).
+2026-12-10T03:14:30-08:00 203.0.113.44 GET /v1/admin/orgs/ 200 "-" "curl/8.5.0"
+2026-12-10T03:14:31-08:00 203.0.113.44 POST /v1/tools/run 200 "-" "python-requests/2.32"
+2026-12-10T03:14:35-08:00 198.51.100.9 GET /v1/agents/ 200 "-" "Mozilla/5.0" x-letta-user-id=tenant-abc
+2026-12-10T03:16:02-08:00 10.0.0.5 GET /v1/health 200 "-" "kube-probe/1.30"

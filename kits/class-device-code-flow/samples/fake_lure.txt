@@ -1,0 +1,19 @@
+From: IT Service Desk <servicedesk@example.org>
+Subject: Action required: verify your account
+
+Hi,
+
+We detected an unusual sign-in attempt on your account. To secure it,
+please visit the Microsoft sign-in page and enter this code:
+
+  enter this code: QWRT-YUIO
+  (device code verification, expires in 15 minutes)
+
+Do not share this code with anyone, including our staff. We will never
+ask for your password.
+
+Thanks,
+IT Service Desk
+
+This is a FAKE sample used only to test the YARA detection rule.
+It contains no real URL, no real code and no real credentials.

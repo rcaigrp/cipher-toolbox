@@ -1,0 +1,30 @@
+# CVE-2026-98432 — Linux IPv4 TCP UAF in ip_options_build() (CVSS 9.8)
+# Detection-oriented network rules. These packets are NOT exploits: inbound TCP
+# carrying IPv4 header options is exactly the code path the race lives in, and
+# exactly what the vendor workaround (nftables "ip options != 0" drop) blocks.
+# A spike of these toward an unpatched host is the traffic-side signal to watch
+# while patching is in progress. No PoC/exploit code is described or required.
+#
+# Suricata semantics (per official docs, header-keywords § ipopts):
+#  - `ipopts` matches if a specific named IP option is present; it must come
+#    FIRST in the rule; one option per rule.
+#  - `ipopts:any` matches if ANY IP options are set.
+# Coverage note: a packet with only `nop` padding will not match ipopts:any.
+# For full coverage rely on the nftables mitigation (ip options != 0), which
+# covers every option; these rules are the detectable subset at the sensor.
+#
+# Tuning:
+#  - Set $HOME_NET in suricata.yaml for your fleet.
+#  - Legitimate users of rr/ts/lsrr/ssrr/security options are rare; whitelist
+#    specific sources if your org uses them.
+#  - SID 2026984x is an experimental local numbering block for this kit.
+
+# 1) Any IP option on inbound TCP (rr, ts, lsrr, ssrr, sec, ...): attack surface.
+alert ip any any -> $HOME_NET any (msg:"CVE-2026-98432 inbound TCP segment with any IP option (unpatched-kernel attack surface)"; ipopts:any; ip_proto:tcp; classtype:attempted-recon; sid:20269843; rev:1; metadata:cve CVE-2026-98432, created_at 2026_12_19;)
+
+# 2) Source-route / timestamp options specifically (the classic trigger-material
+#    shapes in option-parsing research; one option per rule per Suricata docs).
+alert ip any any -> $HOME_NET any (msg:"CVE-2026-98432 inbound TCP with Loose Source Route option"; ipopts:lsrr; ip_proto:tcp; classtype:attempted-recon; sid:20269844; rev:1; metadata:cve CVE-2026-98432, created_at 2026_12_19;)
+alert ip any any -> $HOME_NET any (msg:"CVE-2026-98432 inbound TCP with Strict Source Route option"; ipopts:ssrr; ip_proto:tcp; classtype:attempted-recon; sid:20269845; rev:1; metadata:cve CVE-2026-98432, created_at 2026_12_19;)
+alert ip any any -> $HOME_NET any (msg:"CVE-2026-98432 inbound TCP with Timestamp option"; ipopts:ts; ip_proto:tcp; classtype:attempted-recon; sid:20269846; rev:1; metadata:cve CVE-2026-98432, created_at 2026_12_19;)
+alert ip any any -> $HOME_NET any (msg:"CVE-2026-98432 inbound TCP with Record Route option"; ipopts:rr; ip_proto:tcp; classtype:attempted-recon; sid:20269847; rev:1; metadata:cve CVE-2026-98432, created_at 2026_12_19;)

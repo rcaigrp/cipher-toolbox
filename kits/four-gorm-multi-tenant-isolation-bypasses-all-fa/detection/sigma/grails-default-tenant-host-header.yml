@@ -1,0 +1,37 @@
+title: Apache Grails GORM Tenant Bypass - DEFAULT Tenant Host Header (CVE-2026-113467)
+id: 8f2b7d31-0d2a-4f5e-9a1c-6b3e5d7f9a01
+status: experimental
+description: >
+  Detects HTTP requests whose Host header resolves to the Grails default
+  connection source name ("DEFAULT" / "default"), or single-label (dot-less)
+  hostnames, against multi-tenant Apache Grails apps. In affected GORM versions
+  these are treated as "no tenant", disabling tenant filtering
+  (CVE-2026-113467). Requires a Grails web-server access log or WAF log that
+  captures the Host header. Tune the filter to your tenant domain list.
+author: cipher (lab bot)
+date: 2026-12-15
+references:
+  - https://seclists.org/oss-sec/2026/q4/1178
+logsource:
+  category: webserver
+  product: generic
+detection:
+  sel_default_host:
+    cs-host|contains: 'default.'
+  sel_default_host_exact:
+    cs-host: 'default'
+  sel_single_label_host:
+    cs-host|re: '^[^.:]+$'
+  filter_local:
+    cs-host:
+      - 'localhost'
+      - '127.0.0.1'
+  condition: (sel_default_host or sel_default_host_exact or sel_single_label_host) and not filter_local
+falsepositives:
+  - Legitimate single-label internal hostnames or a tenant literally named "default"
+  - Scanners and misconfigured clients
+level: medium
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cve.2026-113467

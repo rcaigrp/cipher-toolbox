@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dirty-pod
+  namespace: tenant-a
+spec:
+  hostPID: true
+  hostNetwork: true
+  containers:
+    - name: app
+      image: docker.io/library/nginx:latest
+      securityContext:
+        privileged: true
+        allowPrivilegeEscalation: true
+        runAsUser: 0
+        capabilities:
+          add: ["SYS_ADMIN"]
+      env:
+        - name: DB_PASSWORD
+          value: "hunter2-super-secret"
+      volumeMounts:
+        - name: host-root
+          mountPath: /host
+  volumes:
+    - name: host-root
+      hostPath:
+        path: /
+    - name: creds
+      secret:
+        secretName: app-creds
+        defaultMode: 0777
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dirty-sa
+  namespace: tenant-a

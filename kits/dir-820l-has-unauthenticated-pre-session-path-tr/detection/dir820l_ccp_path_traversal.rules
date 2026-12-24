@@ -1,0 +1,41 @@
+# CVE-2026-151066 — D-Link DIR-820L pre-auth path traversal (jjhttpd CCP handlers)
+#
+# What this detects:
+#   1. Any HTTP POST to the three vulnerable CCP endpoints (pre-auth = anomalous).
+#   2. Path-traversal sequences in the multipart filename field of those POSTs.
+#   3. Optional generic multipart filename traversal (broader hunt for the bug class).
+#
+# The traversal payload is in the request BODY (multipart filename=), NOT the URI,
+# so the traversal rules inspect http.request_body.
+# Rules 1-3 (sids 2026151001-003): any POST to the three CCP endpoints.
+# Rules 4-6 (sids 2026151010-012): traversal in filename= — raw ../, URL-encoded
+#   (..%2f / ..%5c), double-encoded (..%252f).
+# Rule 7 (sid 2026151020): noisy class-wide multipart-filename traversal.
+# Rule 8 (sid 2026151030): WAN access to the admin UI.
+#
+# Tested with: suricata -T (config test) on Suricata 7.x — see tests/run_tests.sh.
+# Tune: adjust HOME_NET / admin IPs to your environment; disable rule 5 if noisy.
+
+# 1. Any POST to a vulnerable CCP endpoint (pre-auth access is itself anomalous)
+alert http $HOME_NET any -> $HOME_NET any (msg:"D-Link DIR-820L Unauthenticated CCP upload attempt"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/cfg_op.ccp"; http.uri; content:"/"; isdataat:!1; nocase; classtype:web-application-attack; sid:2026151001; rev:1; metadata:cve CVE-2026-151066, affected_product D-Link DIR-820L, attack_target Router;)
+
+alert http $HOME_NET any -> $HOME_NET any (msg:"D-Link DIR-820L Unauthenticated CCP upload attempt (fwupgrade)"; flow:to_server,established; http.method; content:"POST"; http.uri; pcre:"/^\/fwupgrade\.ccp$/Ui"; classtype:web-application-attack; sid:2026151002; rev:1; metadata:cve CVE-2026-151066, affected_product D-Link DIR-820L, attack_target Router;)
+
+alert http $HOME_NET any -> $HOME_NET any (msg:"D-Link DIR-820L Unauthenticated CCP upload attempt (lang_upgrade)"; flow:to_server,established; http.method; content:"POST"; http.uri; pcre:"/^\/lang_upgrade\.ccp$/Ui"; classtype:web-application-attack; sid:2026151003; rev:1; metadata:cve CVE-2026-151066, affected_product D-Link DIR-820L, attack_target Router;)
+
+# 2. Path traversal in multipart filename= within a POST body (raw bytes)
+alert http $HOME_NET any -> $HOME_NET any (msg:"D-Link DIR-820L CCP multipart traversal pattern"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"filename="; distance:0; within:200; pcre:"/filename\s*=\s*\"?[^\"]*\.\.[\/\\]/Ui"; classtype:web-application-attack; sid:2026151010; rev:1; metadata:cve CVE-2026-151066, affected_product D-Link DIR-820L;)
+
+# 3. URL-encoded traversal variant (..%2f / ..%5c) in filename=
+alert http $HOME_NET any -> $HOME_NET any (msg:"D-Link DIR-820L CCP multipart traversal pattern (URL-encoded)"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"filename="; distance:0; within:200; pcre:"/filename\s*=\s*\"?[^\"]*\.\.(%2[fF]|%5[cC])/Ui"; classtype:web-application-attack; sid:2026151011; rev:1; metadata:cve CVE-2026-151066, affected_product D-Link DIR-820L;)
+
+# 4. Double-encoded traversal variant (..%252f) — some stacks decode twice
+alert http $HOME_NET any -> $HOME_NET any (msg:"D-Link DIR-820L CCP multipart traversal pattern (double-encoded)"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"filename="; distance:0; within:200; pcre:"/filename\s*=\s*\"?[^\"]*\.\.(%252[fF]|%255[cC])/Ui"; classtype:web-application-attack; sid:2026151012; rev:1; metadata:cve CVE-2026-151066, affected_product D-Link DIR-820L;)
+
+# 5. CLASS-WIDE (noisy): any multipart POST whose filename= contains ../ —
+#    covers other embedded httpd products with the same bug class. Enable at your
+#    discretion; expect false positives from badly-behaved (non-malicious) clients.
+alert http $HOME_NET any -> $HOME_NET any (msg:"Multipart upload filename path traversal (class-wide)"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"filename="; distance:0; within:300; pcre:"/filename\s*=\s*\"?[^\"]{0,120}\.\.[\/\\]/Ui"; classtype:web-application-attack; sid:2026151020; rev:1; metadata:attack_target Server;)
+
+# 6. WAN -> DIR-820L admin UI (exposure check; adjust IP to your admin segment)
+#    alert http $EXTERNAL_NET any -> [192.168.0.1] 80 (msg:"D-Link DIR-820L admin UI access from WAN"; flow:to_server,established; classtype:policy-violation; sid:2026151030; rev:1;)

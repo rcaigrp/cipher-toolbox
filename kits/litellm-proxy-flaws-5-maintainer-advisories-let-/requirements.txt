@@ -1,0 +1,4 @@
+# Only needed for the rule-validation tests (tests/test_yara.py, tests/test_sigma.py).
+# The kit itself (detection rules + scripts) needs nothing installed.
+yara-python
+pyyaml

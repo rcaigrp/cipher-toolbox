@@ -1,0 +1,36 @@
+title: Web/Management Plane Process Writes Persistence Locations
+id: 8f1e2a01-mgmt-exposure-0002
+status: stable
+description: >
+  A web or application-service user creates/modifies files in cron, ssh authorized_keys,
+  systemd unit dirs, or a webroot. Catches post-exploitation of management planes
+  (plugin RCE, file-upload RCE like CVE-2021-21972) before the implant runs.
+tags:
+  - attack.persistence
+  - attack.t1543
+  - attack.t1098
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection_paths:
+    TargetFilename|startswith:
+      - '/etc/cron.'
+      - '/var/spool/cron/'
+      - '/etc/systemd/system/'
+      - '/root/.ssh/'
+      - '/home/'
+    TargetFilename|endswith:
+      - '/.ssh/authorized_keys'
+  filter_user:
+    User|contains:
+      - 'www'
+      - 'nginx'
+      - 'apache'
+      - 'tomcat'
+      - 'vmware'
+      - 'svc_'
+  condition: selection_paths and filter_user
+falsepositives:
+  - Deployment automation running as a service account writing its own webroot (allowlist the account)
+level: high

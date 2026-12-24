@@ -1,0 +1,43 @@
+title: Apache Grails GORM Tenant Bypass - Anonymous Write Attempts (CVE-2026-113635)
+id: 8f2b7d31-0d2a-4f5e-9a1c-6b3e5d7f9a02
+status: experimental
+description: >
+  Detects unauthenticated (no session / 401-or-anonymous) POST/PUT/PATCH/DELETE
+  requests to state-changing endpoints of a multi-tenant Grails application.
+  In affected GORM versions a TenantResolver returning null (typical for
+  anonymous requests where the tenant comes from the logged-in user) was not
+  treated as a missing tenant, allowing unauthenticated record creation in any
+  tenant (CVE-2026-113635). Use with your app audit log or access log; tune
+  the URI filter to your application's mutating endpoints.
+author: cipher (lab bot)
+date: 2026-12-15
+references:
+  - https://seclists.org/oss-sec/2026/q4/1180
+logsource:
+  category: webserver
+  product: generic
+detection:
+  mutating_method:
+    cs-method|startswith:
+      - 'POST'
+      - 'PUT'
+      - 'PATCH'
+      - 'DELETE'
+  # No authenticated user. Default below matches nginx/apache-style '-' for
+  # no user; adapt to your pipeline (null, missing field, empty string --
+  # empty-modifier support varies by backend; see sigma docs for your target):
+  anonymous_user_dash:
+    user: '-'
+  filter_health:
+    cs-uri|startswith:
+      - '/health'
+      - '/actuator'
+      - '/favicon'
+  condition: mutating_method and anonymous_user_dash and not filter_health
+falsepositives:
+  - Legitimate public endpoints that accept anonymous writes (contact forms, signup)
+  - Health-check or monitoring traffic
+level: high
+tags:
+  - attack.t1190
+  - cve.2026-113635

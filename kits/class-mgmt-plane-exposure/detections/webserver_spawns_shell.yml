@@ -1,0 +1,41 @@
+title: Web Orchestration Service Spawning Interactive Shells
+id: 8f1e2a01-1a1a-4a1a-9a1a-000000000001
+status: stable
+description: >
+  A web/management-plane service process (nginx, apache, tomcat, java app servers, node)
+  spawns a shell interpreter. This is the behaviour behind management-plane RCE classes
+  (vCenter plugin upload CVE-2021-21972, Log4Shell CVE-2021-44228, NemesIIS-class IIS flaws)
+  regardless of which endpoint or CVE delivered it.
+tags:
+  - attack.execution
+  - attack.t1059
+  - attack.t1190
+logsource:
+  product: linux
+  service: sysmon
+  definition: Sysmon Event ID 1 (ProcessCreate) with parent tracking; on Windows use parent=wgw32.exe/w3wp.exe equivalents listed below.
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/nginx'
+      - '/httpd'
+      - '/apache2'
+      - '/tomcat'
+      - '/java'
+      - '/node'
+      - '/php-fpm'
+      - 'w3wp.exe'
+      - 'wgw32.exe'
+  selection_child:
+    Image|endswith:
+      - '/bin/sh'
+      - '/bin/bash'
+      - '/bin/dash'
+      - '/usr/bin/python3'
+      - 'cmd.exe'
+      - 'powershell.exe'
+      - 'pwsh.exe'
+  condition: all of selection_*
+falsepositives:
+  - Legitimate admin tooling or webhooks that shell out (verify parent chain and command line)
+level: high

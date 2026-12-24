@@ -1,0 +1,41 @@
+# Suricata rules - Mysoft Kargo CRM SQL injection family
+# CVE-2026-19235 (unauthenticated SQLi, affects 03.045 before 04.0268)
+# CVE-2026-19236 (authenticated SQLi -> command execution, fixed before 04.0266)
+#
+# These are GENERIC SQLi detection signatures (no exploit payloads, no product
+# endpoints - the advisories do not name the vulnerable endpoints or parameters).
+# Deploy in alert-only mode first: generic SQLi signatures can false-positive on
+# apps that pass SQL keywords in legitimate parameters. Tune, then consider
+# blocking with reject/sids on a tested allowlist.
+#
+# Alert strings below are plain detection literals that appear in injection
+# attempts; they are not working payloads.
+
+# --- CVE-2026-19235: unauthenticated pre-auth SQLi probes ---
+
+# UNION SELECT (plain and URL-encoded variants: %20, %09, +)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 UNION SELECT in HTTP URI (plain or encoded)"; flow:established,to_server; http.uri; content:"UNION"; nocase; http.uri; content:"SELECT"; nocase; distance:0; within:64; classtype:web-application-attack; sid:20261235; rev:1;)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 UNION SELECT URL-encoded (%20)"; flow:established,to_server; http.uri; content:"UNION%20SELECT"; nocase; classtype:web-application-attack; sid:20261236; rev:1;)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 UNION SELECT URL-encoded (%25 20 double-enc)"; flow:established,to_server; http.uri; content:"UNION%2520SELECT"; nocase; classtype:web-application-attack; sid:20261237; rev:1;)
+
+# SQL comments used for truncation: ' --  and ; --
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 quote-comment truncation (%27-- or '--)"; flow:established,to_server; http.uri; content:"%27--"; classtype:web-application-attack; sid:20261238; rev:1;)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 quote-comment truncation (plain '-- after quote)"; flow:established,to_server; http.uri; content:"'%20--"; nocase; classtype:web-application-attack; sid:20261239; rev:1;)
+
+# Boolean-based tautology probes
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 boolean tautology (OR 1=1 / OR '1'='1)"; flow:established,to_server; http.uri; content:"OR"; nocase; http.uri; content:"1=1"; distance:0; within:16; classtype:web-application-attack; sid:20261240; rev:1;)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 boolean tautology (OR '1'='1 encoded)"; flow:established,to_server; http.uri; content:"OR%20%271%27%3D%271"; nocase; classtype:web-application-attack; sid:20261241; rev:1;)
+
+# Time-based probes (MSSQL / MySQL / PostgreSQL delay functions)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 time-based delay function (SLEEP/BENCHMARK/WAITFOR/PG_SLEEP)"; flow:established,to_server; http.uri; pcre:"/(SLEEP\s*\(|BENCHMARK\s*\(|WAITFOR\s+(DELAY|TIME)|PG_SLEEP\s*\()/i"; classtype:web-application-attack; sid:20261242; rev:1;)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 time-based delay URL-encoded (SLEEP/BENCHMARK/WAITFOR/PG_SLEEP)"; flow:established,to_server; http.uri; pcre:"/(SLEEP(%20|\+|%09)*\(|BENCHMARK(%20|\+|%09)*\(|WAITFOR(%20|\+|%09)+(DELAY|TIME)|PG_SLEEP(%20|\+|%09)*\()/i"; classtype:web-application-attack; sid:20261243; rev:1;)
+
+# MSSQL extended procedures (also the CVE-2026-19236 -> command exec path)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19236 xp_cmdshell reference in HTTP request"; flow:established,to_server; http.uri; content:"xp_cmdshell"; nocase; classtype:web-application-attack; sid:20261244; rev:1;)
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19236 xp_cmdshell reference URL-encoded in POST body"; flow:established,to_server; http.request_body; content:"xp_cmdshell"; nocase; classtype:web-application-attack; sid:20261245; rev:1;)
+
+# Stacked query attempt: '; followed by DDL/DML keyword
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI CVE-2026-19235 stacked query (quote-semicolon + DDL/DML keyword)"; flow:established,to_server; http.uri; pcre:"/%27%3B\s*(DROP|ALTER|CREATE|INSERT|UPDATE|DELETE|EXEC)/i"; classtype:web-application-attack; sid:20261246; rev:1;)
+
+# --- Common to both CVEs: error-based extraction markers ---
+alert http any any -> $HOME_NET any (msg:"KARGO-CRM-SQLI information_schema access in HTTP request"; flow:established,to_server; http.uri; content:"information_schema"; nocase; classtype:web-application-attack; sid:20261247; rev:1;)

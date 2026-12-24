@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.example-cdn.test; connect-src 'self' https://api.example.test">
+<title>Clean checkout (fixture)</title>
+</head><body>
+<!-- Fixture: a "clean" checkout page. Everything here is defensive test data;
+     no real card numbers, no real credentials. -->
+<script src="https://cdn.example-cdn.test/checkout.js" integrity="sha385-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" crossorigin="anonymous"></script>
+<script src="/static/app.js" integrity="sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" crossorigin="anonymous"></script>
+<form action="/checkout/pay" method="post">
+  <input name="cardnumber" autocomplete="cc-number">
+  <input name="cvv" autocomplete="cc-csc">
+  <button>Pay</button>
+</form>
+</body></html>

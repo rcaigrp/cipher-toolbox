@@ -69,9 +69,35 @@ broadly privileged credentials.
 
 ## Testing status
 
-See the final report in chat. Rules were compiled/validated with: YARA (`yara` binary), Suricata
-(`jasonish/suricata` docker image, `-T` load check plus replay of a synthetic TEST-NET pcap built by
-`tests/make_test_pcap.py` with scapy in a local `tests/.venv`, deleted after testing; assert: sids
-2026001-2026004 fire on the three malicious flows, the benign `/v1beta1/stages` POST stays silent),
-Sigma (pySigma/pyyaml parse), and `toolbox/rule-linter`. Scripts were run on this machine in
-dry-run.
+Run everything with:
+
+```
+bash tests/run_all.sh
+```
+
+13 assertions, last verified on this machine (Debian, non-root) with
+`RESULTS: 13 passed, 0 failed`:
+
+1. `bash -n mitigate.sh` (syntax).
+2. `./mitigate.sh` dry run: exit 0 and writes nothing.
+3. `./mitigate.sh --apply`: writes the 3 snippets under `mitigate-output/`.
+4. `python3 check_exposure.py`: read-only, exits 0 or 1 and prints a verdict.
+5. YARA (`yara` binary): rule file compiles, `samples/fake_serviceaccount_claim.yaml`
+   matches `Kargo_OIDC_Claim_Annotation`, `samples/fake_clean_serviceaccount.yaml`
+   matches nothing.
+6. Sigma (`python3` + `pyyaml`): the 4-document rule file parses and every
+   document has `title`/`logsource`/`detection.condition`.
+7. Suricata (`jasonish/suricata:latest` docker image): `suricata -T` loads all 4
+   rules (0 failed), then the synthetic TEST-NET pcap built by
+   `tests/make_test_pcap.py` (scapy in the local `tests/.venv`) is replayed and
+   sids 2026001-2026004 fire on the malicious flows while the benign
+   `/v1beta1/stages` POST stays silent.
+8. `jq` queries from `detection/hunt.md` run against
+   `samples/fake_audit_events.jsonl` plus a malformed line (missing
+   `objectRef`/`user`): exactly the 1 synthetic malicious event matches and
+   `jq` does not abort (exit 0).
+9. `toolbox/rule-linter`: 3 rule files scanned, 0 errors.
+
+Checks 5-7 print `SKIP` when `yara`, the docker image, or jq is absent; the rest
+always run.
+

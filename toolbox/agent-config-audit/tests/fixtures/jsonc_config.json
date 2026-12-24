@@ -1,0 +1,9 @@
+// claude_desktop_config.json with a JSONC comment (must still parse)
+{
+  "mcpServers": {
+    "notes": {
+      "command": "node",
+      "args": ["notes-server.js"]
+    }
+  }
+}

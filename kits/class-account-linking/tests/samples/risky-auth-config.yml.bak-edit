@@ -1,0 +1,23 @@
+# TEST SAMPLE ONLY — fake credentials (test@example.com / "not-a-real-password").
+# Deliberately contains risky patterns so check_exposure.py has something to find.
+
+auth:
+  providers:
+    google:
+      clientId: "fake-client-id.apps.googleusercontent.com"   # TEST FAKE
+      clientSecret: "fake-secret-do-not-use-1234567890"        # TEST FAKE
+  accountLinking: true          # <- risky: implicit email auto-link enabled
+  requireEmailVerification: false
+
+# Code-style pattern (JS snippet kept as text for the scanner)
+oauthCallback: |
+  const profile = await provider.getUser-email();
+  if (profile.email_verified === true) {
+    const user = await db.users.findByEmail(profile.email);
+    if (user) await db.linkAccount(user.id, provider.id);   // <- provider-verified trusted
+  }
+
+verification:
+  codeLength: 6
+  generator: Math.random()    # <- risky: verification_code from Math.random (non-CSPRNG)
+  expiry: null                # <- risky: no expiry

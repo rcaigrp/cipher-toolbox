@@ -1,0 +1,56 @@
+title: Kargo CRM Unauthenticated SQL Injection Probe - Web Log SQLi Pattern
+id: 7f2a1c10-0001-4a10-9001-000000000001
+status: stable
+description: >
+  Detects SQL-injection-looking request patterns (UNION SELECT, boolean tautology,
+  time-based SLEEP/BENCHMARK/PG_SLEEP/WAITFOR DELAY, comment-based truncation,
+  xp_cmdshell) in web server access logs. Written for Mysoft Kargo CRM
+  (CVE-2026-19235, affects 03.045 before 04.0268); the patterns are generic and apply
+  to any web app. Map cs-uri-query/cs-uri-stem to your pipeline fields (IIS, nginx,
+  Apache combined, or SIEM normalized ECS).
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-19235
+  - https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1808
+author: cipher (Ryan's lab)
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cve.2026-19235
+logsource:
+  category: webserver
+detection:
+  selection_sqli_query:
+    cs-uri-query|contains:
+      - "UNION"
+      - "SLEEP("
+      - "BENCHMARK("
+      - "PG_SLEEP"
+      - "WAITFOR DELAY"
+      - "xp_cmdshell"
+  selection_sqli_tautology:
+    cs-uri-query|contains:
+      - "OR 1=1"
+      - "OR '1'='1"
+      - "OR 1=1--"
+  selection_sqli_comment:
+    cs-uri-query|contains:
+      - "'--"
+      - "';--"
+      - "%27--"
+  selection_sqli_path:
+    cs-uri-stem|contains:
+      - "..%2f"
+      - "..%5c"
+      - ".sql"
+      - ".bak"
+      - "phpMyAdmin"
+  filter_internal:
+    cs-user-agent|contains:
+      - "InternalHealthCheck"
+      - "KargoSync/"
+  condition: (selection_sqli_query or selection_sqli_tautology or selection_sqli_comment or selection_sqli_path) and not filter_internal
+falsepositives:
+  - Legitimate API clients that pass SQL keywords in query strings (rare; tune filter_internal)
+  - Authorized vulnerability scanners
+level: high

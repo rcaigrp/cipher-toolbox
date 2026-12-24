@@ -1,0 +1,4 @@
+[support] Your invoice #4471 is attached for the December hosting renewal.
+[support] Payment is due Jan 5. No action needed before then.
+[client] Thanks, I'll forward it to accounting.
+[support] Great, reply here if anything looks off.

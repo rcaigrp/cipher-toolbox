@@ -1,0 +1,12 @@
+pipeline {
+  agent any
+  stages {
+    stage('build') {
+      steps {
+        sh 'echo $TOKEN'
+        sh(credentials: 'deploy-token') { sh 'make deploy' }
+        checkout(url: "$GIT_URL", branch: "$GIT_BRANCH")
+      }
+    }
+  }
+}

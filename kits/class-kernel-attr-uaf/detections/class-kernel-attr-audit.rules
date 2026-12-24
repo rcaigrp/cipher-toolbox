@@ -1,0 +1,32 @@
+# Auditd rules — class-kernel-attr-uaf
+# Detect the BEHAVIOUR of the kernel sysfs/configfs attribute-handler class:
+# writes to the storage-fabric / filesystem tunable attributes where the
+# known unlocked show/store and non-serialised-two-writer bugs live.
+# Any unexpected process writing these deserves review; two concurrent
+# writers to the same file is the corruption trigger.
+#
+# Load: auditctl -R class-kernel-attr-audit.rules  (or drop in /etc/audit/rules.d/)
+# Remove with auditctl -d ... when done. Read-only w.r.t. the system except audit logging.
+
+# --- NVMe-oF target (nvmet) configfs: TLS PSK, CHAP keys, subsystem attrs ---
+-w /sys/kernel/config/nvmet/ -p wa -k kernel_attr_uaf_nvmet_configfs
+-w /sys/kernel/config/nvmet_tls/ -p wa -k kernel_attr_uaf_nvmet_configfs
+
+# --- NVMe host/controller sysfs: DH-HMAC-CHAP secret + admin tunables ---
+-w /sys/class/nvme/ -p wa -k kernel_attr_uaf_nvme_sysfs
+
+# --- f2fs tuning attributes (critical_task_priority class) ---
+-w /sys/fs/f2fs/ -p wa -k kernel_attr_uaf_f2fs_sysfs
+
+# --- driver_override attributes (the rpmsg/fsl-mc show/store class) ---
+# driver_override is per-device; watch the pattern broadly via the hunt
+# script instead of enumerating every bus. These two cover the reported buses:
+-w /sys/bus/fsl-mc/drivers/ -p wa -k kernel_attr_uaf_driver_override
+-w /sys/bus/rpmsg/devices/ -p wa -k kernel_attr_uaf_driver_override
+
+# --- gpio-aggregator (module-global store handlers) ---
+-w /sys/bus/gpio/devices/gpio-aggregator* -p wa -k kernel_attr_uaf_gpio_agg
+
+# --- capability grants that provide the precondition (CAP_SYS_ADMIN) ---
+-a always,exit -F arch=b64 -S capset -F a2=0 -k kernel_attr_uaf_capgranted
+-a always,exit -F arch=b64 -S bpf -F a0=1 -k kernel_attr_uaf_bpf_probe

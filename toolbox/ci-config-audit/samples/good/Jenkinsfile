@@ -1,0 +1,13 @@
+pipeline {
+  agent any
+  stages {
+    stage('build') {
+      steps {
+        withCredentials([string(credentialsId: 'deploy-token', variable: 'TOKEN')]) {
+          sh 'make deploy'
+        }
+        checkout scm
+      }
+    }
+  }
+}

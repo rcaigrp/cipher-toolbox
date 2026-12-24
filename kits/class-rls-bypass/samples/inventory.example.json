@@ -1,0 +1,34 @@
+{
+  "engines": [
+    {
+      "product": "elasticsearch",
+      "version": "8.19.15",
+      "rls_policies": ["doc_level_security:finance-readers"],
+      "secondary_read_paths": ["pit", "scroll", "transform"],
+      "migration_policy_diff": false,
+      "reader_handle_ttl_minutes": 120,
+      "rls_expression_from_user_input": false,
+      "enforcement_broker_only": false
+    },
+    {
+      "product": "pinot",
+      "version": "1.5.0",
+      "rls_policies": ["row_filter:patient-data"],
+      "secondary_read_paths": ["GAPFILL", "LOOKUP_JOIN"],
+      "migration_policy_diff": false,
+      "reader_handle_ttl_minutes": null,
+      "rls_expression_from_user_input": false,
+      "enforcement_broker_only": true
+    },
+    {
+      "product": "superset",
+      "version": "4.1.2",
+      "rls_policies": ["rls:sales-region"],
+      "secondary_read_paths": [],
+      "migration_policy_diff": false,
+      "reader_handle_ttl_minutes": null,
+      "rls_expression_from_user_input": true,
+      "enforcement_broker_only": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proc-unmasked
+  namespace: tenant-a
+spec:
+  template:
+    spec:
+      containers:
+        - name: debug
+          image: alpine
+          securityContext:
+            procMount: Unmasked
+          volumeMounts:
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+        - name: sidecar
+          image: registry.example.com/tools/trace:2.1
+          securityContext: {}
+      volumes:
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock

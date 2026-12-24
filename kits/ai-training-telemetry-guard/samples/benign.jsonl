@@ -1,0 +1,5 @@
+{"role": "user", "content": "fix the build error in ci"}
+{"role": "assistant", "content": "Sure — what's the error message?"}
+{"prompt": "summarize the meeting notes", "completion": "Alice discussed the Q1 roadmap and action items were assigned."}
+{"text": "run npm ci then npm run build; exit code 0; artifacts in dist/"}
+{"messages": [{"role": "user", "content": "deploy staging"}, {"role": "assistant", "content": "Done, deployment 4f2a9c is live."}]}

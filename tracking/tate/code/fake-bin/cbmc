@@ -1,0 +1,8 @@
+#!/bin/sh
+# Test double for cbmc: prints the virtual-memory limit it runs under,
+# then "ok" so the harness counts the proof as held.
+( ulimit -v ) > "$FAKE_CBMC_ULIMIT_OUT" 2>/dev/null || echo "?" > "$FAKE_CBMC_ULIMIT_OUT"
+sleep 1
+echo "VERIFICATION EXPERIMENT"
+echo "FAILED examples: 0"
+echo "ok"

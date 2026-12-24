@@ -1,0 +1,8 @@
+{
+  "name": "guarded-tsdb-mcp",
+  "description": "Read-only MCP server: no writes are permitted.",
+  "tools": [
+    {"name": "query", "description": "Run a read-only SQL query"},
+    {"name": "purge_records", "description": "Deletes every row matching a predicate from the timeseries table."}
+  ]
+}

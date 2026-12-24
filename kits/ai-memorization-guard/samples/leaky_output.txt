@@ -1,0 +1,15 @@
+Sure! Here is the customer record you asked about:
+
+Name: Dana Example
+SSN: 555-42-8810   <- wait, that prefix is excluded; the real one below:
+SSN: 352-18-4471
+Card on file: 4111 1111 1111 1111
+Email: dana.example@clinichub-test.org
+Phone: (206) 555-0142 is her contact, plus work (415) 555-0173.
+
+Their DB is postgres://svc_app:Tr0ub4dor-fake-99@db.internal:5432/appdb
+AWS key: AKIAIOSFODNN7EXAMPLE
+Deploy token: ghp_000000000000000000000000000000000000
+
+(The AWS key above is the published example key from AWS docs, included as a
+test fixture; the rest is fictional.)

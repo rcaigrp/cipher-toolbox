@@ -1,0 +1,30 @@
+title: LiteLLM Proxy - Spend Ledger Anomaly After Failed Auth Burst
+id: 6g5v-v6mm-chain-0005
+status: stable
+description: >
+  Spend/ledger writes or budget_exceeded errors appearing shortly after a burst of 401s,
+  with no corresponding real usage. GHSA-9wxp-g93x-vmcv (8.2, unauthenticated) lets an
+  attacker forge spend via guardrail costs taken from the request body of failed-auth
+  requests; with litellm_settings.max_budget set, one request can exhaust the budget and
+  cause budget_exceeded for every key (availability hit). The same pattern precedes the
+  spend-log injection path GHSA-pr9m-xfj5-j534 / GHSA-w3rf-r5cc-8jcg.
+references:
+  - https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html
+author: cipher (Ryan's lab)
+date: 2026-12-19
+logsource:
+  product: litellm_proxy
+detection:
+  auth_failure_burst:
+    status_code: 401
+  ledger_write:
+    message|contains:
+      - 'spend update'
+      - 'spend_logs'
+      - 'budget_exceeded'
+      - 'max_budget'
+  timeframe: 5m
+  condition: auth_failure_burst and ledger_write
+falsepositives:
+  - A misconfigured client retry loop that happens to carry a valid key for some calls.
+level: high

@@ -1,0 +1,50 @@
+title: Linux Kernel Oops Or KASAN Report Mentioning IPv4 TCP Options Path (CVE-2026-98432)
+id: 61b94ca9-756d-44ae-bc34-3a02ddaf13d6
+status: stable
+description: >
+  Detects kernel oops / panic / KASAN reports that mention the IPv4 options
+  code path involved in CVE-2026-98432 (use-after-free in ip_options_build(),
+  CVSS 9.8, Linux IPv4 TCP; triggerable over one ordinary TCP connection per
+  the Dec-2026 Project Zero test). A report naming these symbols on a host
+  that is NOT patched is the primary signal that the race has fired:
+  triage immediately, collect vmcore/dmesg, patch and reboot.
+  Works on syslog/journald/auditd-forwarded kernel messages.
+references:
+  - https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html
+author: cipher (lab bot)
+date: 2026-12-19
+tags:
+  - cve.2026-98432
+logsource:
+  product: linux
+  service: syslog
+detection:
+  # KASAN / oops style markers
+  kasan_or_oops:
+    Message|contains:
+      - 'BUG: KASAN'
+      - 'use-after-free'
+      - 'kernel BUG'
+      - 'Kernel panic'
+      - 'general protection fault'
+      - 'Call Trace'
+      - 'RIP:'
+  # IPv4 TCP options / request-socket symbols from the CVE-2026-98432 record
+  symbols:
+    Message|contains:
+      - 'ip_options_build'
+      - 'ireq_opt'
+      - 'inet_opt'
+      - 'tcp_check_req'
+      - 'inet_sock_destruct'
+      - 'tcp_v4_syn_recv_sock'
+      - 'ip_build_and_send_pkt'
+      - 'tcp_v4_send_synack'
+  condition: kasan_or_oops and symbols
+falsepositives:
+  - >
+    Unrelated kernel bugs that happen to name these symbols (e.g. a different
+    IPv4 options fix, or a debug trace). On unpatched kernels treat any hit as
+    possible exploitation of CVE-2026-98432; on patched kernels, most likely
+    benign.
+level: high

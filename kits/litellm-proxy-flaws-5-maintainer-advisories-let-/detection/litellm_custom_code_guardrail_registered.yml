@@ -1,0 +1,31 @@
+title: LiteLLM Proxy - custom_code Guardrail Registered At Runtime
+id: 6g5v-v6mm-chain-0003
+status: stable
+description: >
+  A custom_code guardrail was registered with the proxy. This is the execution
+  step of the GHSA-w3rf-r5cc-8jcg chain: once an attacker has admin, they register a
+  custom_code guardrail whose sandbox escape runs commands as the proxy process and
+  harvests the master key, salt key, DB URL and provider credentials from the
+  process environment. custom_code guardrails should be deployed via config only,
+  never added at runtime through the API.
+references:
+  - https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html
+author: cipher (Ryan's lab)
+date: 2026-12-19
+logsource:
+  product: litellm_proxy
+detection:
+  selection:
+    message|contains:
+      - 'custom_code'
+      - 'guardrails/register'
+      - 'register_guardrail'
+      - 'guardrail created'
+  filter_config_reload:
+    message|contains:
+      - 'config reload'
+      - 'bootstrap'
+  condition: selection and not filter_config_reload
+falsepositives:
+  - Legitimate guardrail deployments done by config reload (filter above); confirm via CI history.
+level: critical

@@ -1,0 +1,12 @@
+{
+  "objectId": "11111111-2222-3333-4444-555555555555",
+  "appId": "cli-tool-with-device-grant",
+  "displayName": "Contoso Field CLI",
+  "requiredResourceAccess": [
+    { "resourceAppId": "00000003-0000-0000-0000-000000000000",
+      "resourceAccess": [ { "id": "offline_access", "type": "Scope" } ] } ],
+  "publicClient": true,
+  "replyUrls": ["https://localhost/callback"],
+  "oauth2PermissionScopes": [],
+  "notes": "grant_types include urn:ietf:params:oauth:grant-type:device_code and refresh_token"
+}

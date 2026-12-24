@@ -118,10 +118,16 @@ else
 fi
 echo "== 8. Hunt query jq snippets run against the fake audit sample =="
 if command -v jq >/dev/null 2>&1; then
-    if jq -c 'select((.verb=="create" or .verb=="update" or .verb=="patch")
-      and (.objectRef.resource|test("^(roles|rolebindings|serviceaccounts|clusterroles|clusterrolebindings)$"))
-      and (.user.username|test("kargo-api-server|system:serviceaccount:kargo:")))' \
-      samples/fake_audit_events.jsonl >/tmp/hunt_jq.out 2>&1; then
+    # Query kept in sync with detection/hunt.md. The `// ""` guards also cover a
+    # malformed audit line (missing objectRef/user): checked below with a
+    # concatenated sample, which must not abort jq (exit 5).
+    cat samples/fake_audit_events.jsonl > /tmp/hunt_jq_all.jsonl
+    printf '%s\n' '{"verb":"create","user":{"username":"system:serviceaccount:kargo:kargo-api-server"}}' \
+      >> /tmp/hunt_jq_all.jsonl
+    if jq -c 'select(((.verb=="create" or .verb=="update" or .verb=="patch"))
+      and ((.objectRef.resource // "")|test("^(roles|rolebindings|serviceaccounts|clusterroles|clusterrolebindings)$"))
+      and (((.user.username // "")|test("kargo-api-server|system:serviceaccount:kargo:"))))' \
+      /tmp/hunt_jq_all.jsonl >/tmp/hunt_jq.out 2>&1; then
         lines=$(wc -l < /tmp/hunt_jq.out)
         if [[ $lines -eq 1 ]]; then ok "jq hunt query matched exactly the 1 synthetic malicious event"; else bad "jq matched $lines lines (expected 1)"; fi
     else

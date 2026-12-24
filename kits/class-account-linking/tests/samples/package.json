@@ -1,0 +1,22 @@
+{
+  "name": "samples-app-vulnerable-auth",
+  "version": "1.0.0",
+  "description": "TEST SAMPLE ONLY \u2014 fake credentials, vulnerable versions on purpose. Never deploy.",
+  "dependencies": {
+    "better-auth": "1.6.5",
+    "opennextjs-cloudflare": "1.2.0",
+    "@convex-dev/auth": "0.0.90",
+    "logto": "1.45.0",
+    "express": "4.19.2",
+    "lodash": "4.17.21"
+  },
+  "devDependencies": {
+    "typescript": "5.4.0"
+  },
+  "keywords": [
+    "nextjs",
+    "cloudflare",
+    "opennextjs-cloudflare",
+    "auth"
+  ]
+}

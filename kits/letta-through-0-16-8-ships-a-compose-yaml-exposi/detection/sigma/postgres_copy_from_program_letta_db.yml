@@ -1,0 +1,33 @@
+title: PostgreSQL COPY ... FROM PROGRAM (OS command execution via letta_db, CVE-2026-150649)
+id: 2a9e6d40-5f1b-4d8c-a3e7-1b6c9f0d2e54
+status: test
+description: >
+  Detects COPY ... FROM PROGRAM statements in PostgreSQL logs. This is the
+  post-authentication OS command execution primitive described in CVE-2026-150649
+  (Letta through 0.16.8 compose.yaml exposes the letta_db superuser with default
+  letta/letta credentials). Any COPY TO/FROM PROGRAM statement from the letta
+  role, or any PROGRAM statement outside a change window, is high-signal.
+author: cipher (defensive kit for Ryan's lab)
+date: 2026-12-12
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-150649
+logsource:
+  product: postgresql
+  service: database
+detection:
+  selection_copy_program:
+    message|contains: 'PROGRAM'
+    message|contains: 'COPY'
+  filter_maintenance:
+    # Optional: allow a specific maintenance user if you legitimately use COPY PROGRAM.
+    user:
+      - 'postgres_admin'
+  condition: selection_copy_program and not filter_maintenance
+falsepositives:
+  - Rare legitimate ETL using COPY FROM/TO PROGRAM by a dedicated admin role;
+    whitelist that role explicitly.
+level: critical
+tags:
+  - attack.execution
+  - attack.t1059
+  - cve.2026-150649
