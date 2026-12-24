@@ -342,7 +342,12 @@ def llm_review(path: Path, rules: list, llm_url: str, timeout: float = 20.0):
     Returns (verdict_dict, note). Never sends file contents - only metadata,
     hashes and rule findings. Degrades to (None, reason) on any error.
     """
-    st = path.stat()
+    try:
+        st = path.stat()
+    except OSError:
+        return None, "LLM review skipped (path not a readable file)"
+    if path.is_dir():
+        return None, "LLM review skipped (directory target; review individual artifacts)"
     brief = {
         "task": "You are reviewing metadata about a machine-learning model "
                 "artifact for supply-chain risk. Decide whether the evidence "
@@ -448,8 +453,7 @@ def main(argv=None) -> int:
 
     verdict, llm_note = (None, "skipped (--no-llm)")
     if not args.no_llm:
-        target = root if root.is_file() else root
-        verdict, llm_note = llm_review(target, findings, args.llm_url)
+        verdict, llm_note = llm_review(root, findings, args.llm_url)
 
     worst = "clean"
     for f in findings:
