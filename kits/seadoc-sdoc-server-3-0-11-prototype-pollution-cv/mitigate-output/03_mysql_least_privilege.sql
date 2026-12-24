@@ -1,0 +1,14 @@
+-- PROPOSED (review; run by your DBA with your own credentials — this kit never connects):
+-- The CVE chain ends in SQL injection via the MySQL layer, so the sdoc-server
+-- account should NOT have DDL, FILE, or super privileges.
+--
+--   CREATE USER 'seadoc'@'127.0.0.1' IDENTIFIED BY '<use-your-vault>';
+--   GRANT SELECT, INSERT, UPDATE, DELETE ON seadoc_db.* TO 'seadoc'@'127.0.0.1';
+--   -- NO GRANT OPTION, NO SUPER, NO FILE, NO DDL (CREATE/ALTER/DROP),
+--   -- NO access to information_schema beyond defaults.
+--
+-- Verify current grants:
+--   SHOW GRANTS FOR 'seadoc'@'127.0.0.1';
+--
+-- Also enable MySQL audit logging (or MariaDB audit plugin) and forward to
+-- your SIEM; see detection/hunt.md query 4 for the anomaly hunt.

@@ -1,0 +1,4 @@
+{"ts":"2026-12-24T08:01:11Z","msg":"update-document","op":"set_node","path":[0,"__proto__"],"user":"link-holder","lib":"fake-lib-1"}
+{"ts":"2026-12-24T08:01:12Z","msg":"update-document","op":"insert_node","path":[0,"constructor","prototype"],"user":"u1","lib":"fake-lib-1"}
+{"ts":"2026-12-24T08:02:00Z","msg":"update-document","op":"set_node","path":[0,1,2],"user":"u2","lib":"fake-lib-2"}
+{"ts":"2026-12-24T08:03:30Z","msg":"update-document","op":"set_node","path":[1,"properties","prototype"],"user":"u1","lib":"fake-lib-1"}

@@ -1,0 +1,22 @@
+# CVE-2026-157897 - SeaDoc sdoc-server prototype pollution via socket.io update-document
+# Best-effort NETWORK layer for plaintext HTTP socket.io long-polling only.
+# Limitations (read these): socket.io that upgrades to WebSocket is NOT inspected
+# by HTTP content rules, and HTTPS traffic is opaque. Host-side detection
+# (Sigma/YARA/hunt) is the primary layer.
+# Syntax note: alternations use pcre:"/.../i" — this Suricata build rejects
+# `content:"a" or content:"b"` chaining, and matching JSON array shapes with
+# content keywords is not practical (no "contains a quoted string" operator),
+# so the non-integer-path signal is covered by the grep/jq + host rules instead.
+# Validate: suricata -T -c /etc/suricata/suricata.yaml -S sdoc_proto_pollution.rules
+
+# 1. Pollution markers in a request URI (long-polling payloads, sid 2026122401)
+
+alert http any any -> $HOME_NET any (msg:"CVE-2026-157897 sdoc update-document prototype pollution marker in URI"; flow:to_server,established; http.uri; pcre:"/update-document/i"; pcre:"/__proto__|constructor|prototype/i"; classtype:attempted-recon; sid:2026122401; rev:1; metadata:cve CVE-2026-157897, cwe CWE-1321, severity critical;)
+
+# 2. Pollution markers in the request body (sid 2026122402)
+
+alert http any any -> $HOME_NET any (msg:"CVE-2026-157897 sdoc update-document prototype pollution marker in body"; flow:to_server,established; http.request_body; pcre:"/(set_node|insert_node)/i"; pcre:"/__proto__|constructor|prototype/i"; classtype:attempted-recon; sid:2026122402; rev:1; metadata:cve CVE-2026-157897, cwe CWE-1321, severity critical;)
+
+# 3. URL-encoded markers in the request URI (sid 2026122403)
+
+alert http any any -> $HOME_NET any (msg:"CVE-2026-157897 sdoc update-document URL-encoded prototype pollution marker"; flow:to_server,established; http.uri; pcre:"/update-document/i"; pcre:"/%5F%5Fproto%5F%5F|%5F%5Fconstructor%5F%5F|%5F%5Fprototype%5F%5F/i"; classtype:attempted-recon; sid:2026122403; rev:1; metadata:cve CVE-2026-157897, cwe CWE-1321, severity critical;)

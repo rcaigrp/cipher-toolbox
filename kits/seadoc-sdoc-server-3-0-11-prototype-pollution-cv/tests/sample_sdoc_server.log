@@ -1,0 +1,3 @@
+2026-12-24 08:01:11Z [sdoc-server] update-document from user=link-holder path=[0,"__proto__"] lib=fake-lib-1
+2026-12-24 08:01:12Z [sdoc-server] set_node op with path=[0,"constructor","prototype"]
+2026-12-24 08:03:00Z [sdoc-server] Rejected unsafe document operations.

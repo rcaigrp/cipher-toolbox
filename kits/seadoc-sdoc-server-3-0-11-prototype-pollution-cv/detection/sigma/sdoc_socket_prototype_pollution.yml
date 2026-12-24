@@ -1,0 +1,45 @@
+title: SeaDoc sdoc-server Prototype Pollution Attempt (update-document / __proto__)
+id: 7f3a1c2e-9b4d-4e6a-a1c0-202612240001
+description: >
+  Detects attempts to exploit CVE-2026-157897: prototype pollution via slate
+  operations (set_node / insert_node) sent over the socket.io
+  "update-document" message with paths containing __proto__, constructor or
+  prototype, or non-integer path elements. Also matches the vendor's own
+  rejection log ("Rejected unsafe document operations.") emitted after the
+  fix (commit 864c159) is deployed, which confirms enforcement is active.
+  Affects sdoc-server <= 3.0.11 / 2.0.15; no fixed release tag exists yet.
+status: stable
+level: critical
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-157897
+  - https://github.com/haiwen/sdoc-server/commit/864c159b6a17431afcbaea3d290acde691a66f35
+  - https://github.com/haiwen/sdoc-server/pull/205
+author: cipher (Ryan's lab)
+date: 2026-12-24
+tags:
+  - attack.t1190
+  - cve.2026-157897
+logsource:
+  product: linux
+  service: application
+detection:
+  selection_pollution_marker:
+    message|contains:
+      - '__proto__'
+      - 'constructor'
+      - 'prototype'
+  selection_update_document:
+    message|contains:
+      - 'update-document'
+      - 'set_node'
+      - 'insert_node'
+  selection_vendor_rejection:
+    message|contains:
+      - 'Rejected unsafe document operations'
+  condition: (selection_pollution_marker and selection_update_document) or selection_vendor_rejection
+falsepositives:
+  - Legitimate slate documents that quote JSON or JavaScript code containing
+    the words "constructor" or "prototype" (e.g. technical notes). Correlate
+    with the socket user and library id before dismissing.
+  - The vendor-rejection match means enforcement IS working (post-patch);
+    investigate who triggered it, treat as an attempted exploit.

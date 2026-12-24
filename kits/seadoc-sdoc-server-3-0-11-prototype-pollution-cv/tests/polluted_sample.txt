@@ -1,0 +1,9 @@
+FAKE TEST SAMPLE — defensive marker strings only, no exploit code.
+This file exists solely to verify the YARA rule and grep hunts in this kit fire.
+
+A captured request body from a slate operation that a detection rule should match:
+{"op":"set_node","path":[0,"__proto__"],"node":{"type":"paragraph","children":[{"text":"fake"}]}}
+{"op":"insert_node","path":[0,"constructor"],"properties":{"x":1}}
+
+And the post-patch vendor rejection line that confirms enforcement:
+Rejected unsafe document operations.
