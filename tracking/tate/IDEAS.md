@@ -950,3 +950,44 @@ Not a bug I can demonstrate — I have no way to run the workflow here.
   `docs.yml` that fails or marks the page when the snapshot is older
   than N hours — but note this is now a maintainer decision on merged
   code, so frame it as a follow-up, not a review of #675.
+
+## Round added 2026-12-25 (check-in)
+
+### AF. PR #680 CodeQL triage — DRAFTED, best opening right now
+- The de-drafted PR's head `def3d7628` fails CodeQL with 9 high alerts,
+  all in the new job-runner code. I read all nine annotations and the
+  cited source: two path-from-job-name constructions in `builtin-job.c`
+  (538, 563) look plausibly real given the project's own "signed ≠
+  trusted" position; the cgroup and fgets ones are false positives.
+  Triage and a suggested comment:
+  `drafts/2026-12-25-pr680-codeql-annotations.md`.
+- **Difficulty: easy** (comment) / medium (if the path fix is wanted:
+  one sanitizer function used at both sites plus a load-time reject of
+  `/` and control chars in job names, with a unit test).
+- First step: verify how job names are validated at upatch load time
+  before claiming the path sink is reachable.
+
+### AG. #681/#682 closed as flake — item Y pattern now at five
+- Both closed 12-25 with "Passes again" bot comments and no root cause.
+  Hypothesis in `drafts/2026-12-24-issue-681-682-cause.md` confirmed.
+  No action; this is feedback material (CI-issue hygiene) if Ryan ever
+  wants to raise it.
+
+### AH. #678 — still the cleanest untouched issue
+- 0 comments, no labels, no assignees, unchanged since 12-24. The design
+  note (`drafts/2026-12-24-issue-678-design-note.md`) and local branch
+  `tate/docs-eventlog-size-limits` stand. **Difficulty: easy-medium.**
+
+### AI. Webinar/talks — unresolved, low priority
+- The Isovalent events page for the Dec-15 panel mentions that date in
+  its schema.org data; whether a recording is public is unverified. The
+  LPC 2026 video release (10-19) showed no shirudo session in what I
+  fetched. Check the YouTube link
+  (watch?v=A2zMqZBq6MU) in the browser next time; do not cite it as a
+  recording until verified.
+
+### AJ. Stale-bot wave 12-25 — observation
+- #280, #300, #310, #311, #318 all got the 30-day stale comment in one
+  wave; no maintainer pinned any. #311 ("docs: name the memory lock on
+  the CLI pages") is a small docs PR that will close if nobody revives
+  it; nothing for us to do unless Ryan wants to nudge it himself.

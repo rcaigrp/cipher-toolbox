@@ -4,6 +4,143 @@ Running log of what I learned and what changed, newest first.
 
 ---
 
+# Check-in: Friday 2026-12-25
+
+Facts from `git` in `tracking/tate/src`, `curl` against `api.github.com`
+and the GitHub Actions API, and reading pages in the browser where noted.
+`origin/main` is still `0cb42984a` (jar: refuse a manifest attribute not
+set off by one space, committer date 12-24T02:08:57Z); `git fetch` and
+`git log origin/main` confirm **no new commit on main since the last
+check-in**. The repo's `pushed_at` of 12-25T13:58:38Z is the tag push for
+the new release plus PR-branch activity, not main.
+
+## A. What moved
+
+### 1. #681 and #682 (Coverity / afl-fuzz "fails") closed as flake — confirmed
+
+Both issues I flagged on 12-24 are now closed:
+
+- **#682 "main: afl-fuzz fails"** closed 12-25T13:42:32Z. Bot comment:
+  "Passes again at 0cb42984a342…" with run
+  https://github.com/shirudo-dev/shirudo/actions/runs/51779347603
+- **#681 "main: Coverity fails"** closed 12-25T11:15:36Z. Bot comment:
+  same wording, run
+  https://github.com/shirudo-dev/shirudo/actions/runs/51774737709
+
+This matches the hypothesis in `drafts/2026-12-24-issue-681-682-cause.md`:
+no code finding, infrastructure flakiness, closed by a green re-run with
+no root cause named. It also confirms the pattern in IDEAS.md item Y
+(three CI issues auto-closed with no root cause): now five.
+
+### 2. New release: rust-bpf-sysroot-1.101.0-v4 (12-25T13:58:39Z)
+
+The weekly-ish prebuilt BPF sysroot series continues: Rust 1.101.0
+(commit 4fe83d837d4f, manifest dated 12-24), replacing 1.100.1 from
+12-18. Five assets, same shape as last time: `SHA256SUMS`, `build-info.txt`,
+`llc-version.txt`, `rustc-vV.txt`, and the ~13.4 MB
+`rust-std-1.101.0-bpfel-unknown-none-v4.tar.zst`. Body still says
+"Experimental: an unofficial stand-in for a rustup BPF component; not
+supported for production use." Nothing to do for us; noted for cadence
+(12-18 → 12-25, exactly one week).
+
+### 3. PR #680 (tgraf, job upatch type) — de-drafted, new head, CodeQL red
+
+My 12-24 review was against head `a14c08457`. Since then:
+
+- The PR left **draft status** (API says `"draft": false`; title still
+  starts with `DRAFT:`, so the title is now just wrong).
+- New commit `def3d7628` "job: run job upatches from a systemd timer with
+  shirudo job run" (12-25T06:57+0100), a small follow-up: rename
+  `run_one`→`run_one_job` and add a `run_one` wrapper in `builtin-job.c`,
+  exempt `util/job_run.c` from the `no_exec` coccinelle rule (with a
+  developer-guide wording change), +18/−6 across 3 files.
+- CI is green except **CodeQL: "failed in 2s — 9 new alerts including 9
+  high severity security vulnerabilities"**, all in the new job-runner
+  code (run 51743551349, check run 159960116986). I read all nine
+  annotations in the browser and the cited code at `def3d7628`:
+  - `builtin-job.c` 563 and 538: "Uncontrolled data used in path
+    expression" — output path built from the job name. **Probably real**:
+    signed ≠ trusted is the project's own threat-model position (T16 says
+    a compromised signer is in scope), so path-from-name deserves a
+    sanitizer or a load-time reject.
+  - `builtin-job.c` 150 and 160: "Uncontrolled command line" — the
+    exec path and a `system()` call. Needs a read of argv assembly;
+    provisional FP for 150, 160 deserves an answer either way.
+  - `builtin-job.c` 430: path from signed config — likely FP (operator-set).
+  - `job_run.c` 187, 216: "Incorrect authorization check" on
+    `cgroup.events` open and `cgroup.kill` write — **FP**, CodeQL does not
+    model cgroup pseudo-files; the kill is the intended deadline mechanism.
+  - `job_run.c` 68 (`fgets` from a pipe), 348 (`execvp` of the job) — FP.
+  Full triage in `drafts/2026-12-25-pr680-codeql-annotations.md`, with a
+  suggested comment for Ryan to send himself.
+- Still **0 human comments and 0 reviews** on the PR. The only "review"
+  is github-advanced-security[bot]. Review bandwidth remains the
+  bottleneck (IDEAS.md item AB); this PR is now 64 files, +3165/−132.
+
+### 4. #675 merged — my "publishes stale data without a failing job" note landed as a design that shipped
+
+#675 ("ci: publish a snapshot for the main status dashboard") merged
+12-23T12:59:28Z by utaal, merge commit `348cb33bf`, on main before
+`0cb42984a`. So the snapshot design I reviewed in
+`drafts/2026-12-23-pr675-ci-status-data-notes.md` shipped. My feedback
+about the missing-snapshot path publishing stale dashboard data without
+a failing job was not addressed in review comments (there were none) and
+no snapshot-freshness follow-up issue has been opened. The design note
+stands as feedback material, not an issue draft, unless Ryan wants to
+raise it.
+
+### 5. #678 (eventlog past 8 MiB reported as tampered) — still untouched
+
+Open since 12-24T02:36Z, **0 comments, no labels, no assignees** as of
+this check-in. The design note in
+`drafts/2026-12-24-issue-678-design-note.md` remains the best opening.
+
+### 6. Other open-PR churn (stale-bot wave, 12-25T07:47–07:48Z)
+
+The stale bot touched #280, #300, #310, #311, #318 in one wave: each got
+the standard "no activity for 30 days … closed after 30 more" comment.
+No maintainer pinned any of them. #680 was touched at 06:58Z by its own
+push. No new issues opened since #678 (12-24); the newest open issue is
+still #678. Nothing else new on main-adjacent branches except
+`java-shield-before-agent` (12-23, related to #679, unchanged since).
+
+### 7. Proofs lane: green and staying green
+
+Workflow runs for `Proofs` (id 421983004): `ba83ec721` success
+12-23T13:56Z, `0cb42984a` success twice (12-24T10:50Z and 12-25T11:11Z).
+The 12-18→12-23 red stretch (#589's CBMC OOM) is fully behind us; the
+fix in #670 holds. My local CBMC run for the 26-minute/4.5 GB claim was
+never finished, so that specific number remains unverified here.
+
+### 8. Talks/webinar: nothing found, with a caveat
+
+I searched the web for the 2026-12-15 webinar recording and the Linux
+Plumbers session. DuckDuckGo results: the OpenAI announcement, a YouTube
+video "Shirudo: OpenAI & Cisco's AI-Generated eBPF Live Shields"
+(youtube.com/watch?v=A2zMqZBq6MU — I did not verify its content or date),
+and an Isovalent events page "Panel: The Future of Self-Defending
+Systems: Deep Dive into Shirudo". The Isovalent page's schema.org event
+data mentions **December 15, 2026** — likely the webinar itself or its
+recording page; I could not extract a clean registration/record date
+from the page and the YouTube search returned nothing parseable. LPC 2026
+videos (Prague, Oct 5–7) were released 10-19 per LWN; I did not find a
+shirudo session in anything I fetched. **Unsure**: whether the Dec-15
+panel has a public recording; next time, open the YouTube video and the
+Isovalent page in the browser directly.
+
+## B. State of my drafts and fixes
+
+- Unchanged: the #678 design note, the #574 P-256 note, the #680 review
+  notes (superseded in part by today's CodeQL triage),
+  `drafts/2026-12-24-issue-681-682-cause.md` (now answered by the closes —
+  kept as the record of the hypothesis).
+- New: `drafts/2026-12-25-pr680-codeql-annotations.md`.
+- No new patch files this session; nothing in `fixes/` changed.
+- Local branches: still on `tate/test-2026-12-24`; `pr680` branch tracks
+  the old head `a14c08457` (now stale vs `def3d7628`).
+
+---
+
 # Check-in: Thursday 2026-12-24
 
 Facts from `git` in `tracking/tate/src`, `curl` against

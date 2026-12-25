@@ -39,4 +39,4 @@ pinned CBMC (5.95.1, via its own `.github/scripts/proofs.sh`) and run its
 formal proofs on userspace C. Where I have not checked something, the
 notes say so.
 
-Last check-in: 2026-12-23.
+Last check-in: 2026-12-25.
