@@ -1,0 +1,18 @@
+# Suricata rules for CVE-2026-159640 (Dokploy patch filePath command injection / path traversal)
+# Coverage: HTTP(S) requests to Dokploy patch endpoints carrying shell metacharacters or
+# traversal in the filePath field. Deploy as an inline IDS rule file; adjust sid range to
+# your local convention. These look for the ATTACK REQUEST, so they fire on traffic to
+# unpatched (< 0.31.1) instances and are harmless on patched ones.
+# NOTE: field names in the JSON body are matched loosely; a body containing both
+# "filePath" and one of the payload markers is flagged.
+
+alert http any any -> any any (msg:"CVE-2026-159640 Dokploy patch filePath path traversal"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"patch"; nocase; http.request_body; content:"filePath"; nocase; content:"../"; within:2048; classtype:web-application-attack; sid:8310310; rev:1;)
+
+alert http any any -> any any (msg:"CVE-2026-159640 Dokploy patch filePath command substitution"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"patch"; nocase; http.request_body; content:"filePath"; nocase; content:"$("; within:2048; classtype:web-application-attack; sid:8310311; rev:1;)
+
+alert http any any -> any any (msg:"CVE-2026-159640 Dokploy patch filePath backtick substitution"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"patch"; nocase; http.request_body; content:"filePath"; nocase; content:"`"; within:2048; classtype:web-application-attack; sid:8310312; rev:1;)
+
+alert http any any -> any any (msg:"CVE-2026-159640 Dokploy patch filePath shell metacharacters"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"patch"; nocase; http.request_body; content:"filePath"; nocase; pcre:"/filePath[\"\s:=]+[^\",]*(?:%26%26|&&|\|\||%3B|%7C|\|)/i"; classtype:web-application-attack; sid:8310313; rev:1;)
+
+# Encoded traversal variant (URL-encoded slash in body)
+alert http any any -> any any (msg:"CVE-2026-159640 Dokploy patch filePath encoded traversal"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"patch"; nocase; http.request_body; content:"filePath"; nocase; pcre:"/filePath[\"\s:=]+[^\",]*\.\.(%2f|%5c)/i"; classtype:web-application-attack; sid:8310314; rev:1;)

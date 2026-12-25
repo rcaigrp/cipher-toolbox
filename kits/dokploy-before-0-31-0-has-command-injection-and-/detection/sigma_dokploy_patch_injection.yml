@@ -1,0 +1,97 @@
+title: Dokploy Patch filePath Command Injection / Path Traversal Attempt (CVE-2026-159640)
+id: 8f2c1d64-5964-4a15-9c64-0d0b31000001
+status: stable
+description: >
+  Detects requests to Dokploy patch endpoints (patch.create / patch.saveFileAsPatch)
+  whose filePath value contains shell metacharacters or path-traversal sequences.
+  CVE-2026-159640: Dokploy 0.28.0 before 0.31.0 builds the deploy patch command from
+  an unsanitized patch filePath, allowing an authenticated user with service-create /
+  patch permission to inject shell commands or write outside the code directory.
+  Follow-up advisory GHSA-phrr-h3mm-9vp6 requires Dokploy >= 0.31.1.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-159640
+  - https://github.com/Dokploy/dokploy/security/advisories/GHSA-6hx3-6r7f-pw6w
+  - https://github.com/Dokploy/dokploy/security/advisories/GHSA-phrr-h3mm-9vp6
+author: cipher (Ryan's lab)
+date: 2026-12-25
+tags:
+  - attack.t1059.004
+  - attack.t1190
+  - cve.2026-159640
+logsource:
+  category: webserver
+  product: dokploy
+detection:
+  selection_endpoint:
+    cs-uri|contains:
+      - 'patch'
+  selection_suspicious_field:
+    c-uri-query|contains: 'filePath'
+    cs-uri-query|contains:
+      - '../'
+      - '..%2f'
+      - '$('
+      - '`'
+      - '%24('
+      - '%60'
+      - ';'
+      - '|'
+      - '&&'
+      - '%26%26'
+      - '%7c'
+  condition: selection_endpoint and selection_suspicious_field
+falsepositives:
+  - Legitimate patch file names that contain unusual characters (review; Dokploy <= 0.30.x has no
+    reason for shell metacharacters in a patch path).
+level: high
+
+---
+title: Suspicious Shell Spawned by Dokploy Deploy/Patch Workflow (CVE-2026-159640)
+id: 8f2c1d64-5964-4a15-9c64-0d0b31000002
+status: stable
+description: >
+  Detects a shell process (sh/bash/dash/zsh, cmd, powershell) whose parent command line or
+  parent image references Dokploy deployment or patch handling, and whose command line carries
+  shell control characters typical of injected commands. This is behaviour-based detection for
+  the whole command-injection class in Dokploy deploy hooks, not only this CVE.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-159640
+author: cipher (Ryan's lab)
+date: 2026-12-25
+tags:
+  - attack.t1059.004
+  - attack.execution
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/dokploy'
+      - '/entrypoint.sh'
+    ParentCommandLine|contains:
+      - 'dokploy'
+      - 'patch'
+      - 'deploy'
+  selection_shell_child:
+    Image|endswith:
+      - '/sh'
+      - '/bash'
+      - '/dash'
+      - '/zsh'
+  selection_metachar:
+    CommandLine|contains:
+      - '$('
+      - '`'
+      - '&&'
+      - '||'
+      - '; '
+      - 'curl |'
+      - 'wget |'
+      - 'base64 -d'
+      - '/dev/tcp/'
+  condition: selection_parent and selection_shell_child and selection_metachar
+falsepositives:
+  - Normal deploy scripts that legitimately use command substitution; baseline your
+    deployment command lines and tune the metacharacter list.
+level: high
