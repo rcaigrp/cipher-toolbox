@@ -95,17 +95,35 @@ def test_sigma_convert() -> None:
     if not sigma:
         record("sigma/cli-check", True, "skipped (sigma-cli not installed)")
         return
+    rules = sorted(glob.glob(os.path.join(KIT, "detection", "sigma", "*.yml")))
     proc = subprocess.run(
-        [sigma, "check", *sorted(glob.glob(os.path.join(KIT, "detection", "sigma", "*.yml")))],
+        [sigma, "check", *rules], capture_output=True, text=True, cwd=KIT
+    )
+    hard = "errors" in proc.stdout and "Found 0 errors" not in proc.stdout
+
+    # Conversion: these rules use CI/web field names, which the installed
+    # processing pipelines (Windows/sysmon/ECS/Zeek) do not cover, so the
+    # conversion has to bypass the pipeline. Without --without-pipeline sigma
+    # exits 2 by design.
+    conv = subprocess.run(
+        [sigma, "convert", "--without-pipeline", "-t", "splunk", *rules],
         capture_output=True,
         text=True,
         cwd=KIT,
     )
-    hard = "errors" in proc.stdout and "Found 0 errors" not in proc.stdout
+    n_rules = len(rules)
+    # sigma-cli prefixes only the first converted rule with "query="; count
+    # non-empty, non-"Parsing" output lines instead.
+    queries = [l for l in conv.stdout.splitlines()
+               if l.strip() and not l.startswith("Parsing Sigma rules")]
+    conv_ok = conv.returncode == 0 and len(queries) == n_rules
     record(
         "sigma/cli-check",
-        proc.returncode == 0 and not hard,
-        f"sigma-cli check exit={proc.returncode}",
+        proc.returncode == 0 and not hard and conv_ok,
+        f"sigma-cli check exit={proc.returncode}; convert --without-pipeline -t splunk "
+        f"exit={conv.returncode} ({len(queries)}/{n_rules} SPL queries)"
+        if conv.stdout else
+        f"sigma-cli check exit={proc.returncode}; convert failed: {conv.stderr.strip()[-120:]}",
     )
 
 

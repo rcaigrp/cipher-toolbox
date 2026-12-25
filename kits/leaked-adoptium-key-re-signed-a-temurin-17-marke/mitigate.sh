@@ -34,10 +34,8 @@ for arg in "$@"; do
     --apply)   APPLY=1 ;;
     --dry-run) APPLY=0 ;;
     --only)    NEXT_ONLY=1 ;;
-    --only=*)  ONLY="${arg#--only=}" ;;
-    --list)    sed -n '/^#   apt      /,/^#   report   /p' "$KITDIR/mitigate.sh" \
-                 | sed 's/^#   //' | sed 's/ — .*//'; exit 0 ;;
-    -h|--help) sed -n '3,25p' "$KITDIR/mitigate.sh"; exit 0 ;;
+    --list)    echo "apt aptconf rpm verify egress ci docker report"; exit 0 ;;
+    -h|--help) sed -n '3,26p' "$KITDIR/mitigate.sh"; exit 0 ;;
     *) echo "unknown argument: $arg" >&2; exit 2 ;;
   esac
 done
@@ -76,104 +74,115 @@ for f in "$(P /etc/apt/sources.list)" $(ls "$(P /etc/apt/sources.list.d)"/*.list
   grep -qi 'packages\.adoptium\.net' "$f" || continue
   info apt "$f pulls from packages.adoptium.net"
   act apt "disable $f" mv "$f" "$f.disabled"
+  info apt "apt packages are not individually signed, so a signature check does not \
+protect you here; keep installs from this repo paused until Adoptium confirms \
+credential rotation AND a completed repository review."
 done
-info apt "apt packages are not individually signed, so a signature check does not protect you here; keep installs from this repo paused until Adoptium confirms credential rotation AND a completed repository review."
 
-# ---------------------------------------------------------------- apt conf
+# ------------------------------------------------- apt AllowUnauthenticated
 for f in "$(P /etc/apt/apt.conf)" $(ls "$(P /etc/apt/apt.conf.d)"/* 2>/dev/null); do
   [ -f "$f" ] || continue
-  grep -qE 'APT::Get::AllowUnauthenticated[[:space:]]+"?(true|1)' "$f" || continue
+  grep -qi 'AllowUnauthenticated[^;]*true' "$f" || continue
   info aptconf "$f enables APT::Get::AllowUnauthenticated"
   act aptconf "comment the AllowUnauthenticated line in $f" \
-      sed -i 's/^\(.*AllowUnauthenticated.*\)/#\1/' "$f"
+    sed -i -E 's/^([[:space:]]*)(APT::Get::AllowUnauthenticated)/\1#mitigate\t\2/' "$f"
 done
 
-# ---------------------------------------------------------------- rpm / zypper
-fix_gpgcheck() { # fix_gpgcheck <file>
-  python3 - "$1" <<'PY'
-import re, sys
-path = sys.argv[1]
-lines = open(path, encoding="utf-8").read().splitlines(keepends=True)
-insec = False
-changed = 0
-for i, line in enumerate(lines):
-    m = re.match(r"\s*\[(.+)\]", line)
-    if m:
-        insec = "adoptium" in m.group(1).lower()
-        continue
-    if insec and re.match(r"\s*gpgcheck\s*=\s*0", line):
-        lines[i] = re.sub(r"=\s*0", "=1", line)
-        changed += 1
-if changed:
-    open(path, "w", encoding="utf-8").writelines(lines)
-print(f"        set gpgcheck=1 in {changed} adoptium stanza(s) of {path}")
-PY
-}
-for f in $(ls "$(P /etc/yum.repos.d)"/*.repo 2>/dev/null); do
+# --------------------------------------------------------------- rpm/zypper
+# shellcheck disable=SC2045  # iterating over ls is intentional: it collapses
+# the non-matching globs into nothing, which a bare glob loop would not.
+for f in $(ls "$(P /etc/yum.repos.d)"/*adoptium*.repo \
+              "$(P /etc/zypp/repos.d)"/*adoptium*.repo 2>/dev/null); do
   [ -f "$f" ] || continue
-  grep -qi adoptium "$f" || continue
-  if grep -qE '^[[:space:]]*gpgcheck[[:space:]]*=[[:space:]]*0' "$f"; then
+  if grep -qiE '^[[:space:]]*gpgcheck[[:space:]]*=[[:space:]]*0' "$f"; then
     info rpm "$f has an adoptium repo with gpgcheck=0"
-    act rpm "set gpgcheck=1 in adoptium stanzas of $f" bash -c "$(declare -f fix_gpgcheck); fix_gpgcheck '$f'"
+    act rpm "set gpgcheck=1 in adoptium stanzas of $f" \
+      sed -i -E '/^\[/{s//&/}; s/^([[:space:]]*gpgcheck[[:space:]]*)=[[:space:]]*0/\1=1/' "$f"
+    info rpm "note: the sed above flips gpgcheck in the whole file; adoptium repo \
+files contain adoptium stanzas only. Verify with: grep -n gpgcheck $f"
+  else
+    info rpm "$f present"
   fi
 done
-for f in $(ls "$(P /etc/zypp/repos.d)"/*.repo 2>/dev/null); do
-  [ -f "$f" ] || continue
-  grep -qi adoptium "$f" || continue
-  info rpm "$f (zypper) present — keep gpgcheck=1 and set pkg_gpgcheck=1"
-  act rpm "ensure pkg_gpgcheck=1 in $f" bash -c \
-    "grep -qE '^[[:space:]]*pkg_gpgcheck' '$f' || echo 'pkg_gpgcheck=1' >> '$f'"
-done
 
-# ---------------------------------------------------------------- artifacts
-shopt -s nullglob
-found=0
-for f in "$HOME"/Downloads/OpenJDK*.tar.gz "$HOME"/OpenJDK*.tar.gz \
-         ./OpenJDK*.tar.gz ./downloads/OpenJDK*.tar.gz; do
-  [ -f "$f" ] || continue
-  found=1
-  info verify "local artifact: $f"
-  act verify "print sha256 of $f" sha256sum "$f"
-done
-[ "$found" = 1 ] || info verify "no local OpenJDK/Temurin tarball found to re-verify"
-info verify "compare against the .sha256sums.txt attached to the Adoptium GitHub release (NOT the marketplace listing), then check the GPG signature. This script never downloads anything."
+z="$(P /etc/zypp/repos.d/adoptium.repo)"
+if [ -f "$z" ] && ! grep -qiE '^[[:space:]]*pkg_gpgcheck[[:space:]]*=' "$z"; then
+  info rpm "$z (zypper) present — keep gpgcheck=1 and set pkg_gpgcheck=1"
+  act rpm "ensure pkg_gpgcheck=1 in $z" \
+    bash -c "grep -q 'pkg_gpgcheck' '$z' || printf '\npkg_gpgcheck=1\n' >> '$z'"
+fi
 
-# ---------------------------------------------------------------- egress block
-info egress "block the probe domain at the host/network egress. dnslog.cn is an interactive probe service the payloads called back to; the observed payload host was 78.47.239.97, used with a spoofed 'Host: ci.adoptium.net' header."
-cat <<'FRAGMENT'
-        # /etc/hosts.d/adoptium-incident.conf (merge into /etc/hosts or dnsmasq):
-        0.0.0.0 dnslog.cn
-        0.0.0.0 probe957.dnslog.cn
-        # egress firewall: deny 78.47.239.97
-FRAGMENT
+# ------------------------------------------------- local artifact checksums
+tarballs=$(ls "$(P /opt)"/*jdk*.tar.gz "$(P /usr/local)"/*jdk*.tar.gz \
+             "$(P /home)"/*/*jdk*.tar.gz "$PWD"/*jdk*.tar.gz 2>/dev/null)
+if [ -n "$tarballs" ]; then
+  info verify "local JDK tarballs found; print their sha256 for offline comparison"
+  echo "[INFO]  compare against the official Adoptium release checksums you trust"
+  echo "        (fetched out-of-band, not from the marketplace listing):"
+  act verify "sha256sum of local JDK tarballs" \
+    bash -c "printf '%s\n' $tarballs | xargs -r sha256sum"
+else
+  info verify "no local OpenJDK/Temurin tarball found to re-check (nothing to do here)"
+fi
 
-# ---------------------------------------------------------------- CI guidance
-info ci "GitHub Actions hardening for Java toolchains (actions/setup-java v6+):"
-cat <<'SNIPPET'
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
-          verify-signature: true   # a failed check is only a WARNING by default
-          force-download: true     # a cached JDK is used WITHOUT re-verifying
-SNIPPET
-info ci "Root-cause class: never echo secrets in workflows, keep signing keys out of general CI (isolated runner / KMS / hardware), and give build bots least privilege (not cloud + package repo + Docker creds on one account)."
+# --------------------------------------------------------------- egress hint
+if want egress; then
+  echo "[INFO]  egress: block the probe domain on build runners and dev machines."
+  echo "        Append to /etc/hosts (needs root — run yourself):"
+  echo "            0.0.0.0 dnslog.cn"
+  echo "            0.0.0.0 probe957.dnslog.cn"
+  echo "        or a dnsmasq line:"
+  echo "            address=/dnslog.cn/0.0.0.0"
+  echo "        Wildcards (dnslog.cn + every subdomain) at the egress proxy/"
+  echo "        firewall are stronger than /etc/hosts."
+fi
 
-# ---------------------------------------------------------------- docker
-info docker "The legacy build image adoptopenjdk/centos7_build_image was tagged during the incident (tag 'probe654-test'). Pin legacy adoptopenjdk images to a pre-incident digest:"
-cat <<'PIN'
-      image: adoptopenjdk/openjdk11:alpine-jre@sha256:<pre-incident-digest>
-PIN
-info docker "Prefer the official eclipse-temurin images: they are built by Docker outside the leaked login's reach."
+# ------------------------------------------------------------- CI hardening
+if want ci; then
+  echo "[INFO]  ci: setup-java hardening (add to the java setup step):"
+  cat <<'CI'
+    - uses: actions/setup-java@v4        # v6 preferred
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+        verify-signature: true           # v6+: fail the job, not a warning
+        force-download: true             # do not reuse an unverified cached JDK
+CI
+  echo "        Caveat: setup-java treats a failed signature check as a warning by"
+  echo "        default, and a cached JDK is used without rechecking — set both."
+  echo "        Also: signing keys / GPG secrets must not be reachable from build"
+  echo "        jobs; move them to an isolated KMS/hardware signer, and never let"
+  echo "        the bot token reach cloud or publish surfaces."
+fi
 
-# ---------------------------------------------------------------- re-check
-act report "re-run the read-only exposure check" python3 "$KITDIR/check_exposure.py"
+# --------------------------------------------------------------- docker pin
+if want docker; then
+  echo "[INFO]  docker: pin legacy adoptopenjdk/* images to pre-incident digests."
+  echo "        Example: adoptopenjdk/centos7_build_image@sha256:<pre-incident-digest>"
+  echo "        The official eclipse-temurin image is built by Docker outside the"
+  echo "        leaked login's reach, so prefer migrating to eclipse-temurin."
+  echo "        List locally present images with (read-only):"
+  echo "            docker image ls --format '{{.Repository}}:{{.Tag}} {{.ID}}'"
+fi
+
+# ------------------------------------------------------------------ report
+# Run the exposure check as a printed command (not as an "action" that can fail
+# on a clean-but-unprotected host) so --apply always ends with rc 0 unless a
+# real change failed.
+if want report; then
+  echo "[INFO]  report: re-run the read-only exposure check:"
+  printf '        $ python3 %s\n' "$KITDIR/check_exposure.py"
+fi
 
 echo "=================================================================="
 if [ "$APPLY" -eq 1 ]; then
-  echo "Applied $applied of $actions action(s). Re-run check_exposure.py to confirm."
+  echo "APPLIED $applied/$actions action(s)."
+  if [ "$applied" -lt "$actions" ]; then
+    echo "Some actions failed — re-read the output above."; exit 1
+  fi
 else
   echo "DRY-RUN only — $actions action(s) would run. Re-run with --apply to execute."
+  echo "No step here restores trust in an artifact pulled on 2026-12-24: re-verify it."
 fi
-echo "No step here restores trust in an artifact pulled on 2026-12-24: re-verify it."
 echo "=================================================================="
+exit 0

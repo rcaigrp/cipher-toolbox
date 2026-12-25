@@ -331,8 +331,10 @@ def check_dns_blocking() -> None:
                "/etc/systemd/resolved.conf.d/", "/etc/dhcp/dhclient.conf")
     present = [c for c in configs if os.path.exists(PG(c))]
     blocked = [c for c in present if "dnslog.cn" in read(PG(c))]
+    # report the paths the script actually inspected, not the literal ones
     if blocked:
-        note("dnslog.cn is blocked/nulled in local config: " + ", ".join(blocked))
+        note("dnslog.cn is blocked/nulled in local config: "
+             + ", ".join(f"{c} -> {PG(c)}" for c in blocked))
     elif not _is_env_blocked() and not present:
         note("No local resolver/hosts config found to inspect (container/minimal "
              "image); block *.dnslog.cn at the network egress instead.")
