@@ -15,6 +15,7 @@ found, 1 = findings, 2 = usage error.
 import argparse
 import os
 import re
+import stat
 import sys
 
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".cache",
@@ -47,6 +48,25 @@ def version_lt(a, b):
             out.extend(int(x) for x in re.findall(r"\d+", p) or [0])
         return out
     return parts(a) < parts(b)
+
+def on_patched_line(mod, ver):
+    """True when `ver` is at/above the lowest patched release of its own major line."""
+    floors = PATCH_FLOORS.get(mod)
+    if not floors:
+        return False
+    major = ver.split(".")[0]
+    floor = floors.get(major)
+    # No patched release recorded for this line (e.g. 1.x): keep flagging it.
+    return floor is not None and not version_lt(ver, floor)
+
+# Some modules ship patched releases on more than one major line, so a single
+# "fixed version" cannot describe them (ip-address is fixed in 6.7.1 on the 6.x
+# line and 10.2.1 on the 10.x line). Map major line -> lowest patched release on
+# that line. A pin is vulnerable only if it is below the floor of ITS OWN line;
+# a pin below every listed floor (e.g. 1.9.9) is still vulnerable.
+PATCH_FLOORS = {
+    "ip-address": {"6": "6.7.1", "10": "10.2.1"},
+}
 
 MODULE_CHECKS = {
     "Net-Netmask": ("3.000", "13 CVEs fixed in 3.000 (CPANSec 2026-12-24)"),
@@ -96,8 +116,36 @@ CONFIG_EXT = {".conf", ".ini", ".cfg", ".yml", ".yaml", ".toml"}
 MAX_SIZE = 5 * 1024 * 1024
 
 
-def scan_tree(root, findings):
+def walk_targets(root):
+    """Yield (dirpath, dirnames, filenames) for a file or directory root.
+
+    A single file argument is honoured literally: only that file is returned.
+    Directory roots walk as before. Non-regular files (FIFOs, sockets, devices)
+    are filtered out here so the read loop can never block on them.
+    """
+    if os.path.isfile(root):
+        # Generator: must yield, not return a list.
+        root = os.path.abspath(root)
+        yield os.path.dirname(root), [], [os.path.basename(root)]
+        return
     for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        filenames = [f for f in filenames
+                     if stat.S_ISREG(_safe_lstat(os.path.join(dirpath, f)).st_mode)]
+        yield dirpath, dirnames, filenames
+
+
+def _safe_lstat(path):
+    try:
+        return os.stat(path)
+    except OSError:
+        class _Null:
+            st_mode = 0
+        return _Null()
+
+
+def scan_tree(root, findings):
+    for dirpath, dirnames, filenames in walk_targets(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for fn in filenames:
             ext = os.path.splitext(fn)[1].lower()
@@ -105,7 +153,14 @@ def scan_tree(root, findings):
                 continue
             path = os.path.join(dirpath, fn)
             try:
-                if os.path.getsize(path) > MAX_SIZE:
+                st = os.stat(path)
+            except OSError:
+                continue
+            # Only scan regular files. FIFOs/sockets/devices would block open().
+            if not stat.S_ISREG(st.st_mode):
+                continue
+            try:
+                if st.st_size > MAX_SIZE:
                     continue
                 with open(path, "r", encoding="utf-8", errors="ignore") as f:
                     lines = f.readlines()
@@ -120,7 +175,7 @@ def scan_tree(root, findings):
                         if not ver or not re.search(r"\d", ver):
                             continue
                         fixed, why = MODULE_CHECKS[mod]
-                        if version_lt(ver, fixed):
+                        if version_lt(ver, fixed) and not on_patched_line(mod, ver):
                             findings.append(("VULN-PIN", path, i,
                                              f"{mod} pinned {ver} < fixed {fixed} ({why})"))
                 # 2. decision-key code patterns
@@ -148,7 +203,9 @@ def main():
     files_seen = 0
     for p in args.paths:
         if os.path.isfile(p):
-            scan_tree(os.path.dirname(p) or ".", findings)
+            # Honour a single-file argument literally: scan that file only,
+            # not every other file in its directory.
+            scan_tree(p, findings)
             files_seen += 1
         elif os.path.isdir(p):
             scan_tree(p, findings)

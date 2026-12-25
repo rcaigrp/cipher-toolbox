@@ -9,10 +9,10 @@ and NAT64 addresses — flip those decisions.
 
 Confirmed anchor cases (verified against NVD/CVE.org, 2026-12-25):
 
-- Perl **Net::Netmask**, 13 CVEs fixed in 3.000 (CPANSec, oss-security
+- Perl **Net::Netmask**, 10 CVEs verified fixed in 3.000 (CPANSec, oss-security
   2026-12-24): CVE-2021-4483, CVE-2026-157853/54/55/56, CVE-2026-158686/87/88/89,
-  CVE-2026-159640, CVE-2026-159642. Includes deny-rule bypass (uppercase IPv6),
-  family confusion, mapped-hex `match()` acceptance, and two DoS classes.
+  CVE-2026-158691. Includes deny-rule bypass (uppercase IPv6), family confusion,
+  mapped-hex `match()` acceptance, and two DoS classes.
 - JS **ip-address** 10.1.1–10.2.0: CVE-2026-54272 (GHSA-2phc-4vqw-jqff), CVSS
   6.9 — IPv4-mapped/NAT64 misclassified as global unicast → SSRF guard bypass;
   fixed in 10.2.1 / 6.7.1.

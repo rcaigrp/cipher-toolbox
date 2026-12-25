@@ -47,17 +47,18 @@ CPANSec (the Perl ecosystem security group) disclosed two Perl module batches
 on oss-security on 2026-12-23/24 — all CVE records below were verified
 against NVD/CVE.org during this pass:
 
-- **Net::Netmask, 13 CVEs** (oss-security post
+- **Net::Netmask, 10 CVEs verified** (oss-security post
   `openwall.com/lists/oss-security/2026/12/24/19`), all fixed in 3.000:
   CVE-2021-4483 (non-decimal octets, also affects <2.0000),
   CVE-2026-157853 (malformed IPv6 accepted by match),
   CVE-2026-157854 (family confusion), CVE-2026-157855 (uppercase IPv6 deny
   bypass), CVE-2026-157856 (IPv6→IPv4 conversion), CVE-2026-158686 (IPv6
   deny list never matches), CVE-2026-158687 (table-growth DoS),
-  CVE-2026-158688 (trailing whitespace in blocks), CVE-2026-158689 (IPv6
-  short-form "1:2:3:4:5:6:7:8" accepted as valid), CVE-2026-158691 (trailing
-  dots), CVE-2026-159640 (DoS via long strings in block lookup),
-  CVE-2026-159642 (match() accepts IPv4-mapped hex `0x7f.0x0.0x0.0x1`).
+  CVE-2026-158688 (trailing whitespace in blocks), CVE-2026-158689 (trailing
+  newline accepted by safe_new/match), CVE-2026-158691 (trailing dots).
+  (Two IDs previously listed here — CVE-2026-159640 and CVE-2026-159642 —
+  belong to other projects: Dokploy command injection and GO Feature Flag
+  relay-proxy authorization. They are not Net::Netmask advisories.)
 - **Lemonldap::NG::Portal, 14 CVEs** (post
   `openwall.com/lists/oss-security/2026/12/24/5`), fixed in 2.16.11 /
   2.21.7 / 2.24.0: consent-page skip (CVE-2026-129497), stored HTML injection
