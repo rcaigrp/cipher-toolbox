@@ -270,6 +270,7 @@ Reusable defensive tools.
 - [**CVE to Sigma Rule Generator**](toolbox/cve-to-sigma): This tool converts CVE information into Sigma rules for threat detection. It helps security teams quickly create detection rules based on known vulnerabilities.
 - [**eml-triage**](toolbox/eml-triage): Offline, read-only triage of suspicious `.eml` files for phishing and
 - [**File Parsing Tools**](toolbox/file-parsing-tools): Three read-only checks for local files before they reach a parser. Requires Python 3 on Linux and uses only the standard library. No installation is needed. Run these examples from the repository root.
+- [**git-repo-audit**](toolbox/git-repo-audit): Read-only supply-chain / compromise audit of a **local** git repository or
 - [**host-hardening-check**](toolbox/host-hardening-check): Read-only Linux host hardening check. Stdlib-only Python 3.
 - [**inventory-cve-checker**](toolbox/inventory-cve-checker): Match a software inventory against CISA KEV and NVD data, with **real
 - [**IOC Hash Sweep**](toolbox/ioc-hash-sweep): This tool scans a local directory recursively for files whose SHA-256 hashes match a provided list of indicators of compromise (IOCs).

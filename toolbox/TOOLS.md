@@ -29,6 +29,7 @@
 - promptfoo
 - cert-check
 - eml-triage
+- git-repo-audit
 - workflow-scan
 - ai-egress-filter
 - k8s-manifest-audit
@@ -158,3 +159,31 @@
   you assert on the retry count; (3) keep NVD's 6.5 s unauthenticated
   spacing — bursts get 403s, and the error page carries the wait hint.
   No exploit code, no writes outside `.cache/`, no remote scanning.
+
+- **git-repo-audit** (2026-12-25): read-only stdlib-only supply-chain/compromise
+  audit of a LOCAL git repo or bare mirror — checks the bug/artifact CLASSES
+  behind repo compromise (symlink-into-.git artefacts à la CVE-2026-159562,
+  exec-vector git config like core.fsmonitor/sshCommand/credential.helper `!`,
+  credentialed or `ext::` remote and .gitmodules URLs, committed/working-tree
+  hooks, objects alternates, unsigned HEAD as INFO). Runs only git read
+  commands (rev-parse/ls-tree/cat-file/config --list/remote -v/log); never
+  executes or writes what it audits; URL creds and ext:: payloads redacted in
+  output. `--history` walks all commits (`--max-commits`, default 5000),
+  `--include-global`, `--min-severity`, `--fail-on` (default MEDIUM, HIGH
+  always fails), `--json`; exit 0/1/2. 20/20 unittest tests pass
+  (`tests/test_git_repo_audit.py`, fictional temp-dir fixtures — exec config,
+  credentialed/ext:: remotes, committed symlink into .git, .gitmodules,
+  hooks, severity filtering, JSON, bare mirror, error paths); smoke-tested on
+  this box: live clone with core.sshCommand + credentialed remote → 2 HIGH,
+  exit 1, creds shown as `[REDACTED]@`; fixture repo with committed
+  `evil -> ../.git/config` → HIGH SYMLINK_INTO_GIT, exit 1. Gotchas learned:
+  (1) passing a whole command as one argv string to subprocess (`["git",
+  "-C", repo, "rev-parse --x"]`) fails with "'rev-parse --x' is not a git
+  command" — split with shlex before exec; (2) `git config --list -z` emits
+  `key\nvalue\0` records (NUL-terminated pairs, NOT tab-separated entries) —
+  parse by partition("\n") over NUL-split records; (3) `git rev-parse
+  --is-bare-repository` errors in a worktree — probe `--is-inside-work-tree`
+  and `--absolute-git-dir` for validity, not the bare probe; (4) a test that
+  builds its own fixture must match the tool's documented default
+  (INFO reported by default → a "clean repo exits zero" test must pass
+  `--min-severity MEDIUM` or assert on the INFO line, not "no findings").
