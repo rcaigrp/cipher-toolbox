@@ -213,6 +213,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**class-http-parsing-desync**](kits/class-http-parsing-desync)
 - [**class-incorrect-auth**](kits/class-incorrect-auth)
 - [**class-indirect-prompt-injection**](kits/class-indirect-prompt-injection)
+- [**class-ip-normalization — IP-address normalization / differential parsing**](kits/class-ip-normalization): **Class:** applications that make access-control decisions (allow/deny lists,
 - [**class-kernel-attr-uaf**](kits/class-kernel-attr-uaf): Defensive foresight kit for the **Linux kernel sysfs/configfs attribute-handler
 - [**Krita File Parsing Vulnerabilities - Class-wide Defense Kit**](kits/class-krta): This kit provides defensive measures against the pattern of file parsing vulnerabilities found in Krita.
 - [**Legacy ASP.NET exposure review**](kits/class-legacy-aspnet): Run `./check_exposure.sh --help` for usage. Run `./check_exposure.sh /path/to/project` to scan local project files, or omit the directory to scan the current directory. The checker reads files without modifying them.
