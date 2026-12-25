@@ -63,8 +63,12 @@ layers:
      payloads** stashed among the weights (`.py`, `.sh`, `.exe`, `.so`, …) — the
      "trojan bundle" trick.
    - Flags `trust_remote_code` / `auto_map` config markers.
-   - Verdicts: `clean` / `suspicious` / `malicious`. Exit 2 = malicious,
-     1 = suspicious, 0 = clean.
+   - Flags **path-traversal member names** in an archive (`../../etc/...`), the
+     zip-slip trick where extraction lands a file outside the target directory.
+   - Corrupt or truncated containers (a `PK` header that will not parse, a gzip
+     cut off mid-stream) are reported as findings instead of aborting the scan.
+   - Verdicts: `clean` / `suspicious` / `malicious` / `error`. Exit 2 =
+     malicious, 1 = suspicious, 3 = a path could not be triaged, 0 = clean.
 2. **Optional LLM-assisted review (pluggable).** With `--llm`, it POSTs a compact
    triage summary to an OpenAI-compatible endpoint at `LLM_URL`
    (default `http://127.0.0.1:8080/v1`) and prints the model's verdict. **If no
@@ -76,6 +80,9 @@ layers:
 ```bash
 # generate the synthetic test samples (never real malware)
 python3 make_samples.py
+
+# generate the corrupt/odd-container edge fixtures
+python3 make_edge_samples.py
 
 # rules-only triage of a directory
 python3 artifact_guard.py samples/
@@ -93,8 +100,10 @@ Run the test suite:
 python3 tests/test_artifact_guard.py
 ```
 
-Last run on this computer: **ALL TESTS PASSED** (7/7 sample verdicts correct,
-exit code 2 as expected, graceful LLM fallback when no model is listening).
+Last run on this computer: **ALL TESTS PASSED** — 7/7 sample verdicts correct,
+exit code 2 as expected, graceful LLM fallback when no model is listening,
+4/4 corrupt-container edge cases reported without crashing, the zip-slip rule
+fires, and an unreadable path returns `error` with exit 3 and no traceback.
 
 ## What this tool deliberately does NOT do
 
@@ -119,5 +128,9 @@ layer of several. Treat a `clean` verdict as "no obvious markers," not "safe."
 
 - `artifact_guard.py` — the triage tool (rules + optional LLM).
 - `make_samples.py` — generates synthetic benign/malicious fixtures.
-- `samples/` — the generated test files.
-- `tests/test_artifact_guard.py` — regression test.
+- `make_edge_samples.py` — generates corrupt/odd-container fixtures
+  (truncated zip and gzip, an empty archive, a zip-slip member name).
+- `samples/` — the generated benign/malicious test files.
+- `edge/` — the generated corrupt-container test files.
+- `tests/test_artifact_guard.py` — regression test (samples, edge cases,
+  LLM fallback, unreadable path).

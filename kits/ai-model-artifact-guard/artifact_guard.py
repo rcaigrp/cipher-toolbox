@@ -23,7 +23,7 @@ Two jobs:
      default http://127.0.0.1:8080/v1). When no model answers, the tool still
      returns the deterministic verdict and says the LLM review was unavailable.
 
-Exit codes: 2 = malicious/high findings, 1 = suspicious (needs review), 0 = clean.
+Exit codes: 2 = malicious/high findings, 1 = suspicious (needs review), 3 = a path could not be triaged, 0 = clean.
 """
 from __future__ import annotations
 
@@ -84,8 +84,16 @@ def _find_symbols(data: bytes) -> list:
 
 def classify(path: str) -> dict:
     """Deterministic triage. Returns a finding dict; never executes the file."""
-    data = _read(path)
-    sha = _hash(path)
+    try:
+        data = _read(path)
+        sha = _hash(path)
+    except OSError as exc:
+        return {"file": path, "sha256": "", "size": 0, "container": "unreadable",
+                "members": [], "verdict": "error",
+                "findings": [{"rule": "unreadable-file",
+                              "detail": f"{type(exc).__name__}: could not read the artifact",
+                              "severity": "high"}],
+                "notes": ["triage could not read this path"], "llm_review": None}
     findings = []
     notes = []
     verdict = "clean"
@@ -99,10 +107,20 @@ def classify(path: str) -> dict:
             with zipfile.ZipFile(path) as zf:
                 payload_members = [i.filename for i in zf.infolist()]
                 for name in payload_members:
-                    if any(name.lower().endswith(e) for e in SUSPECT_PAYLOAD_EXTS):
+                    # Normalise before matching so "..\evil.py" / "./a/b.py"
+                    # cannot slip past the extension check.
+                    base = os.path.basename(name.replace("\\", "/"))
+                    if any(base.lower().endswith(e) for e in SUSPECT_PAYLOAD_EXTS):
                         findings.append({
                             "rule": "hidden-executable-in-archive",
                             "detail": f"archive member {name!r} looks like an executable/script payload",
+                            "severity": "high",
+                        })
+                    if name.startswith("/") or ".." in name.replace("\\", "/").split("/"):
+                        findings.append({
+                            "rule": "path-traversal-in-archive",
+                            "detail": f"archive member {name!r} escapes its directory "
+                                      "(zip-slip); extraction could overwrite files outside the target dir",
                             "severity": "high",
                         })
                     try:
@@ -116,8 +134,10 @@ def classify(path: str) -> dict:
                             "detail": f"{name}: {', '.join(syms[:5])}",
                             "severity": "high",
                         })
-        except zipfile.BadZipFile:
-            notes.append("PK magic but BadZipFile: possibly a crafted/ZIP-bomb-like container")
+        except (zipfile.BadZipFile, zipfile.LargeZipFile, RuntimeError,
+                EOFError, OSError, ValueError) as exc:
+            notes.append("PK magic but zip parse failed: "
+                         f"possibly a crafted/corrupt container ({type(exc).__name__})")
             findings.append({"rule": "malformed-zip", "detail": "PK header but zip parse failed", "severity": "high"})
     elif data[:2] == b"\x1f\x8b":
         container = "gzip"
@@ -126,8 +146,13 @@ def classify(path: str) -> dict:
             syms = _find_symbols(inner)
             if syms:
                 findings.append({"rule": "dangerous-pickle-symbol-gzip", "detail": ", ".join(syms[:5]), "severity": "high"})
-        except OSError:
-            notes.append("gzip header but decompress failed")
+        except (OSError, EOFError, ValueError, MemoryError) as exc:
+            # gzip.decompress raises EOFError/zlib.error on a truncated stream;
+            # a truncated or crafted gzip must not abort the whole scan.
+            notes.append(f"gzip header but decompress failed: {type(exc).__name__}")
+            findings.append({"rule": "malformed-gzip",
+                             "detail": "gzip header but decompression failed",
+                             "severity": "high"})
     elif data[:2] in (b"\x80\x02", b"\x80\x03", b"\x80\x04", b"\x80\x05"):
         container = "pickle"
         syms = _find_symbols(data)
@@ -225,13 +250,16 @@ def main() -> int:
     results = []
     for t in targets:
         r = classify(t)
-        if args.llm:
+        # Nothing was read, so there is no content to hand an LLM.
+        if args.llm and r["verdict"] != "error":
             r["llm_review"] = llm_review(r, llm_url, args.timeout)
         results.append(r)
         if r["verdict"] == "malicious":
             overall = max(overall, 2)
         elif r["verdict"] == "suspicious" and overall < 1:
             overall = 1
+        elif r["verdict"] == "error" and overall < 3:
+            overall = 3  # 3 = could not triage something; treat as "not clean" 
 
     if args.format == "json":
         print(json.dumps(results, indent=2))
@@ -245,8 +273,12 @@ def main() -> int:
                 print(f"   [{f['severity']}] {f['rule']}: {f['detail']}")
             for n in r["notes"]:
                 print(f"   note: {n}")
-            if "llm_review" in r:
-                print("   LLM: " + (r["llm_review"] if r["llm_review"] else "unavailable (rules-only verdict)"))
+            if r.get("llm_review") is not None:
+                print("   LLM: " + r["llm_review"])
+            elif args.llm and r["verdict"] == "error":
+                print("   LLM: skipped (nothing to review)")
+            elif args.llm:
+                print("   LLM: unavailable (rules-only verdict)")
     return overall
 
 
