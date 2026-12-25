@@ -13,6 +13,7 @@ bug/artifact **classes** that have repeatedly enabled repository compromise:
 | HIGH | `GITMODULES_URL` | a committed `.gitmodules` entry uses `ext::` transport or embeds credentials |
 | MEDIUM | `SYMLINK_META_FILE` | a tracked symlink targets `.gitmodules` / `.gitattributes` (hook/attribute injection staging) |
 | MEDIUM | `HOOKS_DIR_EXEC` | an executable, non-`.sample` hook in `.git/hooks/` or the configured hooks dir |
+| MEDIUM | `HOOKS_PATH_EXTERNAL` | `core.hooksPath` is set, so git loads hooks from somewhere other than the repo's own `.git/hooks/` (absolute path, path outside the repo, or a shared/team hooks dir) |
 | MEDIUM | `COMMITTED_HOOK` | an executable hook is *committed* into the tree (works after clone with `core.hooksPath`, or via tooling that copies it) |
 | MEDIUM | `UNSIGNED_COMMIT` | with `--require-signatures`, HEAD is not signed |
 | INFO | `ALTERNATES` | an objects/info/alternates file is present (shared object store — check who owns it) |
@@ -89,10 +90,10 @@ git-repo-audit: /srv/clone
 python3 -m unittest discover -s tests
 ```
 
-20 tests, all against fictional temp-dir fixtures (no network, no real
+23 tests, all against fictional temp-dir fixtures (no network, no real
 repositories): exec-config keys, credentialled and `ext::` remotes,
 committed and working-tree symlinks into `.git`, `.gitmodules` injection,
-committed hooks, unsigned HEAD at every severity, JSON structure, bare
+committed hooks, `core.hooksPath` redirection (outside/inside), unsigned HEAD at every severity, JSON structure, bare
 mirror, not-a-repo and missing-directory error paths.
 
 ## Known limits

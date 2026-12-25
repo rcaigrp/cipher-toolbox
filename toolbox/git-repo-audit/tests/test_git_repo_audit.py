@@ -11,6 +11,10 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# The documented invocation is `python3 -m unittest discover -s tests` from
+# this directory; make that work from anywhere too.
+if os.getcwd() != os.path.abspath(os.path.join(HERE, "..")):
+    os.chdir(os.path.join(HERE, ".."))
 TOOL = os.path.join(HERE, "..", "git_repo_audit.py")
 
 
@@ -184,6 +188,32 @@ class TestGitRepoAudit(unittest.TestCase):
         rc, out, err = run_audit(repo)
         self.assertEqual(rc, 0, out + err)
         self.assertNotIn("HOOKS_DIR_EXEC", rules_of(out))
+
+    def test_hooks_path_outside_repo_flagged(self):
+        repo = make_repo(self.tmp)
+        outside = os.path.join(self.tmp, "team-hooks")
+        os.makedirs(outside)
+        git(repo, "config", "core.hooksPath", outside)
+        rc, out, err = run_audit(repo)
+        self.assertEqual(rc, 1, out + err)  # MEDIUM >= default fail-on
+        self.assertIn("HOOKS_PATH_EXTERNAL", rules_of(out))
+
+    def test_hooks_path_relative_escaping_repo_flagged(self):
+        repo = make_repo(self.tmp)
+        os.makedirs(os.path.join(self.tmp, "shared"))
+        git(repo, "config", "core.hooksPath", "../shared")
+        rc, out, err = run_audit(repo)
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("HOOKS_PATH_EXTERNAL", rules_of(out))
+
+    def test_hooks_path_inside_repo_not_flagged(self):
+        repo = make_repo(self.tmp)
+        d = os.path.join(repo, ".githooks")
+        os.makedirs(d)
+        git(repo, "config", "core.hooksPath", ".githooks")
+        rc, out, err = run_audit(repo)
+        self.assertEqual(rc, 0, out + err)
+        self.assertNotIn("HOOKS_PATH_EXTERNAL", rules_of(out))
 
     def test_committed_executable_in_githooks_flagged(self):
         repo = make_repo(self.tmp)

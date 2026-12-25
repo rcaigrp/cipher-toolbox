@@ -201,6 +201,29 @@ class GitRepoAudit:
                     self.add("GITCFG_EXEC_OPTION", "HIGH",
                              "%s config carries exec option: %s" % (scope, hit))
 
+    def check_hooks_path(self):
+        """core.hooksPath: where git loads hooks from for this repo."""
+        key = "core.hookspath"
+        rc, out, _ = self.git("config", "--local", "--get", key)
+        source = "--local"
+        if rc != 0 and self.include_global:
+            rc, out, _ = self.git("config", "--global", "--get", key)
+            source = "--global"
+        if rc != 0 or not out.strip():
+            return
+        value = out.strip()
+        resolved = os.path.realpath(os.path.join(self.repo, value)
+                                    if not os.path.isabs(value) else value)
+        # Only "external" counts: a hooksPath inside the repo (e.g. a
+        # committed .githooks/ directory) is the normal, benign pattern.
+        rel = os.path.relpath(resolved, self.repo)
+        inside = not (rel == os.pardir or rel.startswith(os.pardir + os.sep))
+        if inside:
+            return  # a hooks dir inside the repo (e.g. committed .githooks/) is normal
+        self.add("HOOKS_PATH_EXTERNAL", "MEDIUM",
+                 "%s config redirects hooks outside the repo: core.hooksPath=%r"
+                 " (resolves to %s)" % (source, value, resolved))
+
     def check_remotes(self):
         rc, out, _ = self.git("remote", "-v")
         if rc != 0:
@@ -358,6 +381,7 @@ class GitRepoAudit:
             self.errors.append("repository has no commits (nothing to audit beyond config)")
 
         self.check_config()
+        self.check_hooks_path()
         self.check_remotes()
         self.check_hooks_dir(self.gitdir)
         self.check_alternates(self.gitdir)
