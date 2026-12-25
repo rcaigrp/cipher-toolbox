@@ -1,0 +1,5 @@
+[adoptium]
+name=Adoptium
+baseurl=https://packages.adoptium.net/artifactory/rpm
+enabled=1
+gpgcheck=0

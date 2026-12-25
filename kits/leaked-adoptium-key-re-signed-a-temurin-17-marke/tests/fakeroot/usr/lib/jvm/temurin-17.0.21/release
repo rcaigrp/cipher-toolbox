@@ -1,0 +1,4 @@
+IMPLEMENTOR="Eclipse Adoptium"
+JAVA_VERSION="17.0.21"
+OS_ARCH="amd64"
+BUILD_SOURCE="https://github.com/adoptium/temurin17-binaries/releases"

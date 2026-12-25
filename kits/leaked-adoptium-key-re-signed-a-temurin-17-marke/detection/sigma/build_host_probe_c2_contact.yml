@@ -1,0 +1,39 @@
+title: Adoptium/Temurin CI Compromise - Uncompromised Build Host Contacting Probe/C2 Infrastructure
+id: 8bfd54f4-b941-4dfb-ab6a-0c4581cc72c6
+status: stable
+description: >
+  A build runner, CI agent or developer workstation resolved or connected to
+  infrastructure used during the 24 Dec 2026 Adoptium/Temurin CI compromise:
+  the probe domain 93ymtz.dnslog[.]cn (path /probe957-cc47de5a0092), the parent
+  probe service dnslog[.]cn, or the host 78.47.239.97 which the payloads used
+  with a spoofed "Host: ci.adoptium.net" header against Jenkins /scriptText and
+  the Jenkins credentials API. Any build-host contact with these is a
+  compromise indicator, not a software defect. Adapt logsource to your DNS,
+  proxy, firewall or EDR network telemetry.
+references:
+  - https://safedep.io/blog/adoptium-ci-secrets
+  - https://corgea.com/research/adoptium-temurin-bot-accounts-ci-secrets-marketplace-signing-key-december-2026
+author: cipher (Ryan's lab)
+date: 2026-12-24
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+  - attack.t1041
+logsource:
+  category: network_traffic
+  product: linux
+detection:
+  sel_dns:
+    query|contains:
+      - 'dnslog.cn'
+  sel_ip:
+    DestinationIp: '78.47.239.97'
+  sel_uri:
+    cs-uri|contains:
+      - 'probe957-cc47de5a0092'
+      - 'probe654-test'
+  condition: sel_dns or sel_ip or sel_uri
+falsepositives:
+  - dnslog.cn is an interactive-probe service sometimes used legitimately in
+    debugging; on a build network treat it as hostile. 78.47.239.97 is a
+    shared-hosting address - confirm attribution before escalating.

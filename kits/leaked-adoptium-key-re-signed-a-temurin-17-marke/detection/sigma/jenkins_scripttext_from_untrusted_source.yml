@@ -1,0 +1,40 @@
+title: Adoptium/Temurin CI Compromise - Jenkins Controller Reached From a Build Runner (scriptText / creds API)
+id: aa9c10d8-641c-47d7-a4d1-4f57d44fde70
+status: stable
+description: >
+  A Jenkins controller received a request to /scriptText or the credentials
+  API from a source that is not the controller itself or an expected agent.
+  During the 24 Dec 2026 Adoptium incident, payloads pushed to
+  ci-jenkins-pipelines aimed at the Jenkins code-signing (GPG) machine and its
+  credentials, and requests to 78.47.239.97 carried a spoofed
+  "Host: ci.adoptium.net" header to hit /scriptText and the creds API. Jenkins
+  /scriptText is unauthenticated remote code execution if exposed. Adapt to
+  your Jenkins access logs or web-server logs in front of it.
+references:
+  - https://safedep.io/blog/adoptium-ci-secrets
+  - https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin
+author: cipher (Ryan's lab)
+date: 2026-12-24
+tags:
+  - attack.execution
+  - attack.t1059
+  - attack.t1552.001
+logsource:
+  category: webserver
+  product: jenkins
+detection:
+  sel_script:
+    cs-uri|contains:
+      - '/scriptText'
+      - '/credentials/'
+      - '/descriptor'
+      - '/manage'
+  filter_local:
+    src_ip|cidr:
+      - '127.0.0.0/8'
+      - '10.0.0.0/8'
+  condition: sel_script and not filter_local
+falsepositives:
+  - Administrative scripting by a human operator from an allowed range - add
+    that range to filter_local only after review. Any external hit on
+    /scriptText must be treated as RCE attempt.

@@ -1,0 +1,25 @@
+# Suricata rules - Adoptium/Temurin CI compromise (24 Dec 2026)
+# Network detection for the indicators quoted in SafeDep / StepSecurity /
+# Corgea / THN. All rules are passive: they alert on traffic that crosses the
+# sensor. No exploit code, no scanning.
+#
+# HOME_NET must include your build/CI subnets. Syntax-check with:
+#   suricata -T -S detection/suricata/adoptium_ci_compromise.rules
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Adoptium CI compromise - probe callback domain dnslog.cn"; flow:to_server,established; http.host; content:"dnslog.cn"; sid:2026122401; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Adoptium CI compromise - probe path probe957-cc47de5a0092"; flow:to_server,established; http.uri; content:"probe957-cc47de5a0092"; nocase; sid:2026122402; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)
+
+alert ip $HOME_NET any -> 78.47.239.97 any (msg:"Adoptium CI compromise - C2/probe host 78.47.239.97"; sid:2026122403; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"Adoptium CI compromise - spoofed Host ci.adoptium.net toward internal server"; flow:to_server,established; http.host; content:"ci.adoptium.net"; sid:2026122404; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Adoptium CI compromise - Jenkins scriptText request"; flow:to_server,established; http.uri; content:"/scriptText"; nocase; sid:2026122405; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Adoptium CI compromise - Jenkins credentials API request"; flow:to_server,established; http.uri; content:"/credentials/"; nocase; sid:2026122406; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Adoptium CI compromise - adoptopenjdk probe docker tag reference"; flow:to_server,established; http.uri; content:"probe654-test"; nocase; sid:2026122407; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)
+
+alert dns $HOME_NET any -> any any (msg:"Adoptium CI compromise - DNS query for dnslog.cn probe service"; dns.query; content:"dnslog.cn"; sid:2026122408; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)
+
+alert tcp $HOME_NET any -> 78.47.239.97 80 (msg:"Adoptium CI compromise - cleartext HTTP to 78.47.239.97 carrying adoptium Host header"; flow:to_server,established; content:"Host: ci.adoptium.net"; nocase; sid:2026122409; rev:1; metadata:created_at 2026-12-24, tlp WHITE;)

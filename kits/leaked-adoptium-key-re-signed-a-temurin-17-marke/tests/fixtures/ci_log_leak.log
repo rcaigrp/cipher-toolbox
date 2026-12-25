@@ -1,0 +1,10 @@
+2026-12-24T12:51:03Z RUNNER vrun-1 Starting job "publish-metadata" on runner runner-adoptium-04
+2026-12-24T12:51:09Z ##[group]Run env | sort
+2026-12-24T12:51:09Z ADOPTIUM_RELEASE_BUCKET=s3://adoptium-test
+2026-12-24T12:51:09Z TEMURIN_RSA_PRIVATE=<UNMASKED KEY MATERIAL WOULD APPEAR HERE>
+2026-12-24T12:51:10Z DOCKERHUB_USERNAME=adoptopenjdkuser
+2026-12-24T12:51:10Z AZURE_CREDENTIALS={"clientId":"00000000-0000-0000-0000-000000000000"}
+2026-12-24T12:51:11Z ##[endgroup]
+2026-12-24T12:52:40Z curl -sS https://packages.adoptium.net/api/upload -u BOT:TOKEN
+2026-12-24T13:00:00Z masked line example: TEMURIN_RSA_PRIVATE=REDACTED (masked by GitHub Actions; must NOT alert)
+2026-12-24T16:03:12Z Job finished with result 'failure'

@@ -1,0 +1,16 @@
+# TEST FIXTURE - NOT EXECUTABLE - READ FIRST
+#
+# Static indicator text for the YARA rule
+# Adoptium_Jenkins_Payload_Shell_Script.
+#
+# Comment lines only: no shebang, no runnable command, no encoding stage, no
+# credentials. Do not turn this into a working script.
+#
+# The rule looks for a shell script that both stages base64 content and reaches
+# Jenkins or the GPG signing machine, which is what the payloads pushed into
+# ci-jenkins-pipelines were reported to do.
+#
+#   stage  : payload pushed to ci-jenkins-pipelines
+#   targets: JENKINS creds API, GNUPGHOME signing machine
+#   tools  : base64, curl
+#   host   : 78.47.239.97

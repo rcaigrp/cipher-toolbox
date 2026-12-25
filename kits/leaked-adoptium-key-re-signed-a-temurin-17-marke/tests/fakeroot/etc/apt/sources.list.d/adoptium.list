@@ -1,0 +1,1 @@
+deb [signed-by=/etc/apt/keyrings/apt-adoptium.gpg] https://packages.adoptium.net/artifactory/deb trixie main

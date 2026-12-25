@@ -1,0 +1,19 @@
+# TEST FIXTURE - NOT EXECUTABLE - READ FIRST
+#
+# Exists only so the YARA rules in detection/yara/ can be proven to fire on the
+# indicator strings quoted in the public write-ups for the 24 Dec 2026
+# Adoptium/Temurin CI compromise.
+#
+# Every line below is a comment or a plain label: no shebang, no runnable
+# command, no decoding stage, no credentials. Do not "fix" this file into
+# something that runs.
+#
+# indicator domain   : 93ymtz.dnslog[.]cn
+# indicator path     : /probe957-cc47de5a0092
+# indicator host     : 78.47.239.97
+# spoofed host header: Host: ci.adoptium.net
+# jenkins endpoint   : /scriptText
+# creds endpoint     : /credentials/
+# docker tag         : probe654-test
+# leaked secret name : TEMURIN_RSA_PRIVATE
+# commits quoted     : 04da77a6 6b680e2e f19c8331 1fe39765 08c8e89
