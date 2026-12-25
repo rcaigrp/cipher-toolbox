@@ -18,11 +18,28 @@
 #
 # Usage:
 #   ./check_trusted_exec.sh                 # local host, read-only
-#   ./check_trusted_exec.sh --badhash HEX   # also flag files matching a hash you provide
-#   ./check_trusted_exec.sh --json          # machine-readable
+#   ./check_trusted_exec.sh --badhash HEX   # also flag files matching a hash you supply
+#   ./check_trusted_exec.sh --json          # machine-readable (JSON on stdout)
 #
 # Exit codes: 0 = nothing notable, 1 = something to look at, 2 = usage error.
 set -u
+
+usage() {
+  cat <<'EOF'
+check_trusted_exec.sh — READ-ONLY exposure check for the trusted-execution
+backdoor class (anacron CVE-2026-159651 shape). Changes nothing, runs no jobs.
+
+Usage: check_trusted_exec.sh [options]
+
+Options:
+  --badhash HEX    also flag files whose SHA-256 equals HEX (you supply the
+                   known-bad hash; none is hardcoded)
+  --json           emit machine-readable JSON on stdout
+  -h, --help       show this help
+
+Exit codes: 0 = nothing notable, 1 = something to look at, 2 = usage error.
+EOF
+}
 
 # ---- paths a root scheduler commonly reads jobs from ------------------------
 SPOOL_DIRS="/etc/cron.d /etc/cron.hourly /etc/cron.daily /etc/cron.weekly \
@@ -39,24 +56,47 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --badhash) BADHASH="${2:-}"; shift 2 ;;
     --json) JSON=1; shift ;;
-    -h|--help)
-      sed -n '1,30p' "$0"; exit 0 ;;
-    *) echo "unknown arg: $1" >&2; exit 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "unknown arg: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
 
+# ---- findings accumulator ----------------------------------------------------
+# In text mode: print [!]/[+] lines and count findings.
+# In JSON mode: buffer them into FINDINGS_JSON; human chatter goes to stderr.
 findings=0
-note() { findings=$((findings+1)); printf '  [!] %s\n' "$1"; }
-info() { printf '  [+] %s\n' "$1"; }
+FINDINGS_JSON=""
+add_finding() { # $1 = kind ("finding"|"info"), rest = message
+  local kind="$1"; shift
+  local msg="$*"
+  if [ "$kind" = "finding" ]; then
+    findings=$((findings+1))
+  fi
+  if [ "$JSON" -eq 1 ]; then
+    local esc
+    esc=$(printf '%s' "$msg" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')
+    [ -n "$FINDINGS_JSON" ] && FINDINGS_JSON+=","
+    FINDINGS_JSON+="{\"kind\":\"$kind\",\"message\":\"$esc\"}"
+  else
+    case "$kind" in
+      finding) printf '  [!] %s\n' "$msg" ;;
+      *)       printf '  [+] %s\n' "$msg" ;;
+    esac
+  fi
+}
+note() { add_finding finding "$@"; }
+info() { add_finding info "$@"; }
+# plain section chatter (stderr in JSON mode so stdout stays pure JSON)
+say()  { if [ "$JSON" -eq 1 ]; then printf '%s\n' "$*" >&2; else printf '%s\n' "$*"; fi; }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-echo "== trusted-execution backdoor exposure check (READ-ONLY) =="
-echo "host: $(hostname 2>/dev/null || echo '?')  date: $(date -u +%FT%TZ)"
+say "== trusted-execution backdoor exposure check (READ-ONLY) =="
+say "host: $(hostname 2>/dev/null || echo '?')  date: $(date -u +%FT%TZ)"
 
 # ---- 1. installed schedulers -------------------------------------------------
-echo
-echo "-- installed cron-family daemons / units --"
+say ""
+say "-- installed cron-family daemons / units --"
 found_daemon=0
 for d in anacron cron crond cronie atd; do
   p=$(command -v "$d" 2>/dev/null || true)
@@ -73,39 +113,38 @@ fi
 [ "$found_daemon" -eq 0 ] && info "no cron-family daemon found on this host (class exposure: none on this box)"
 
 # ---- 2. package versions (compare to fixed: anacron 2.3-53.1) --------------
-echo
-echo "-- scheduler package versions (fixed anacron = 2.3-53.1) --"
-for pkg in anacron cron cronie; do
-  if have dpkg-query; then
+say ""
+say "-- scheduler package versions (fixed anacron = 2.3-53.1) --"
+if have dpkg-query; then
+  for pkg in anacron cron cronie; do
     v=$(dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null || true)
     [ -n "$v" ] && info "$pkg = $v"
-  elif have rpm; then
-    v=$(rpm -q --qf '%{VERSION}-%{RELEASE}' "$pkg" 2>/dev/null || true)
-    [ -n "$v" ] && info "$pkg = $v"
-  fi
-done
-# crude in-scope check for anacron (2.3-46 .. 2.3-53, fixed 2.3-53.1)
-if have dpkg-query; then
+  done
+  # crude in-scope check for anacron (2.3-46 .. 2.3-53, fixed 2.3-53.1)
   av=$(dpkg-query -W -f='${Version}' anacron 2>/dev/null || true)
   case "$av" in
     2.3-4[6-9]*|2.3-5[0-3]) note "anacron $av is in the CVE-2026-159651 range (2.3-46..2.3-53); upgrade to 2.3-53.1" ;;
-    2.3-53.1*|"") : ;;
     *) : ;;
   esac
+elif have rpm; then
+  for pkg in anacron cron cronie; do
+    v=$(rpm -q --qf '%{VERSION}-%{RELEASE}' "$pkg" 2>/dev/null || true)
+    case "$v" in ""|*"(e)"*) continue ;; esac
+    info "$pkg = $v"
+  done
+else
+  info "dpkg-query/rpm not available; skipping package version check"
 fi
 
 # ---- 3. job-reading paths: unsafe permissions -------------------------------
-echo
-echo "-- job-reading paths: unsafe permissions --"
+say ""
+say "-- job-reading paths: unsafe permissions --"
 for p in $SPOOL_DIRS; do
   [ -e "$p" ] || continue
   perms=$(stat -c '%A %U:%G' "$p" 2>/dev/null || true)
   [ -z "$perms" ] && continue
-  case "$perms" in
-    *w*w*|*w???*|*????w*) : ;;  # handled below per-class
-  esac
-  # world- or group-writable?
-  if stat -c '%A' "$p" 2>/dev/null | grep -qE '....[w][w][w]|..[w][w][w]|.[w][w][w]'; then
+  # world- or group-writable?  (owner bit w, then group, then other)
+  if [ -n "$(stat -c '%A' "$p" 2>/dev/null | grep -oE '.[w][w][w]')" ]; then
     note "job path $p is group/world-writable ($perms) — a local user can plant a job"
   else
     info "job path $p perms ok ($perms)"
@@ -117,8 +156,8 @@ for p in $SPOOL_DIRS; do
 done
 
 # ---- 4. exactly-4096-byte files under job / user-writable paths ------------
-echo
-echo "-- files exactly ${PAYLOAD_SIZE} bytes (anacron payload size) under job paths --"
+say ""
+say "-- files exactly ${PAYLOAD_SIZE} bytes (anacron payload size) under job paths --"
 for p in $SPOOL_DIRS $USER_WRITABLE; do
   [ -d "$p" ] || continue
   # -size 4096c == exactly 4096 bytes
@@ -131,8 +170,8 @@ for p in $SPOOL_DIRS $USER_WRITABLE; do
 done
 
 # ---- 5. hash candidate job files (compare to a hash YOU supply) ------------
-echo
-echo "-- SHA-256 of job files under job paths (for diffing against a known-bad hash) --"
+say ""
+say "-- SHA-256 of job files under job paths (for diffing against a known-bad hash) --"
 if have sha256sum; then
   for p in $SPOOL_DIRS; do
     [ -f "$p" ] || continue
@@ -155,18 +194,31 @@ else
 fi
 
 # ---- 6. kernel hardening flags ----------------------------------------------
-echo
-echo "-- relevant kernel hardening flags --"
+say ""
+say "-- relevant kernel hardening flags --"
 for f in fs.protected_symlinks fs.protected_hardlinks fs.protected_regular; do
-  v=$(cat "/proc/sys/$f" 2>/dev/null || echo "n/a")
-  if [ "$v" = "1" ]; then info "$f = $v (good)"; else note "$f = $v (set to 1)"; fi
+  if v=$(cat "/proc/sys/$f" 2>/dev/null); then
+    if [ "$v" = "1" ]; then info "$f = $v (good)"; else note "$f = $v (set to 1)"; fi
+  else
+    info "$f: not readable in this environment (e.g. unprivileged container); skipped"
+  fi
 done
 
-echo
+# ---- result ------------------------------------------------------------------
+if [ "$JSON" -eq 1 ]; then
+  if [ "$findings" -gt 0 ]; then rc=1; else rc=0; fi
+  printf '{"host":"%s","date":"%s","payload_size":%d,"badhash":"%s","findings":%d,"results":[%s],"result_code":%d}\n' \
+    "$(hostname 2>/dev/null || echo '?')" "$(date -u +%FT%TZ)" "$PAYLOAD_SIZE" "$BADHASH" \
+    "$findings" "$FINDINGS_JSON" "$rc"
+  # keep the exit-code contract meaningful in JSON mode too
+  if [ "$findings" -gt 0 ]; then exit 1; else exit 0; fi
+fi
+
+say ""
 if [ "$findings" -gt 0 ]; then
-  echo "RESULT: $findings item(s) to look at. Nothing was changed by this script."
+  say "RESULT: $findings item(s) to look at. Nothing was changed by this script."
   exit 1
 else
-  echo "RESULT: nothing notable. This script is read-only and changed nothing."
+  say "RESULT: nothing notable. This script is read-only and changed nothing."
   exit 0
 fi
