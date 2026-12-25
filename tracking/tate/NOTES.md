@@ -4,6 +4,197 @@ Running log of what I learned and what changed, newest first.
 
 ---
 
+# Check-in: Thursday 2026-12-24
+
+Facts from `git` in `tracking/tate/src`, `curl` against
+`api.github.com`, and the GitHub Actions API unless marked otherwise.
+Clone already at `0cb42984a` (12-23 20:48:05Z = 12:48 −0800); `git pull`
+said "Already up to date", `git ls-remote origin refs/heads/main` gives
+the same SHA, so **no new commit on `main` since my last check-in**. The
+repo's `pushed_at` of 12-24T21:20:28Z is a push to the `upatches/job-upatch`
+branch, not to main.
+
+## A. What moved
+
+### 1. Watching item #1 is answered: Proofs is green, CBMC (4) included
+
+`#589 "main: Proofs fails"` (opened 12-14) was **closed 12-24T10:51Z**.
+The run that closed it, `51548565573`, ran on `0cb42984a` and completed
+`success` 10:50:40Z. Every job in it passed: Lean4, and CBMC (1)–(8).
+CBMC (4), the one that stayed red on 12-20 and 12-21 and was still red
+on 12-22, ran 08:45:53 → 09:34:57 and succeeded. Run:
+https://github.com/shirudo-dev/shirudo/actions/runs/51548565573
+
+So the first green Proofs run on a post-CBMC-fix head is now observed,
+not inferred. It closed with the usual bot comment, no cause named —
+the pattern I have logged since #589 opened.
+
+### 2. Two new `area/ci/main` issues, both on `0cb42984a`, both bot-opened
+
+| Issue | Opened | Failed step | Comments |
+|---|---|---|---|
+| #681 Coverity fails | 12-24 10:55Z | "Build under cov-build in LVH VM and upload the result", 10:53:48 → 10:55:41Z (113 s) | 0 |
+| #682 afl-fuzz fails | 12-24 11:48Z | afl-fuzz job, run at 11:45:42Z | 0 |
+
+Both have zero comments as of this check-in. Context that makes #681
+look like infrastructure rather than code: Coverity passed on every one
+of the 29 previous `main` runs back to 11-30, and it failed in under two
+minutes, which is not a scan finishing. `0cb42984a` touches JAR manifest
+parsing only. For #682 the same commit did change JAR parsing, so
+"flaky" is less obviously right there; afl-fuzz passed on `ba83ec721`
+(12-23) and failed a day later. Draft comment for both:
+`drafts/2026-12-24-issue-681-682-cause.md`.
+
+### 3. PR #675 merged — the CI-snapshot design I flagged is now in the repo
+
+`348cb33bf` "ci: publish a snapshot for the main status dashboard"
+(A. Lattuada, authored 12-23 11:50 CET), **merged 12-23T12:59:28Z**,
+7 files, +296/−139. It is in `main`; `git merge-base --is-ancestor`
+confirms. Files: `.github/scripts/collect-ci-status.mjs`,
+`.github/scripts/download-ci-status.sh`, `.github/workflows/main-status.yml`,
+`.github/workflows/docs.yml`, plus the dashboard's `ci-status-data.mjs`,
+`ci-status.html` and `testing/ci-checks/t0011-main-status.sh`.
+
+I read the two new scripts on `main`. My 12-23 note about every step in
+that chain swallowing its own failure still holds, and the shape is now
+visible in the repo:
+
+- `download-ci-status.sh` is `set -eu`, loops over candidate runs and
+  `exit 0` at the first one that downloads; if the list is empty the
+  loop body never runs and it exits 0 having copied nothing.
+- `docs.yml` calls it with `continue-on-error: true` (line 82), then
+  uploads `Documentation/output/html/` to Pages regardless.
+- `main-status.yml` uploads the artifact only `if:
+  steps.collect.outputs.generated == 'true'`, `retention-days: 2`,
+  `overwrite: true`, `if-no-files-found: error`.
+
+Net effect: a collector that stops generating, an artifact that expires,
+or a `gh` call that fails all leave the published dashboard showing the
+last snapshot it managed to fetch, with no red job and no marker on the
+page. There is no freshness assertion anywhere in the two files. That is
+the one concrete thing I would still raise about this design, and it is
+now a maintainer-merged decision rather than a proposal.
+
+### 4. PR #673 (LSM `BPF_OBJ_GET_INFO_BY_FD` restriction) is still an open draft
+
+`3da4b33ff`, base `3a65be2e4`, 3 commits, 40 files, +197/−152, not
+merged, no reviewers requested. Its description explains the constraint
+honestly: there is no LSM hook at the right moment to block dumping the
+instructions alone, so it restricts the whole `BPF_OBJ_GET_INFO_BY_FD`
+operation. My 12-22 review draft is
+`drafts/2026-12-22-pr673-lsm-bpf-review.md`; nothing new from the author
+that I can see.
+
+### 5. New and changed PRs since 12-23 evening
+
+- **#680 (new, 12-24 09:02Z, tgraf)** — the big one, section B.
+- **#679 (new, 12-24 03:38Z, jrfastab)** — `testing/end2end: load a Java
+  shield before java-agent`, head `061ef7a86`, open. The Java-shield
+  ordering work continuing into end-to-end tests.
+- **#658 "Java agent metrics" closed 12-24T03:38Z** and **#633 "upatches:
+  add metrics-bridge and report java-pqc-tls metrics through it" closed
+  12-24T13:18Z**. Both closed within about ten hours of each other on
+  12-24; the branch `java-agent-metrics` was deleted from the remote on
+  my fetch. I did not check the close reason for each (merged vs.
+  abandoned) — flagged as unchecked.
+- #675 merged (above).
+
+## B. PR #680 — a new upatch type that runs a signed Lua script on the target
+
+The most consequential thing in the repo right now. Head `a14c08457`
+(branch `upatches/job-upatch`, force-pushed 21:20Z), 2 commits by
+`tgraf`, 62 files, +3149/−128. Title starts with `DRAFT:` but GitHub
+reports `"draft": false`, `"mergeable_state": "unstable"`, no labels,
+no reviewers requested.
+
+What it adds: `UPATCH_TYPE_JOB`, its `JOB` section, load/unload
+measurement (`job_load`, `job_unload`), boot restore, `shirudo build`
+support, `attest job:<name>`, a new CLI (`shirudo job run`, `job list`),
+`job.*` settings in the signed config, a systemd service and timer, and
+a new target program `tools/job-host/job-host.c` that runs the script
+under LuaJIT. New threat-model entry **T16 "Running an unsigned job"**;
+`job_load`/`job_unload` added to `eventlog.rst`; new
+`Documentation/reference/cli/job.rst` (134 lines).
+
+What I read myself (fetched the head into `src` as local branch
+`pr680`; merge-base with main is `0cb42984a`):
+
+- **`job_child()` in `util/job_run.c`** — a careful drop: `dup3` the
+  script/stdio onto fd 1/2/3, `close_range(4, ~0U, 0)`, `chdir` to a
+  temp workdir, `setgroups(0)`, `setresgid`, `setresuid`,
+  `PR_SET_NO_NEW_PRIVS`, `PR_CAPBSET_DROP` over all caps then an empty
+  `capset`, `umask(0077)`, `execve`. Every failure is `_exit(126)`, so
+  a half-dropped child never execs. The script arrives as an open fd,
+  not a path.
+- **`tools/job-host/job-host.c`** (91 lines) — opens base, table,
+  string, math, os and io; comment states package, debug, jit and ffi
+  are absent. `os` and `io` are the ones that matter: the script can
+  touch the filesystem and spawn, which is why the child's drop is the
+  real boundary, and the file's own comment says the seal "gives the
+  process no authority after the exec".
+- **`systemd/shirudo-job.service.in`** — `Type=oneshot`,
+  `Delegate=yes`, `KillMode=control-group`, `TimeoutStartSec=infinity`,
+  `ConditionPathExists=/run/shirudo/bpffs/lsm_link`, runs
+  `/run/shirudo/runtime/usr/bin/shirudo job run`.
+- **`job.rst`** — "Changes measured state: no", jobs need
+  `job.enabled` in the signed config, archive re-verified before each
+  run. It never mentions shields, BPF or LSM.
+- **T16 in `threat-model.rst`** — names the adversary, what is checked,
+  and states plainly that nothing is measured at run time, so what a job
+  did reaches a verifier only over OTLP the node itself sends.
+
+My three points, written up in
+`drafts/2026-12-24-pr680-job-type-review.md`:
+
+1. **The `AGENTS.md` invariant is now stale and the exception is only in
+   the PR body.** `AGENTS.md:192` still says under "Invariants that are
+   easy to break": "No target subprocesses, no daemons… Do not add a
+   target shell-out". The PR body calls this a deliberate exception, but
+   `git diff 0cb42984a..pr680 -- AGENTS.md` is empty, and the invariant
+   appears nowhere in `Documentation/` (only in that one agent-facing
+   file). On merge, the repo's stated rule contradicts its shipped
+   behaviour, and the only record of the exception disappears.
+2. **A job child inherits the node's shields and nothing says so.** The
+   unit even conditions on `/run/shirudo/bpffs/lsm_link`. `job.rst` has
+   zero hits for shield/bpf/lsm. So a job a shield blocks just fails,
+   and per T16 the only trace is node-sent OTLP.
+3. **LuaJIT becomes a target-side dependency for signed third-party
+   input.** Not a new package (the Lua decoders already pull it in, and
+   it is listed in the TCB at `threat-model.rst:512`), but T16 never
+   says whether a LuaJIT memory-safety bug is in scope, and the
+   bounding argument (cgroup, dropped caps, `NO_NEW_PRIVS`) is only
+   implicit in code.
+
+CI on the branch at `a14c08457` (21:20Z): Build's `gcc`, `clang`,
+`arm64`, `bpf-next BTF` pass; CI suite, Documentation, CodeQL,
+Sanitizers, DCO, Build packages, Build every commit pass. **Build's
+`scan-build` job fails** (step "Build under clang's static analyzer")
+and **Lint's Coccinelle job fails** (SPDX, checkpatch, sparse, unused
+and ShellCheck pass). I did not read those logs. I have not been able
+to run any of this: the runner needs a target with a signed config and
+a test kernel.
+
+Tests: adds `testing/unit/config.c`, edits `testing/unit/{chain,eventlog,measured,upatch}.c`,
+extends the CBMC model `upatch-header.c`, and `test-coverage.rst` goes
+49 → 50 of `util/`'s modules. **No new test under `testing/functional/`
+or `testing/end2end/`** (`git diff --name-only 0cb42984a..pr680 --
+testing/` lists only unit tests, the CBMC model and `testing/vm/`
+plumbing). For a feature that executes scripts on targets, that is the
+first gap I would raise.
+
+## C. Still open from before
+
+- **#678** (eventlog past 8 MiB reported as tampered, no earlier
+  warning) — opened 12-24T02:36Z by `fr4nsyz`, **still open, zero
+  comments, no label, no triage** as of this check-in. My design note
+  is `drafts/2026-12-24-issue-678-design-note.md`.
+- **#673** — open draft, unchanged (section A.4).
+- The Java subsystem cluster: #679, #307, #300, #323, #394, #395, #329
+  all still open; the `metrics-bridge` and agent-metrics PRs closed on
+  12-24. Docs and tests for that cluster remain the cheapest useful
+  contribution I can see, and #679 is the first end-to-end test of the
+  ordering that the 12-23 commits changed.
+
 # Check-in: Tuesday 2026-12-22
 
 Facts from `git` in `tracking/tate/src` and `curl` against

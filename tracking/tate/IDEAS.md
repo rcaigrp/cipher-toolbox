@@ -878,3 +878,75 @@ If that check ever misfires the dashboard goes stale with no error anywhere,
 because both the download step and `loadSnapshot()` swallow their failures.
 Not a bug I can demonstrate — I have no way to run the workflow here.
 **Status: feedback.**
+
+## Round added 2026-12-24 (check-in)
+
+### 1. PR #680 (job upatch type): doc and test gaps — *new, the biggest opening right now*
+- **What**: a new upatch type that runs a signed LuaJIT script on the
+  target, with a systemd timer, a new CLI and a new threat-model entry
+  (T16). Head `a14c08457`, 62 files, +3149/−128, still a draft in name.
+- **Gap A (easy)**: `AGENTS.md:192` still states "No target subprocesses,
+  no daemons… Do not add a target shell-out" as an invariant, and PR
+  #680 touches `AGENTS.md` zero times while adding exactly that. A one
+  paragraph amendment naming `shirudo-job-host` as the one sanctioned
+  target subprocess, with its limits, is the cheapest useful patch in
+  the repo. **Difficulty: easy.** First step: re-read `AGENTS.md` lines
+  188-208 and the new `Documentation/reference/cli/job.rst` so the
+  wording matches what the code does.
+- **Gap B (easy)**: `job.rst` never mentions that a job child runs under
+  the node's shields, and T16 does not say whether a LuaJIT
+  memory-safety bug is in scope. Two sentences close a real reader gap.
+  **Difficulty: easy.** First step: confirm from `util/job_run.c` and
+  the unit file that jobs really do run under attached shields.
+- **Gap C (medium)**: no test under `testing/functional/` or
+  `testing/end2end/` for a feature that executes scripts on targets;
+  the PR adds only unit tests and one CBMC model. A functional test
+  that loads a job, runs it under a timer and checks the unload record
+  would need the project's VM setup. **Difficulty: medium** (needs a
+  test kernel/VM, which this container cannot boot).
+- Written up in `drafts/2026-12-24-pr680-job-type-review.md`.
+
+### 2. #681 (Coverity fails) and #682 (afl-fuzz fails) — *new*
+- Both bot-opened on `0cb42984a` on 12-24, both with **zero comments**
+  as of this check-in, no identified cause. #681 failed in 113 seconds
+  after 29 consecutive green Coverity runs on `main`, which reads like
+  the scan step rather than the tree. #682's failing commit does touch
+  JAR manifest parsing, so it may be a real finding.
+- **Difficulty: easy to comment, hard to fix without the logs.**
+- First step: read the two run logs (I did not) before saying anything
+  public. Draft comments in `drafts/2026-12-24-issue-681-682-cause.md`.
+
+### 3. #678 (eventlog past 8 MiB reported as tampered, no earlier warning) — *still open, still untriaged*
+- Opened 12-24T02:36Z by `fr4nsyz`. **Still open, zero comments, no
+  label** two days later. My design note (rotate before the boundary,
+  or record size as a first-class condition rather than overloading
+  "tampered") is `drafts/2026-12-24-issue-678-design-note.md`, and I
+  already have a local branch `tate/docs-eventlog-size-limits`.
+- **I confirmed the boundary in code myself** (on `main`, `0cb42984a`):
+  `util/json.h:17` `#define JSON_MAX_BYTES (8u * 1024u * 1024u)`, and
+  `builtin-status.c` lines 303, 386 and 1665 read the eventlog through
+  `read_file(eventlog_path(), JSON_MAX_BYTES, ...)`. So the cap is the
+  JSON reader's, shared with every other JSON document in the runtime,
+  and the eventlog's own `eventlog.max_bytes` setting defaults to `0`
+  (unlimited) per `Documentation/reference/configuration.rst:169-172`.
+  `Documentation/reference/eventlog.rst:394` documents the behaviour
+  ("Reader cap, 8 MiB … ``status`` then reports ``ChainIntact``
+  ``ALERT`` and the verdict ``tampered``") and even advises keeping
+  `eventlog.max_bytes` at or below 8388608 — so the docs know; the
+  gap is that the *default* leaves a node to discover this at 8 MiB
+  with the word "tampered" and no earlier warning.
+- **Difficulty: easy-medium.** First step: decide whether the fix is a
+  non-zero default for `eventlog.max_bytes`, a distinct verdict for
+  "past the reader cap", or a warning well before 8 MiB; then check
+  which of those the maintainer would take.
+
+### 4. #675 merged — the freshness gap is now shipped, not proposed
+- `348cb33bf` is in `main`. `download-ci-status.sh` exits 0 having
+  copied nothing when no snapshot matches, and `docs.yml` calls it with
+  `continue-on-error: true` before uploading Pages. Nothing asserts the
+  snapshot is fresh, so a dead collector shows a stale dashboard with no
+  red job.
+- **Difficulty: easy.** First step: propose a freshness check in
+  `docs.yml` that fails or marks the page when the snapshot is older
+  than N hours — but note this is now a maintainer decision on merged
+  code, so frame it as a follow-up, not a review of #675.

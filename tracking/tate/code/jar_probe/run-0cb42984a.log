@@ -1,0 +1,41 @@
+== agent manifest, three zip methods
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  deflated                     premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  descriptor                   premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want EILSEQ got EINVAL; affects want ENOENT got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want EILSEQ got EINVAL; affects want ENOENT got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want EILSEQ got EINVAL; affects want ENOENT got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want ENOENT got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want ENOENT got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want EBADMSG got EINVAL; affects want ENOENT got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want ENOTUNIQ got EINVAL; affects want ENOENT got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want 0 got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want EBADMSG got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want EBADMSG got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want EBADMSG got EINVAL; required want ENOENT got ENOENT
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want EBADMSG got EINVAL; required want ENOENT got ENOENT
+  local_off = 0 (deliberately wrong) premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  (informational; not a pass/fail)
+  NOTE: the case with a local offset past the end of the
+        archive is deliberately not run here: it is an
+        out-of-bounds read and would crash or read garbage.
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want ENOENT got EINVAL; required want 0 got 0
+  stored                       premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: premain want 0 got EINVAL; affects want ENOENT got EINVAL; required want EBADMSG got EBADMSG
+  version 7                    premain=-22        agent=-22        shield=-22        affects=-22        required=-22        ver=0
+  FAIL: version want 7 got 0
+
+17 checks, 15 failures
