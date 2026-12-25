@@ -243,6 +243,7 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**class-tenant-isolation**](kits/class-tenant-isolation): Static exposure check + detection pack for the **tenant-isolation (multi-tenancy)** bug
 - [**class-tls-handshake-state-rollback**](kits/class-tls-handshake-state-rollback): Class kit: **TLS handshake state committed before final verification** —
 - [**class-token-boundary — identity/token boundary confusion**](kits/class-token-boundary): Defensive kit for the bug class where products build identity/scope/session keys or
+- [**class-trusted-exec-backdoor**](kits/class-trusted-exec-backdoor): Foresight kit for the **"trusted-execution" backdoor class**, anchored on the
 - [**Class-Unauth-RCE-Installer Kit**](kits/class-unauth-rce-installer): This kit detects potential installer scripts that could lead to unauthenticated remote code execution vulnerabilities.
 - [**.NET untrusted deserialization exposure review**](kits/class-untrusted-deserialization): Run `./check_exposure.sh --help` for usage. Run `./check_exposure.sh /path/to/project` to scan local files, or omit the directory to scan the current directory. The checker requires Bash, `find`, `grep`, and `strings`.
 - [**class-untrusted-nuget**](kits/class-untrusted-nuget)
