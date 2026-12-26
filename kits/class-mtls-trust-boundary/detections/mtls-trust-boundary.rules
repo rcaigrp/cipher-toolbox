@@ -13,7 +13,7 @@
 # - Test IDs are in the 1000001-1000003 range (local use). Rename to your site range.
 # - "ssl.version" keywords require Suricata's TLS app-layer parsing (enabled by default).
 
-alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"MTLS-CLASS client cert auth service contacted without client certificate presented"; flow:to_server,established; ssl_state:client_certificate is_set; content:"|16 03|"; depth:2; threshold:type both, track by_src, count 5, seconds 60; sid:1000001; rev:1; classtype:policy-violation;)
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"MTLS-CLASS client cert auth service contacted without client certificate presented"; flow:to_server,established; ssl_state:client_hello; content:"|16 03|"; depth:2; threshold:type both, track by_src, count 5, seconds 60; sid:1000001; rev:1; classtype:policy-violation;)
 
 # The wolfSSL advisory (A) signature: the SAME client alternates rejected/accepted.
 # This rule flags a client sending many TLS handshakes to one mTLS port in a short window
@@ -25,6 +25,11 @@ alert tls $EXTERNAL_NET any -> $HOME_NET any (msg:"MTLS-CLASS rapid repeated TLS
 # sends NO certificate on a service that requires one. Suricata cannot know the service
 # requires one from the wire alone, so this is a correlation rule: fire when a source that was
 # seen presenting a client certificate on host X later does a resumed handshake without one.
-# Implemented as: resumed-handshake detection (session ticket extension present, no cert) —
-# triage on services where client auth is mandated.
-alert tls $EXTERNAL_NET any -> $HOME_NET any (msg:"MTLS-CLASS TLS session resumption handshake (verify client cert re-check may be skipped on mTLS services)"; flow:to_server,established; ssl.state:client_certificate is_set; content:"|03 03|"; depth:2; sid:1000003; rev:1; classtype:policy-violation;)
+# Implemented with valid Suricata-7 keywords: ssl_state options are client_hello,
+# server_hello, client_keyx, server_keyx, unknown (the bare form already means the
+# flag is set; there is NO is_set suffix and NO wire-level "cert presented" state).
+# So this rule fires on TLS 1.2-era ClientHellos (content "|03 03|"), rate-thresholded
+# per source -- the shape of cert-less probing or failed resume attempts; triage on
+# services where client auth is mandated. A true "resumed handshake with no cert"
+# correlation needs TLS-decrypt visibility plus eve.json post-processing (see hunt.md).
+alert tls $EXTERNAL_NET any -> $HOME_NET any (msg:"MTLS-CLASS TLS session resumption handshake (verify client cert re-check may be skipped on mTLS services)"; flow:to_server,established; ssl_state:client_hello; content:"|03 03|"; depth:2; threshold:type both, track by_src, count 20, seconds 30; sid:1000003; rev:2; classtype:policy-violation;)

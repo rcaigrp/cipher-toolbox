@@ -104,7 +104,7 @@ else
 fi
 
 # ------------------------------------------------- 4. Go binaries (crypto/tls class shapes)
-go_bins=$(find /usr/local/bin /opt -maxdepth 2 -type f -perm -u+x -exec sh -c 'head -c4 "$1" | grep -q "Go build" 2>/dev/null && echo "$1"' _ {} \; 2>/dev/null | head -10 || true)
+go_bins=$(find /usr/local/bin /opt -maxdepth 2 -type f -perm -u+x -exec sh -c 'head -c 32 "$1" | grep -q "Go build" 2>/dev/null && echo "$1"' _ {} \; 2>/dev/null | head -10 || true)
 if [ -n "$go_bins" ]; then
     note "Go binaries found (crypto/tls verification bugs: CVE-2025-68121 resumption/Config-mutation class):"
     while IFS= read -r b; do note "  $b"; done <<< "$go_bins"
