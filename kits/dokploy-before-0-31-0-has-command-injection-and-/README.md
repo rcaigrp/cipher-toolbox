@@ -34,11 +34,12 @@ Sources: [NVD](https://nvd.nist.gov/vuln/detail/CVE-2026-159640) ·
 - `detection/yara_dokploy_patch_injection.yar` — two YARA rules: (1) stored patch records /
   logs with `filePath` + shell metacharacters or traversal (for DB dumps, backups, request
   captures); (2) source-shape check for Dokploy <= 0.30.x `generateApplyPatchesCommand`
-  without shell quoting. Compile with yara-python; 8/8 positive/negative test cases pass.
+  without shell quoting. Compile with yara-python; 9/9 positive/negative test cases pass.
 - `detection/suricata_dokploy_patch_injection.rules` — five Suricata rules for HTTP(S)
   requests to patch endpoints with malicious `filePath` bodies (traversal, `$(...)`,
-  backticks, `&&`/`||`/`;`/`|`, encoded traversal). Loads in Suricata 7 with 0 failures and
-  was functionally tested on loopback: malicious requests alerted, benign request did not.
+  backticks, `&&`/`||`/`;`/`|`, encoded traversal, shell metacharacters). Loads in Suricata
+  7 with 0 failures (5/5 rules) and was functionally tested on a synthetic pcap with full TCP
+  handshakes: all five malicious requests alerted, the benign request did not.
 
 ### hunt/ — hunt queries
 - `hunt/hunt.md` — seven read-only hunt queries: Splunk SPL (patch API calls with bad

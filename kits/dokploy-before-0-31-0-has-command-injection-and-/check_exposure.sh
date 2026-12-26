@@ -7,6 +7,20 @@
 #             2 = exposed (suspicious patch data or risky exposure), 3 = usage error.
 set -u
 
+case "${1:-}" in
+    -h|--help)
+        cat <<'HELP'
+Read-only CVE-2026-159640 exposure check for THIS machine (Dokploy version, listeners, patch data).
+Usage: ./check_exposure.sh
+Exit codes: 0 = not exposed / no Dokploy found, 1 = exposed (vulnerable version < 0.31.0),
+            2 = exposed (0.31.0, suspicious patch data, or risky exposure), 3 = usage error.
+Makes no changes. Safe to run anywhere.
+HELP
+        exit 0
+        ;;
+esac
+
+
 SAFE_VERSION="0.31.1"          # >= this is considered safe (follow-up advisory)
 FIRST_FIXED="0.31.0"           # first fix, but NOT sufficient alone
 LISTEN_PORTS="3000 6520 80 443"  # Dokploy default panel port is 3000

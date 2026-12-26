@@ -12,6 +12,18 @@
 # Never deletes patches, never upgrades automatically beyond pinning a safe tag.
 set -u
 
+case "${1:-}" in
+    -h|--help)
+        cat <<'HELP'
+CVE-2026-159640 hardening workarounds. DRY-RUN by default: prints every change it would
+make and touches nothing. Apply only with: ./mitigate.sh --apply
+Usage: ./mitigate.sh [--apply]
+HELP
+        exit 0
+        ;;
+esac
+
+
 SAFE_TAG="0.31.1"
 APPLY=0
 [ "${1:-}" = "--apply" ] && APPLY=1
