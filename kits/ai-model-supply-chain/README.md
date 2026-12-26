@@ -41,6 +41,11 @@ metadata only.
   pickle stream with `pickletools.genops` and flags `GLOBAL`/`STACK_GLOBAL`
   opcodes whose module is a known RCE primitive (`os`, `subprocess`,
   `builtins.eval`, …). Malicious sample → `critical / pickle-rce-global`.
+  Note that from pickle protocol 4 onward a global is pushed as
+  `SHORT_BINUNICODE` + `STACK_GLOBAL`, so the module and attribute are *on the
+  value stack* rather than in the opcode argument; the scan tracks recent
+  string pushes to name the reference and catch those too (a plain
+  `collections.OrderedDict` rebuild is *not* flagged).
 - **safetensors**: parses the header JSON; flags `__module__` keys and
   suspicious values (promptware phrases) in metadata.
 - **GGUF**: magic check, missing `general.name` / `general.file_type`,
@@ -48,7 +53,13 @@ metadata only.
 - **Text markers**: regex rules for instruction-override / role-reassignment /
   trigger→response patterns in any text-ish file shipped with the artifact.
 - **Checksum hygiene**: `--sha256` verifies a single artifact against an
-  expected hash out-of-band.
+  expected hash out-of-band. `--manifest` checks *every* file in a scan
+  against a JSON digest manifest — `{"files": {"model.pt": "<sha256>"}}`, or
+  `{"files": {"model.pt": {"algorithm": "md5", "md5": "..."}}}`. A digest that
+  does not match is `critical / manifest-mismatch`; a file missing from the
+  manifest is `medium / manifest-missing-entry`; and an entry verified with
+  md5/sha1 is itself `high / manifest-weak-hash`, since those are not
+  collision-resistant.
 - **Optional LLM second pass** (`--llm`): sends a summary of the *rule
   findings* to an OpenAI-compatible endpoint (`LLM_URL`, default
   `http://127.0.0.1:8080/v1`, model via `LLM_MODEL`) and asks for
@@ -60,10 +71,11 @@ Exit codes: `0` clean, `1` medium findings, `2` high/critical findings.
 ## Run
 
 ```bash
-python3 guard.py <file-or-dir>... [--json] [--llm] [--sha256 HASH] [--no-markers]
+python3 guard.py <file-or-dir>... [--json] [--llm] [--sha256 HASH]
+                                 [--manifest manifest.json] [--no-markers]
 # regenerate the synthetic samples:
 python3 tests/make_samples.py
-# tests (7, all passing on this machine):
+# tests (13, all passing on this machine):
 python3 tests/test_scan.py
 ```
 
