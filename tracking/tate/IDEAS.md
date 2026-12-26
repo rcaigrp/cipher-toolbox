@@ -1026,3 +1026,37 @@ Not a bug I can demonstrate — I have no way to run the workflow here.
   no case in `map_type_name()` → bare EOPNOTSUPP at `upatch_maps.c:1184`).
   No action for us unless it stalls; note it as a good example of the
   issue→PR flow when an issue goes unclaimed (the Dec-06-era pattern).
+
+### AM. `rusting` carry chain — squash-merge breaks ancestry tracking (observation, no draft)
+
+**Added 2026-12-26 evening.** #683 merged into `rusting` at
+16:30:26Z (merge commit `9dc74bdb2`). Verified in the clone: none of
+`519217b31`, `4c0cd7a58`, `2cdc678c3` (the carry targets of #683/#597/
+#557) is an ancestor of `origin/rusting`; the carry commits were
+squashed/rewritten in. Consequence: the carry-ledger workflow can only
+be audited by subject match or tree diff, never by `git log --ancestry`.
+Low effort to raise as a process note if a future carry-PR review comes
+up — a `carried.list` of main hashes (the pattern #676 started) would
+make each round checkable. Status: noted, not drafted.
+
+### AK update. #680 job-host os/io probe — DONE and run
+
+**Added 2026-12-26 evening.** `code/job-host-lua-surface.c` compiles
+clean (`-Wall -Wextra`, system LuaJIT 2.1) and exits 0; output in
+`code/probe-output.txt` shows `os.execute` and `io.popen` reachable by a
+job script under #680's exact library set. Ready to quote in a review
+comment or docs issue about #680 (see the 2026-12-26 NOTES entry). The
+docs gap stands: `job.rst` lists the libraries but never says `os` and
+`io` bring process spawn and file I/O. Status: probe done, comment not
+drafted (would go to #680, which has had no human review; may be better
+aimed as a docs issue if #680 stalls).
+
+### AN. PR #420 (lockdown confidentiality pre-flight) — watch, maybe review
+
+**Added 2026-12-26 evening.** ilai-nox's new PR to main adds a
+kernel-lockdown confidentiality-mode refusal to the init pre-flight
+(`util/kernel_prereq.c`, `util/preflight.c`, 16 files, fetched locally
+as `tate/pr420`). Not read in depth yet. If the pre-flight logic has
+edge cases (lockdown levels 1–3, the securityfs helper refactor in the
+second commit), a careful read could surface something. Status: queued
+for a deep read next check-in; no draft.

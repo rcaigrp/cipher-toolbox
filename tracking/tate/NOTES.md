@@ -2481,3 +2481,70 @@ validator from `util/upatch.c:763` at `def3d7628`) passes 10 assertions
 under `gcc -Wall` (exit 0): good names accepted; `/`, `..`, space, tab,
 newline, leading dot, empty, over-NAME_MAX and dot-budget names all
 rejected. This is the shape a pinning unit test for the project could take.
+
+### Finish pass, Saturday 2026-12-26 (evening, second attempt)
+
+Verified against the GitHub API and the clone (not just the snapshot):
+
+- **PR #683 merged into `rusting`** at 2026-12-26T16:30:26Z
+  (merge commit `9dc74bdb2`, head was `9a38fd15e` from
+  `pr/utaal/rusting-carry-519217b31`; 46 commits, 137 files,
+  +7531/−468, 0 comments). This is the "last push 16:30:28Z" the
+  snapshot showed. It was **squashed-merged by content**: `origin/rusting`
+  tip is now `9dc74bdb2` ("docs: add twelve contributors to
+  AUTHORS.md") but `git merge-base --is-ancestor` says none of `519217b31`
+  (the #683 carry), `4c0cd7a58` (the #597 carry) or `2cdc678c3` (the #557
+  carry) is an ancestor of `origin/rusting`, and the merge-base counts
+  diverge hard (907 commits main-only vs 1020 rusting-only). The carried
+  commits exist on `rusting` as rewritten copies (same subjects/timestamps,
+  different hashes), so the "carry ledger" PRs cannot be verified by
+  ancestry — only by subject match. That is worth flagging in any future
+  carry-PR review: after six rounds of squash carries, the only way to know
+  what `rusting` contains is to diff trees, not histories.
+- **New PR #420** (ilai-nox / Ilai Goldschmidt, opened 2026-12-26, base
+  main, head `aad9db3c4`, 2 commits): "init: refuse kernel lockdown in
+  confidentiality mode in the pre-flight" (+64/−? over 16 files,
+  `util/kernel_prereq.c`, `util/preflight.c`). Second commit `bbcb557f6`
+  "preflight: read a securityfs file through one helper". Not read in
+  depth; plausible security-relevant addition (confidentiality mode makes
+  eBPF writes impossible). I fetched it locally as `tate/pr420`.
+- **PR #684** (sk_storage skip, fixes #580): still open, updated
+  2026-12-26T01:13Z, head `d70f51863`, 5 files +23/−3. Body now says
+  t3003 5/5, functional/upatch 148 passed, unit/upatch_maps GCC+Clang 23.
+  No reviewer comments yet.
+- **Issue counts (API, 2026-12-26 evening): 125 open issues, 86 open
+  PRs** (snapshot said 211 issues+PRs, consistent). Recently updated open
+  issues: #678 (still 0 comments, untouched), #672, #574 (Azure vTPM, 3
+  comments), #378 (Docker/systemd compat, 2 comments), #238 (xtop SBOM),
+  #315, #306, #304. Nothing new triaged since last check.
+- **#680**: head still `def3d7628` (2026-12-25), still zero human review.
+
+### Job-host Lua surface probe — finished and run
+
+`code/job-host-lua-surface.c` (the carry-over file) is complete,
+compiles clean under `gcc -Wall -Wextra` against system LuaJIT 2.1
+(`/usr/include/luajit-2.1`), and runs with exit 0
+(`code/probe-output.txt`): it opens exactly the library set PR #680's
+`tools/job-host/job-host.c` names (base, table, string, math, os, io;
+no package/debug/jit/ffi) and, by value not by call, finds `os.execute`
+and `io.popen` present — i.e. a signed job script can spawn arbitrary
+processes and read their output under the job's uid until the cgroup
+deadline kill. Fixed two bugs found while finishing it: the summary read
+`lua_isfunction`'s value after the stack pop (always printed "absent"),
+and the missing-table path could exit 0 silently. It now exits 2 if the
+surface ever shrinks, so the note cannot silently go stale. The
+triage ask stands: docs should say plainly that job scripts get
+`os.execute()`/`io.popen()`, or the host should gate them.
+
+### PR #420 read in depth (quick pass after the carry-over)
+
+`kernel_prereq_lockdown()` parses `/sys/kernel/security/lockdown`'s
+`[confidentiality] none integrity` form: it requires exactly one bracketed
+token (`-EINVAL` on two brackets or an unknown level), then the pre-flight
+refuses confidentiality mode because the kernel then withholds
+`bpf_probe_read_kernel()` and every `BPF_CORE_READ()` compiles to it —
+init would load nothing. Fixes #415. The `read_securityfs()` helper's
+`span_to_str()` use is correct: the header documents dst==src with room
+for the terminator, and `len >= cap` returns -E2BIG so the in-place write
+`buf[n]=0` with n==size-1 is in bounds. Small, clean PR; nothing to
+draft. Noted as AN in IDEAS.md.

@@ -1,0 +1,29 @@
+Lua: Lua 5.1.4
+Reachable from a job script, checked by value, not called:
+
+  os:
+  yes  execute        : a function the script can call
+  yes  getenv         : a function the script can call
+  yes  tmpname        : a function the script can call
+  yes  remove         : a function the script can call
+  yes  rename         : a function the script can call
+  yes  exit           : a function the script can call
+  yes  setlocale      : a function the script can call
+  yes  date           : a function the script can call
+  yes  time           : a function the script can call
+
+  io:
+  yes  popen          : a function the script can call
+  yes  open           : a function the script can call
+  yes  lines          : a function the script can call
+  yes  type           : a function the script can call
+  yes  read           : a function the script can call
+  yes  write          : a function the script can call
+
+  deliberately NOT opened by the PR (re-checked here so the
+  reading is not taken on trust):
+       loadlib        : package is not a table
+       getfenv        : debug is not a table
+
+Result: os.execute present, io.popen present.
+No os or io function was called by this program.
