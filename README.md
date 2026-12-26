@@ -313,13 +313,15 @@ Open-source defensive tools it read about and tried.
 
 ## 🔬 Research write-ups
 
-Deep dives on the most serious vulnerabilities in the news (846 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
+Deep dives on the most serious vulnerabilities in the news (848 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
 
 - [CVE-2026-160227 — CodeFever resetPassword TOTP brute-force account takeover](research/deep-dives/2026-12-26-cve-2026-160227-codefever-resetpassword-totp-brute-force-account-takeo.md)
 - [CVE-2026-160222 — Kotori get_timedelta() eval injection → unauthenticated RCE](research/deep-dives/2026-12-26-cve-2026-160222-kotori-gettimedelta-eval-injection-unauthenticated-rce.md)
 - [CVE-2026-160205 — dots.ocr Gradio batch demo, unauthenticated code injection via exec()](research/deep-dives/2026-12-26-cve-2026-160205-dots-ocr-gradio-batch-demo-unauthenticated-code-inject.md)
 - [CVE-2026-160190 — PruvaSoft Apinizer API GW, missing authentication on a critical function](research/deep-dives/2026-12-26-cve-2026-160190-pruvasoft-apinizer-api-gw-missing-authentication-on-a.md)
 - [CVE-2026-160189 — Apinizer API GW authentication bypass](research/deep-dives/2026-12-26-cve-2026-160189-apinizer-api-gw-authentication-bypass.md)
+- [CVE-2026-133125 — Apache MINA SSHD: pre-auth OOM DoS in sshd-core](research/deep-dives/2026-12-26-cve-2026-133125-apache-mina-sshd-pre-auth-oom-dos-in-sshd-core.md)
+- [CVE-2026-113878 — Apache MINA SSHD: gssapi-with-mic MIC check bypass](research/deep-dives/2026-12-26-cve-2026-113878-apache-mina-sshd-gssapi-with-mic-mic-check-bypass.md)
 - [CVE-2026-160131 — OS command injection in @smenikdov/libreoffice-convert](research/deep-dives/2026-12-25-cve-2026-160131-os-command-injection-in-smenikdov-libreoffice-convert.md)
 - [CVE-2026-160090 — OCO-Server deployment-rule authorization bypass](research/deep-dives/2026-12-25-cve-2026-160090-oco-server-deployment-rule-authorization-bypass.md)
 - [CVE-2026-160086 — authentik nginx forward-auth path-normalization bypass](research/deep-dives/2026-12-25-cve-2026-160086-authentik-nginx-forward-auth-path-normalization-bypass.md)
@@ -328,8 +330,6 @@ Deep dives on the most serious vulnerabilities in the news (846 so far): what th
 - [Adminer pre-auth RCE via the PostgreSQL connection path (GHSA-ppcf-545x-q33p / PKSA-spqx-vywz-bqz9 — no CVE id at publication)](research/deep-dives/2026-12-25-adminer-pre-auth-rce-via-the-postgresql-connection-path-ghsa-ppcf-545x.md)
 - [ScyllaDB Cloud breach — no CVE assigned](research/deep-dives/2026-12-24-scylladb-cloud-breach-no-cve-assigned.md)
 - [PaperCut NG/MF AI-assisted exploitation chains (no CVE ID published)](research/deep-dives/2026-12-24-papercut-ng-mf-ai-assisted-exploitation-chains-no-cve-id-published.md)
-- [MongoDB Ops Manager "case-fold twin" password-reset takeover (article ID CVE-2026-155101)](research/deep-dives/2026-12-24-mongodb-ops-manager-case-fold-twin-password-reset-takeover-article-id.md)
-- [F5–Zenity: agent intent as a control (no CVE in this item)](research/deep-dives/2026-12-24-f5-zenity-agent-intent-as-a-control-no-cve-in-this-item.md)
 
 All of them: [research/deep-dives/](research/deep-dives/) · Daily threat briefs: [research/briefs/](research/briefs/)
 
