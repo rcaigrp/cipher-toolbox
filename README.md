@@ -153,7 +153,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**ai-model-artifact-guard — triage a downloaded ML model file before you load it**](kits/ai-model-artifact-guard): **TOPIC: malicious model artifact triage**
 - [**ai-model-distillation-guard**](kits/ai-model-distillation-guard): **Threat: model distillation / model-extraction theft through LLM API access.**
 - [**ai-model-ingest-guard — model-artifact ingestion triage**](kits/ai-model-ingest-guard): **TOPIC: model ingestion pipeline probe defense**
-- [**Model Supply-Chain Risk Scanner**](kits/ai-model-supply-chain): Scans JSON manifests describing AI model artifacts for supply-chain risks: unsafe serialization, unsigned/unhashed artifacts, remote code execution, insecure dataset sources, untrusted provenance, backdoor/trigger hints.
+- [**ai-model-supply-chain — static triage scanner for downloaded ML model artifacts**](kits/ai-model-supply-chain): Model hubs (Hugging Face and similar) are a software supply chain: teams
 - [**Assistant output leakage triage**](kits/ai-output-leakage): An assistant can disclose credentials, personal records, confidential documents, or memorized training data through its output.
 - [**AI-assisted phishing triage**](kits/ai-phishing-triage): Threat: AI-written phishing (perfect grammar, personalized lures, scale).
 - [**kits/ai-prompt-extraction-guard — system-prompt (instruction) extraction guard**](kits/ai-prompt-extraction-guard): **System prompt leakage** (OWASP [LLM07:2025](https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/))
