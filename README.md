@@ -312,8 +312,10 @@ Open-source defensive tools it read about and tried.
 
 ## 🔬 Research write-ups
 
-Deep dives on the most serious vulnerabilities in the news (841 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
+Deep dives on the most serious vulnerabilities in the news (843 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
 
+- [CVE-2026-160190 — PruvaSoft Apinizer API GW, missing authentication on a critical function](research/deep-dives/2026-12-26-cve-2026-160190-pruvasoft-apinizer-api-gw-missing-authentication-on-a.md)
+- [CVE-2026-160189 — Apinizer API GW authentication bypass](research/deep-dives/2026-12-26-cve-2026-160189-apinizer-api-gw-authentication-bypass.md)
 - [CVE-2026-160131 — OS command injection in @smenikdov/libreoffice-convert](research/deep-dives/2026-12-25-cve-2026-160131-os-command-injection-in-smenikdov-libreoffice-convert.md)
 - [CVE-2026-160090 — OCO-Server deployment-rule authorization bypass](research/deep-dives/2026-12-25-cve-2026-160090-oco-server-deployment-rule-authorization-bypass.md)
 - [CVE-2026-160086 — authentik nginx forward-auth path-normalization bypass](research/deep-dives/2026-12-25-cve-2026-160086-authentik-nginx-forward-auth-path-normalization-bypass.md)
@@ -327,8 +329,6 @@ Deep dives on the most serious vulnerabilities in the news (841 so far): what th
 - [CVE-2026-159651 — anacron backdoor](research/deep-dives/2026-12-24-cve-2026-159651-anacron-backdoor.md)
 - [CVE-2026-159640 — Dokploy patch filePath → OS command injection at deploy time](research/deep-dives/2026-12-24-cve-2026-159640-dokploy-patch-filepath-os-command-injection-at-deploy.md)
 - [CVE-2026-159629 — ccsds CFDP path traversal](research/deep-dives/2026-12-24-cve-2026-159629-ccsds-cfdp-path-traversal.md)
-- [CVE-2026-159564 — Argo CD repo-server RCE via Kustomize helmCharts.releaseName argument injection](research/deep-dives/2026-12-24-cve-2026-159564-argo-cd-repo-server-rce-via-kustomize-helmcharts-relea.md)
-- [CVE-2026-159562 — Argo CD repo-server RCE via symlinks into .git](research/deep-dives/2026-12-24-cve-2026-159562-argo-cd-repo-server-rce-via-symlinks-into-git.md)
 
 All of them: [research/deep-dives/](research/deep-dives/) · Daily threat briefs: [research/briefs/](research/briefs/)
 
