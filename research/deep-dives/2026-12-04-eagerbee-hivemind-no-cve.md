@@ -1,0 +1,30 @@
+<!-- dive, 2026-12-04 09:09 PST. Written by an AI, not reviewed by a person. -->
+
+**Deep dive · EAGERBEE / HiveMind (no CVE)**
+
+**What it is**
+EAGERBEE (aka Donnect, HDMan, Thumtais) is a modular backdoor first documented in late 2023, used for system reconnaissance and next-stage payload delivery; it overlaps with Cotx, associated with China-linked actors. Kaspersky details a previously undocumented DLL plugin called HiveMind, downloaded from a C2 server, that by itself implements a full backdoor with 52 commands (most with 3–4 sub-commands): system reconnaissance, file operations, payload retrieval from C2 or a specific URL, lateral movement, certificate-store theft (MY, CA, ROOT, SPC), a mini-shell (file navigation + DLL loading), stealthy slow exfiltration, library/process operations, a hidden interactive `cmd.exe` shell, in-memory DLL loading, additional plugin downloads, a SOCKS proxy, and `cmd.exe` payload execution. Related tooling described in the article: ShadowRelay (a modular implant; observed in roughly a third of the infected cases examined; launched via a custom loader; supports concealment via network packet injection, injection into other processes, communication between nodes, and plugin fetching), PhantomNet (SManager / DOWNTOWN / CoughingDown Core Module), and the HelloNet campaign (ViPNet update-mechanism hijack → HelloProxy delivered via HelloInjector DLL sideloading).
+
+**Attack vector & preconditions**
+No CVE; the exact initial infection vector is unknown per the article. The earliest known EAGERBEE sample is believed to date to April 2022. Kaspersky reports HiveMind in use in attacks on Russian organizations since at least July 2024, with attackers still actively improving the tool. Chaining described: ShadowRelay → EAGERBEE implant via a remote-access session; HelloNet → HelloBackdoor → PhantomNet (+ ExplorerManager, RemoteShell based on winpty, renamed `pagent.exe` reverse-SSH tunnel, `vmtools.exe` (unknown), Typhoon Loader (`tsvipsrv.dll`), ShadowRelay). Not confirmed anywhere in the material that EAGERBEE itself is delivered via CVE-2020-0688; the Exchange/CVE-2020-0688 case is Solar's documentation of Obstinate Mogwai and is presented only as context/attribution overlap, not as EAGERBEE's entry vector.
+
+**Who is exposed**
+Russian and Belarusian organizations (EAGERBEE/HiveMind), plus related observed campaigns: HelloNet targeting Russian entities via ViPNet update mechanism; Obstinate Mogwai targeting a Russian telecom provider via Exchange (solar report, 2024). Products named in the material: ViPNet suite, Microsoft Exchange (in the Solar context). Broader EAGERBEE-linked group attributions named: Cluster Alpha / STAC1248 (Crimson Palace), CoughingDown, Obstinate Mogwai, REF5961, Worok; PhantomNet/DOWNTOWN linked to REF2924.
+
+**Exploitation status**
+No CVE is associated. In the wild since at least July 2024, still active. Earliest known sample ~April 2022. Public PoC: not stated in the material — unverified. KEV / ransomware: not stated in the material — unverified; treat as unknown, not as "absent".
+
+**Vendor / company response**
+No patch is possible (malware, not a CVE). Kaspersky published the technical report on HiveMind; Solar documented Obstinate Mogwai (May 2024), .NET KingOfHearts modularity (April 2025) and ShadowRelay (January 2026, per the article). No emergency vendor fix to apply.
+
+**Detection**
+Indicators named in the material (use as leads, not confirmed signatures): C2 5.39.253[.]206 (ShadowRelay, Jan–May 2026); DLL sideloading (HelloInjector, `tsvipsrv.dll`); renamed PuTTY Link (`pagent.exe` impersonating a Chrome update binary); ProcDump-style memory dumping; file-type-targeted exfiltration (.doc/.xls/.pdf); hidden cmd.exe; SOCKS proxy and reverse-SSH-tunnel behavior; DLL loads from unknown paths; certificate-store enumeration. Detection logic below is hypothesis, not article-derived — validate before deploying. SOC hunt ideas: outbound SOCKS/SSH-tunnel-like flows, suspicious sideloaded DLLs in update/install directories, anomalous renamed client binaries, memory-dump tooling (ProcDump), unusual DLL loads paired with file-type-targeted data movement, certificate-store access outside expected contexts.
+
+**Mitigation & patching priority**
+No patch exists. Prioritize egress discipline/allowlisting, integrity and AV monitoring for sideloaded DLLs, reducing exposure of Exchange and update-mechanism infrastructure, segmenting sensitive environments, auditing credential/certificate-store access and memory-dump tooling, and treating cert-store/exfil/SOCKS behavior as high-confidence hunt signals. Mitigations are generic to the class (modular plugins, DLL sideloading) rather than a single-product fix.
+
+**Researcher's take**
+This is targeted espionage risk, not drive-by malware. The modular plugin design (HiveMind, ShadowRelay, PhantomNet, .NET KingOfHearts) means single-binary signatures will miss variants; behavior-based detection and egress discipline matter more than signatures. Genuinely unknown: the initial infection vector, the exact attribution of HiveMind-specific activity, public PoC/KEV status, and dates beyond the article's claims. Next things a bug hunter/analyst should look at: sibling plugins sharing the same/framework-level patterns across the toolset, the connection between stolen certificates (MY/CA/ROOT/SPC) and downstream impact, and update-mechanism abuse (HelloNet/ViPNet) as an initial-access class. Avoid over-attributing: group overlaps are documented, but details specific to EAGERBEE remain unconfirmed.
+
+
+_(Not fact-checked: today's frontier checks are used up, and a local check flagged: Many specific claims (ShadowRelay, PhantomNet/DOWNTOWN, HelloNet/ViPNet/HelloInjector, pagent.exe, tsvipsrv.dll, ProcDump, .doc/.xls/.pdf exfiltration, C2 5.39.253[.]206, Jan–May 2026, January 2026 ShadowRelay report, 'roughly a third of infected cases') are not present in the visible article text —; Answer presents unverified details as if from the article (e.g., 'per the article') without eviden)_

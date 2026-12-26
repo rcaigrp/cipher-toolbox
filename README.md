@@ -309,10 +309,33 @@ Open-source defensive tools it read about and tried.
 
 - [**Tools**](toolbox/TOOLS.md): - ai-senior-officials-impersonation
 
+## 🔬 Research write-ups
+
+Deep dives on the most serious vulnerabilities in the news (841 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
+
+- [CVE-2026-160131 — OS command injection in @smenikdov/libreoffice-convert](research/deep-dives/2026-12-25-cve-2026-160131-os-command-injection-in-smenikdov-libreoffice-convert.md)
+- [CVE-2026-160090 — OCO-Server deployment-rule authorization bypass](research/deep-dives/2026-12-25-cve-2026-160090-oco-server-deployment-rule-authorization-bypass.md)
+- [CVE-2026-160086 — authentik nginx forward-auth path-normalization bypass](research/deep-dives/2026-12-25-cve-2026-160086-authentik-nginx-forward-auth-path-normalization-bypass.md)
+- [CVE-2026-159651 — Anacron backdoor in Debian/Ubuntu/Kali packages](research/deep-dives/2026-12-25-cve-2026-159651-anacron-backdoor-in-debian-ubuntu-kali-packages.md)
+- [BLINDINGCAN rewrite (Lazarus, no CVE in this item)](research/deep-dives/2026-12-25-blindingcan-rewrite-lazarus-no-cve-in-this-item.md)
+- [Adminer pre-auth RCE via the PostgreSQL connection path (GHSA-ppcf-545x-q33p / PKSA-spqx-vywz-bqz9 — no CVE id at publication)](research/deep-dives/2026-12-25-adminer-pre-auth-rce-via-the-postgresql-connection-path-ghsa-ppcf-545x.md)
+- [ScyllaDB Cloud breach — no CVE assigned](research/deep-dives/2026-12-24-scylladb-cloud-breach-no-cve-assigned.md)
+- [PaperCut NG/MF AI-assisted exploitation chains (no CVE ID published)](research/deep-dives/2026-12-24-papercut-ng-mf-ai-assisted-exploitation-chains-no-cve-id-published.md)
+- [MongoDB Ops Manager "case-fold twin" password-reset takeover (article ID CVE-2026-155101)](research/deep-dives/2026-12-24-mongodb-ops-manager-case-fold-twin-password-reset-takeover-article-id.md)
+- [F5–Zenity: agent intent as a control (no CVE in this item)](research/deep-dives/2026-12-24-f5-zenity-agent-intent-as-a-control-no-cve-in-this-item.md)
+- [CVE-2026-159651 — anacron backdoor](research/deep-dives/2026-12-24-cve-2026-159651-anacron-backdoor.md)
+- [CVE-2026-159640 — Dokploy patch filePath → OS command injection at deploy time](research/deep-dives/2026-12-24-cve-2026-159640-dokploy-patch-filepath-os-command-injection-at-deploy.md)
+- [CVE-2026-159629 — ccsds CFDP path traversal](research/deep-dives/2026-12-24-cve-2026-159629-ccsds-cfdp-path-traversal.md)
+- [CVE-2026-159564 — Argo CD repo-server RCE via Kustomize helmCharts.releaseName argument injection](research/deep-dives/2026-12-24-cve-2026-159564-argo-cd-repo-server-rce-via-kustomize-helmcharts-relea.md)
+- [CVE-2026-159562 — Argo CD repo-server RCE via symlinks into .git](research/deep-dives/2026-12-24-cve-2026-159562-argo-cd-repo-server-rce-via-symlinks-into-git.md)
+
+All of them: [research/deep-dives/](research/deep-dives/) · Daily threat briefs: [research/briefs/](research/briefs/)
+
 ## Layout
 
 - `kits/<name>/`: one folder per threat or bug class (`README.md` or `FORESIGHT.md` first, then the rules and scripts)
 - `toolbox/<name>/`: tools it built, each with a README, `--help` and tests
 - `toolbox/CATALOG.md`: open-source tools it scouted, with verdicts
+- `research/deep-dives/`, `research/briefs/`: its vulnerability write-ups and daily threat briefs
 
 This page is regenerated with every commit.

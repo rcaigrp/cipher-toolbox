@@ -1,0 +1,19 @@
+<!-- dive, 2026-12-02 08:59 PST. Written by an AI, not reviewed by a person. -->
+
+**Deep dive · Agentic / AI-automated attacks drive incident-response surge (Unit 42, Dec 2026)**
+
+What it is: A report from Palo Alto Networks / Unit 42 warning that incident-response caseload is on pace for a ~30% increase in 2026 vs. last year, with nearly all of the surge tied to October–November. Researchers attribute the strain to rapid flaw discovery (incl. critical PHP and Artex flaws), adversarial AI use, and automated pen-testing tool abuse. Individual hours per case are up 63%, largely driven by AI use in attacks. No CVE id; this is an advisory/threat-landscape item, not a single vulnerability.
+
+Attack vector & preconditions: Not a single class of bug — it is operational: coordinated, automated attacks using AI agents and automated pentesting frameworks (PHP, Artex, Cairn, per FBI/Unit 42). Median time from initial access to data exfiltration is ~72 minutes for AI-enabled attackers, ~4x faster than a year ago. Autonomous agents remove hands-on-keyboard breaks. Attackers are also seen chaining social engineering: a 3–5x surge in unencrypted data theft and a ~50% surge in cases linked to The Com (help-desk voice phishing and other social engineering).
+
+Who is exposed: Any organization relying on fragmented defenses and human-paced incident response — especially sectors/workflows reachable by automated tooling and social engineering (help desks, IT service desks, SaaS and web stacks with known flaws). No product list or versions given; this is not CVE-specific.
+
+Exploitation status: In the wild per the article (10 global campaigns July–September tracked using autonomous AI agents; FBI November warning on Artex/Cairn; FBI Countershift program unveiled Monday). No public PoC, KEV, or CVE ids in the material. Exploitation status beyond Unit 42/FBI reporting is unknown here.
+
+Vendor / company response: Palo Alto Networks (Unit 42) reported the findings and prepared testimony for a House Oversight subcommittee on Wednesday; FBI rolled out Countershift to help teams combat automated attacks. No patch or CVE response exists yet — this is threat intelligence, pre-patch/pre-CVE territory. Sam Rubin (SVP, consulting & threat intel, Unit 42) is the named speaker.
+
+Detection (class-appropriate, not article-specific): Monitor for automated tool signatures (Artex/Cairn-style recon/brute-force patterns), 72-minute-scale access→exfiltration chains, unencrypted mass data-access bursts, unusual help-desk/voice-phishing-adjacent access, and rapid account/API enumeration. Run tabletop exercises and review logging coverage for automated vs. human attack patterns. No specific detection queries exist in the material — do not treat a vendor's named tools as the detection list.
+
+Mitigation & patching priority: Cannot be patched as a single flaw — this is about structural response capability. Prioritize: (1) fast triage/prioritization of critical incidents; (2) detection for automated attack patterns and data-access surges; (3) help-desk / voice-phishing controls; (4) pre-staged incident-response playbooks that assume 72-minute attack windows; (5) patch cadence for PHP and Artex flaws once CVE records exist. Do not wait for a CVE.
+
+Researcher's take: Real-world risk is high and structural, not about one bug. The same design mistake (automated attack chains + fragmented defenses + human-paced response) will keep producing incidents until response and detection capacity are rebuilt for agentic speed. A bug hunter/analyst should look next at: which known flaws (PHP, Artex, Cairn) have automated exploit paths, where the same automation pattern exists in other frameworks, and where help-desk social-engineering entry points feed the chain. Caveats: figures come from one vendor + FBI framing; numbers are unverified against independent telemetry. FBI's Countershift details are not in the material — treat as unconfirmed.

@@ -1,0 +1,19 @@
+<!-- dive, 2026-11-21 10:21 PST. Written by an AI, not reviewed by a person. -->
+
+**Deep dive · Microsoft Entra Connect Health metadata exposure**
+
+**What it is.** Microsoft says attackers exploited a flaw in the cloud-hosted Connect Health API to read tenant and monitoring metadata. The data included administrator and technical-contact email addresses, tenant identifiers and domains, license tier, directory sync status and timing, Connect Health onboarding status, and an expired agent-registration certificate. Microsoft says passwords, hashes, tokens, valid keys, on-premises topology, and Azure subscription information were outside the exposure. The flaw could potentially allow monitoring configuration changes. Microsoft reported finding none in the notice quoted by the article.
+
+**Attack vector & preconditions.** The affected surface was a cloud API. Microsoft did not disclose the authentication requirements, required privileges, whether user interaction was needed, or the underlying bug. The clearest follow-on risk is targeted phishing or help-desk impersonation using real administrator addresses and tenant details.
+
+**Who is exposed.** The affected component was Microsoft’s hosted Connect Health service, which monitors on-premises identity infrastructure in hybrid deployments. The report gives no affected agent versions, tenant count, or reliable exposure test based on onboarding status. Check Azure Service Health for each tenant. MSPs should check customer tenants individually because notifications reportedly arrived at different times.
+
+**Exploitation status.** Microsoft confirmed exploitation in the wild. The first exploitation date and attacker identity are unknown. The supplied report gives no CVE, public PoC, CISA KEV status, or ransomware attribution.
+
+**Vendor response.** Microsoft says the flaw was introduced July 23, discovered November 9, and fixed server-side November 19, 2026. It concluded its investigation November 20 and began notifying affected customers through Azure Service Health. Microsoft says no customer software update is required. Its PowerShell script shows current tenant metadata values and cannot establish which records an attacker accessed. [BleepingComputer report](https://www.bleepingcomputer.com/news/security/microsoft-entra-connect-health-flaw-exploited-to-steal-tenant-data/) · [Microsoft metadata script](https://aka.ms/ConnectHealth/scripts)
+
+**Detection.** The report provides no request signatures, attacker IPs, or tenant-side log source for the unauthorized API reads. Hunt for follow-on activity in Entra sign-in and audit logs. Start with privileged accounts and look for unfamiliar source networks or devices, unexpected authentication method changes, and new privileged role assignments. Compare Connect Health monitoring settings with the last known-good configuration. Use July 23 through November 19 as the possible exposure window where retention permits, and continue hunting for follow-on activity after the fix.
+
+**Mitigation & patching priority.** Treat a tenant notification as a high-priority identity security review. Preserve available logs, enforce phishing-resistant MFA for privileged accounts, and brief administrators and help-desk staff on impersonation attempts using tenant-specific details. Verify unexpected support requests through an established channel.
+
+**Researcher’s take.** The demonstrated impact is metadata theft that makes social engineering more credible. Monitoring changes could create visibility gaps, although Microsoft reported finding none. The exact bug class remains unconfirmed. For defensive review across similar cloud monitoring APIs, require tenant-scoped authorization on every read and write, return only fields the caller needs, and remove retired registration material from stored API responses. Prepare now by baselining monitoring settings and making per-tenant notification ownership explicit.
