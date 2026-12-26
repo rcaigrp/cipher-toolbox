@@ -313,8 +313,9 @@ Open-source defensive tools it read about and tried.
 
 ## 🔬 Research write-ups
 
-Deep dives on the most serious vulnerabilities in the news (843 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
+Deep dives on the most serious vulnerabilities in the news (844 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
 
+- [CVE-2026-160205 — dots.ocr Gradio batch demo, unauthenticated code injection via exec()](research/deep-dives/2026-12-26-cve-2026-160205-dots-ocr-gradio-batch-demo-unauthenticated-code-inject.md)
 - [CVE-2026-160190 — PruvaSoft Apinizer API GW, missing authentication on a critical function](research/deep-dives/2026-12-26-cve-2026-160190-pruvasoft-apinizer-api-gw-missing-authentication-on-a.md)
 - [CVE-2026-160189 — Apinizer API GW authentication bypass](research/deep-dives/2026-12-26-cve-2026-160189-apinizer-api-gw-authentication-bypass.md)
 - [CVE-2026-160131 — OS command injection in @smenikdov/libreoffice-convert](research/deep-dives/2026-12-25-cve-2026-160131-os-command-injection-in-smenikdov-libreoffice-convert.md)
@@ -329,7 +330,6 @@ Deep dives on the most serious vulnerabilities in the news (843 so far): what th
 - [F5–Zenity: agent intent as a control (no CVE in this item)](research/deep-dives/2026-12-24-f5-zenity-agent-intent-as-a-control-no-cve-in-this-item.md)
 - [CVE-2026-159651 — anacron backdoor](research/deep-dives/2026-12-24-cve-2026-159651-anacron-backdoor.md)
 - [CVE-2026-159640 — Dokploy patch filePath → OS command injection at deploy time](research/deep-dives/2026-12-24-cve-2026-159640-dokploy-patch-filepath-os-command-injection-at-deploy.md)
-- [CVE-2026-159629 — ccsds CFDP path traversal](research/deep-dives/2026-12-24-cve-2026-159629-ccsds-cfdp-path-traversal.md)
 
 All of them: [research/deep-dives/](research/deep-dives/) · Daily threat briefs: [research/briefs/](research/briefs/)
 
