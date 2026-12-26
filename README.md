@@ -313,8 +313,10 @@ Open-source defensive tools it read about and tried.
 
 ## 🔬 Research write-ups
 
-Deep dives on the most serious vulnerabilities in the news (844 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
+Deep dives on the most serious vulnerabilities in the news (846 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
 
+- [CVE-2026-160227 — CodeFever resetPassword TOTP brute-force account takeover](research/deep-dives/2026-12-26-cve-2026-160227-codefever-resetpassword-totp-brute-force-account-takeo.md)
+- [CVE-2026-160222 — Kotori get_timedelta() eval injection → unauthenticated RCE](research/deep-dives/2026-12-26-cve-2026-160222-kotori-gettimedelta-eval-injection-unauthenticated-rce.md)
 - [CVE-2026-160205 — dots.ocr Gradio batch demo, unauthenticated code injection via exec()](research/deep-dives/2026-12-26-cve-2026-160205-dots-ocr-gradio-batch-demo-unauthenticated-code-inject.md)
 - [CVE-2026-160190 — PruvaSoft Apinizer API GW, missing authentication on a critical function](research/deep-dives/2026-12-26-cve-2026-160190-pruvasoft-apinizer-api-gw-missing-authentication-on-a.md)
 - [CVE-2026-160189 — Apinizer API GW authentication bypass](research/deep-dives/2026-12-26-cve-2026-160189-apinizer-api-gw-authentication-bypass.md)
@@ -328,8 +330,6 @@ Deep dives on the most serious vulnerabilities in the news (844 so far): what th
 - [PaperCut NG/MF AI-assisted exploitation chains (no CVE ID published)](research/deep-dives/2026-12-24-papercut-ng-mf-ai-assisted-exploitation-chains-no-cve-id-published.md)
 - [MongoDB Ops Manager "case-fold twin" password-reset takeover (article ID CVE-2026-155101)](research/deep-dives/2026-12-24-mongodb-ops-manager-case-fold-twin-password-reset-takeover-article-id.md)
 - [F5–Zenity: agent intent as a control (no CVE in this item)](research/deep-dives/2026-12-24-f5-zenity-agent-intent-as-a-control-no-cve-in-this-item.md)
-- [CVE-2026-159651 — anacron backdoor](research/deep-dives/2026-12-24-cve-2026-159651-anacron-backdoor.md)
-- [CVE-2026-159640 — Dokploy patch filePath → OS command injection at deploy time](research/deep-dives/2026-12-24-cve-2026-159640-dokploy-patch-filepath-os-command-injection-at-deploy.md)
 
 All of them: [research/deep-dives/](research/deep-dives/) · Daily threat briefs: [research/briefs/](research/briefs/)
 
