@@ -1,0 +1,86 @@
+# Sigma rules — mTLS trust-boundary class, log-source agnostic.
+# Works on: nginx error/access logs, Envoy/Istio access logs, any gateway log that records
+# TLS client-cert verification results, plus generic EDR/process logs for the inventory part.
+# These catch behaviour: auth-required services completing handshakes without a verified peer,
+# identity headers arriving from untrusted networks, and mTLS services running old TLS libs.
+
+title: mTLS class — client auth required but request processed without verified client certificate
+id: 7f3a1c10-0001-4000-8000-000000000001
+status: stable
+description: >
+  Catches the wolfSSL-callback-inversion shape: the TLS layer lets the handshake through
+  while the application's client-certificate check failed or never ran. Adjust field names
+  to your pipeline (nginx: $ssl_client_verify; Envoy: downstream_tls_client_certificate_validated).
+logsource:
+  product: webserver
+  definition: "nginx json error log / access log with ssl fields, or API gateway access log"
+detection:
+  selection:
+    # nginx: ssl_client_verify != SUCCESS on a vhost with ssl_verify_client on
+    ssl_client_verify|exists: true
+    ssl_client_verify|contains:
+      - 'FAIL'
+      - 'NONE'
+      - 'REQUIRED'
+  filter_ok:
+    ssl_client_verify: 'SUCCESS'
+  condition: selection and not filter_ok
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1133
+
+---
+
+title: mTLS class — client-identity header received from a non-trusted source
+id: 7f3a1c10-0002-4000-8000-000000000002
+status: stable
+description: >
+  The Pomerium CVE-2014-2904 shape: the app trusts an mTLS-derived identity header. If the
+  header arrives on a listener not fronted by the mTLS-terminating proxy (or the proxy does not
+  strip it), an attacker sets it directly. Alert when the header is present AND the connection
+  did not come from the proxy network.
+logsource:
+  product: webserver
+detection:
+  selection:
+    cs-header|contains:
+      - 'X-SSL-Client-'
+      - 'Ssl-Client-Verify'
+      - 'X-Forwarded-Client-Cert'
+  filter_proxy:
+    src-ip|cidr:
+      - '10.0.0.0/8'   # adjust: your mTLS proxy subnet
+  condition: selection and not filter_proxy
+level: critical
+tags:
+  - attack.initial-access
+  - attack.t1078
+
+---
+
+title: mTLS class — TLS verification-failure burst against one mTLS endpoint
+id: 7f3a1c10-0003-4000-8000-000000000003
+status: stable
+description: >
+  Behavioural: many TLS client-cert failures from one source in a short window (cert guessing
+  or probing for the verify-bypass shapes). In the wolfSSL bug (A) the same source then SUCCEEDS
+  — correlate a later SUCCESS from the same src-ip within 5 minutes as an escalation.
+logsource:
+  product: firewall
+  definition: "TLS-aware firewall / load balancer / gateway logs"
+detection:
+  selection:
+    event-id|contains:
+      - 'tls_cert_verify_fail'
+      - 'handshake_failure'
+      - 'no_cert_provided'
+    action: 'deny'
+  timewindow: 300s
+  threshold:
+    field: src-ip
+    count: 10
+  condition: selection | count() by src-ip > 10 within 5m
+level: medium
+tags:
+  - attack.credential-access

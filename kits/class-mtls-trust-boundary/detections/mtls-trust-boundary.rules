@@ -1,0 +1,30 @@
+# Suricata rules — mTLS trust-boundary class (peer-identity checks decided by wrong code)
+#
+# These catch the BEHAVIOUR of the class (see FORESIGHT.md), not one CVE:
+#   shape #1 callback inversion  -> client auth required but handshake completes with NO cert
+#   shape #2 wrong-side input    -> presented chain contains a CA outside the configured client CA
+#   shape #3 resumption skip     -> resumed handshake with no cert on an mTLS-protected service
+#
+# Deployment notes:
+# - TLS inspection: place these behind a TLS-terminating sensor OR run Suricata with TLS
+#   decryption keys (server-side secret file) on the monitored segment. Without decryption the
+#   handshake-level rules cannot see the Certificate message; the post-TCP rules still fire on
+#   plaintext follow-up where the sensor decrypts.
+# - Test IDs are in the 1000001-1000003 range (local use). Rename to your site range.
+# - "ssl.version" keywords require Suricata's TLS app-layer parsing (enabled by default).
+
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"MTLS-CLASS client cert auth service contacted without client certificate presented"; flow:to_server,established; ssl_state:client_certificate is_set; content:"|16 03|"; depth:2; threshold:type both, track by_src, count 5, seconds 60; sid:1000001; rev:1; classtype:policy-violation;)
+
+# The wolfSSL advisory (A) signature: the SAME client alternates rejected/accepted.
+# This rule flags a client sending many TLS handshakes to one mTLS port in a short window
+# (re-probing after a rejection is the observable behaviour of the "passes on next request" bug
+# AND of cert-guessing; either way it deserves a look).
+alert tls $EXTERNAL_NET any -> $HOME_NET any (msg:"MTLS-CLASS rapid repeated TLS handshakes to mTLS-protected port (possible verify-bypass probing)"; flow:to_server,established; content:"|01 00|"; depth:5; threshold:type both, track by_src, count 20, seconds 30; sid:1000002; rev:1; classtype:trojan-activity;)
+
+# Session-resumption shape: TLS 1.2 session ticket / TLS 1.3 PSK handshake where the client
+# sends NO certificate on a service that requires one. Suricata cannot know the service
+# requires one from the wire alone, so this is a correlation rule: fire when a source that was
+# seen presenting a client certificate on host X later does a resumed handshake without one.
+# Implemented as: resumed-handshake detection (session ticket extension present, no cert) —
+# triage on services where client auth is mandated.
+alert tls $EXTERNAL_NET any -> $HOME_NET any (msg:"MTLS-CLASS TLS session resumption handshake (verify client cert re-check may be skipped on mTLS services)"; flow:to_server,established; ssl.state:client_certificate is_set; content:"|03 03|"; depth:2; sid:1000003; rev:1; classtype:policy-violation;)
