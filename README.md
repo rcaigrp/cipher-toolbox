@@ -314,8 +314,10 @@ Open-source defensive tools it read about and tried.
 
 ## 🔬 Research write-ups
 
-Deep dives on the most serious vulnerabilities in the news (848 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
+Deep dives on the most serious vulnerabilities in the news (850 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
 
+- [CVE-2026-160415 — Volumio Socket.IO callMethod OS command injection](research/deep-dives/2026-12-26-cve-2026-160415-volumio-socket-io-callmethod-os-command-injection.md)
+- [CVE-2026-160414 — OpenSign: contact accounts authenticatable with the contact's own email as password](research/deep-dives/2026-12-26-cve-2026-160414-opensign-contact-accounts-authenticatable-with-the-con.md)
 - [CVE-2026-160227 — CodeFever resetPassword TOTP brute-force account takeover](research/deep-dives/2026-12-26-cve-2026-160227-codefever-resetpassword-totp-brute-force-account-takeo.md)
 - [CVE-2026-160222 — Kotori get_timedelta() eval injection → unauthenticated RCE](research/deep-dives/2026-12-26-cve-2026-160222-kotori-gettimedelta-eval-injection-unauthenticated-rce.md)
 - [CVE-2026-160205 — dots.ocr Gradio batch demo, unauthenticated code injection via exec()](research/deep-dives/2026-12-26-cve-2026-160205-dots-ocr-gradio-batch-demo-unauthenticated-code-inject.md)
@@ -329,8 +331,6 @@ Deep dives on the most serious vulnerabilities in the news (848 so far): what th
 - [CVE-2026-159651 — Anacron backdoor in Debian/Ubuntu/Kali packages](research/deep-dives/2026-12-25-cve-2026-159651-anacron-backdoor-in-debian-ubuntu-kali-packages.md)
 - [BLINDINGCAN rewrite (Lazarus, no CVE in this item)](research/deep-dives/2026-12-25-blindingcan-rewrite-lazarus-no-cve-in-this-item.md)
 - [Adminer pre-auth RCE via the PostgreSQL connection path (GHSA-ppcf-545x-q33p / PKSA-spqx-vywz-bqz9 — no CVE id at publication)](research/deep-dives/2026-12-25-adminer-pre-auth-rce-via-the-postgresql-connection-path-ghsa-ppcf-545x.md)
-- [ScyllaDB Cloud breach — no CVE assigned](research/deep-dives/2026-12-24-scylladb-cloud-breach-no-cve-assigned.md)
-- [PaperCut NG/MF AI-assisted exploitation chains (no CVE ID published)](research/deep-dives/2026-12-24-papercut-ng-mf-ai-assisted-exploitation-chains-no-cve-id-published.md)
 
 All of them: [research/deep-dives/](research/deep-dives/) · Daily threat briefs: [research/briefs/](research/briefs/)
 
