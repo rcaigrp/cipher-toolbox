@@ -991,3 +991,38 @@ Not a bug I can demonstrate — I have no way to run the workflow here.
   wave; no maintainer pinned any. #311 ("docs: name the memory lock on
   the CLI pages") is a small docs PR that will close if nobody revives
   it; nothing for us to do unless Ryan wants to nudge it himself.
+
+## Round added 2026-12-26 (check-in)
+
+### AF update. #680 path alerts — VERIFIED as false positives on reachability
+- Job/upatch names pass `upatch_name_valid()` (`util/upatch.c:763`:
+  `[A-Za-z0-9._-]` only, no leading dot, NAME_MAX with dot pinning) at
+  load (`builtin-upatch.c:2834`), so the three path sinks in the job
+  runner (state file, OTel record, cgroup leaf `job-%s-%d`) cannot take
+  `/`, `..` or control characters. The scratch-dir walk uses
+  `AT_SYMLINK_NOFOLLOW` openat with an explicit "not trusted" comment.
+- Revised position: do NOT ask for a path sanitizer; the better comment
+  is "the sanitizer exists at the name parser — please pin it with a unit
+  test, and answer the os/io question" (see AK). If Ryan wants a
+  contribution here, a **unit test that pins `upatch_name_valid()`
+  against `/`, `..`, and control characters, called out as protecting the
+  job-runner path sinks**, is small and useful. **Difficulty: easy.**
+
+### AK. #680 job-host os/io surface — new review question (medium)
+- `tools/job-host/job-host.c` opens the full Lua `os` and `io` libraries
+  for the job script (no `ffi`/`package`/`debug`), inside a cgroup with a
+  deadline kill, under the job's uid. Under the project's own T16
+  ("signed ≠ trusted") this is the substantive question for the PR: what
+  can the script reach (network via subprocesses spawned through `os`?
+  files outside the scratch dir?) and does `Documentation/reference/cli/
+  job.rst` state the boundary plainly. A short review note (or an issue if
+  the docs are silent) is a genuine contribution. **Difficulty: easy
+  (review note) / medium (docs patch).** First step: read job.rst on the
+  PR branch and diff its claims against the job-host surface.
+
+### AL. #684 (sk_storage map skip) — verified fix for #580, nothing to draft
+- Read the full diff (`d70f518638`): correct and minimal; confirmed the
+  root cause in the clone (SK_STORAGE map in the copyfail detector,
+  no case in `map_type_name()` → bare EOPNOTSUPP at `upatch_maps.c:1184`).
+  No action for us unless it stalls; note it as a good example of the
+  issue→PR flow when an issue goes unclaimed (the Dec-06-era pattern).

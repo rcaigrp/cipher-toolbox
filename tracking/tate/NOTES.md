@@ -2378,3 +2378,106 @@ by hand.
    `.md` next to the patch says; the passing run is the one on the PR head.
 
 The `src/` clone is left on `main` at `ba83ec721` with no local modifications.
+
+---
+
+## Check-in: Saturday 2026-12-26
+
+(Carry-over session: the 2026-12-25 entry above was left unfinished; this
+completes the check.)
+
+### What is new since the 2026-12-25 check-in
+
+- **main is quiet** — tip is still `0cb42984a` ("jar: refuse a manifest
+  attribute not set off by one space", 2026-12-23 20:48 UTC). The last push
+  the GitHub snapshot showed (2026-12-25T19:12Z) was PR activity, not main.
+- **New PR #684** (opened 2026-12-26T01:12Z, Dennis Lanov,
+  `fix/skip-sk-storage-map-read-580`, 1 commit, 5 files, +23/−3,
+  non-draft, 0 comments): fixes issue #580 ("upatch map: …/spliced read
+  returns EOPNOTSUPP" on every `shirudo-map-export` run). It names the
+  `BPF_MAP_TYPE_SK_STORAGE` map type "sk_storage" in `util/upatch_map_types.h`
+  and adds it to the skip-with-reason list, next to the task-storage case,
+  plus a Makefile dependency so the t3003 helper rebuilds when the header
+  changes, and a test-coverage.rst line. I read the whole diff
+  (`d70f518638`): small, correct, consistent with how task-storage maps are
+  handled. Author reports t3003 5/5, functional/upatch 148 passed, and could
+  not run the target VM (no KVM on his WSL). **Verified the root cause in
+  the clone:** the copyfail-detector's `spliced` map is
+  `BPF_MAP_TYPE_SK_STORAGE`
+  (`upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/
+  observability/cve-2026-31431-copyfail-detector.bpf.c:30`), and on main
+  `map_type_name()` has no SK_STORAGE case, so `upatch_maps.c:1184` falls
+  through to the bare `-EOPNOTSUPP` with no reason. #684 is the fix shape
+  the issue asked for.
+- **New PR #683** (opened 2026-12-25T19:13Z, Utaal, base `rusting`, 46
+  commits, 137 files, +7531/−468): carries main through `519217b31` onto
+  the `rusting` branch — the next round after #597 stopped; mostly Rust
+  ports of main's tree-subscription work. Branch tip `9a38fd15e` adds
+  twelve AUTHORS.md names and a `<gelf.h>` include fix for the proofs
+  harnesses. Same ledger pattern as the Dec-23 note (a `carried.list`
+  companion PR was described in the 2026-12-25 entry). Not reviewed in
+  depth; too large for a quick pass.
+- **#680 (job upatch type)**: last force-push 2026-12-25T06:58Z; the head
+  `def3d7628` is unchanged since, and the PR is still **2 commits with
+  zero human review** (the only review is the CodeQL bot, `mergeable_state:
+  unstable`, 11 review comments all on the bot thread). Still no response
+  to the 9 high CodeQL alerts.
+- **#678 (eventlog 8 MiB "tampered")**: still open, still 0 comments, no
+  triage. The design note (`drafts/2026-12-24-issue-678-design-note.md`)
+  and branch `tate/docs-eventlog-size-limits` remain the ready starting
+  point.
+- Branch `origin/pr684` was deleted on the remote after the PR branch was
+  pushed under the new name (fetch showed the delete).
+
+### #680 path-sink triage — verification done (closes the "unsure" from last time)
+
+I checked the CodeQL "uncontrolled data used in path expression" alerts at
+`builtin-job.c:538`/`:563` and the `state_path()` site on head `def3d7628`
+(branch checked out locally as `tate/pr680-path-verify`):
+
+- **Job/upatch names are validated at load.** `upatch_name_valid()`
+  (`util/upatch.c:763`) accepts only `[A-Za-z0-9._-]`, rejects a leading
+  `.`, and caps at NAME_MAX with a dot-pinning budget; load paths call it
+  (`builtin-upatch.c:2834`, `:758`). A job name therefore cannot contain
+  `/`, `..`, control characters or spaces, so the three path sinks
+  (`state_path()` at `builtin-job.c:86` → `VAR_LIB "/jobs/<name>.state"`;
+  the OTel record path; the cgroup leaf `"%s/job-%s-%d"` at
+  `util/job_run.c:152`) cannot be steered by the name. The two builtin-job
+  alerts are **false positives on reachability** — the sanitizer is at the
+  name parser, not at the sink.
+- **The scratch directory walk is defense-in-depth done right.**
+  `util/job_run.c:228-232`: entries are removed with `openat` +
+  `AT_SYMLINK_NOFOLLOW` and no filesystem crossing, with the comment "the
+  job's UID made the names, so none of them is trusted."
+- **The real exposure is not the paths**: `tools/job-host/job-host.c`
+  gives the job script full Lua `os` and `io` libraries ("the state has
+  the base, table, string, math, os and io libraries and none of package,
+  debug, jit or ffi"), inside a cgroup with a `cgroup.kill` deadline. The
+  script can do arbitrary filesystem and process work under the job's uid
+  until the deadline. That may be intended (it is an operator-scripting
+  feature, and "signed ≠ trusted" is the project's own T16 stance), but
+  it is the thing a reviewer should ask about: what the os/io surface
+  implies for the cgroup escape surface, and whether the docs
+  (`Documentation/reference/cli/job.rst`) say plainly what a job script
+  can do. This refines the ask in
+  `drafts/2026-12-25-pr680-codeql-annotations.md`: the right comment is
+  "the sanitizer exists at the name parser; please add a unit test that
+  pins it, and answer the os/io question", not "add a path sanitizer".
+
+No new patches this session. Branch `tate/pr680-path-verify` is a checkout
+of `def3d7628` used for reading only; leftover edits from the interrupted
+session are in `git stash@{0}` ("tate: leftover review edits 2026-12-26").
+
+### Watching next
+
+- #680: whether tgraf answers the CodeQL alerts or a human reviews; the
+  os/io sandbox question.
+- #684 review/merge; whether the t3003 VM part gets run by a maintainer.
+- #678 triage (still untouched).
+- #683/#597-round rusting carry progress (large; only tracked at summary level).
+
+Addendum: `code/test-upatch-name-valid.c` (standalone copy of the
+validator from `util/upatch.c:763` at `def3d7628`) passes 10 assertions
+under `gcc -Wall` (exit 0): good names accepted; `/`, `..`, space, tab,
+newline, leading dot, empty, over-NAME_MAX and dot-budget names all
+rejected. This is the shape a pinning unit test for the project could take.
