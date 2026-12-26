@@ -1,0 +1,4 @@
+# SBOM for an internet-facing PaperCut host still on a pre-fix version
+# (fake inventory file written for testing; not a real host)
+papercut-ng-mf=25.0.10
+nginx=1.27.2

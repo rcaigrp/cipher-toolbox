@@ -1,0 +1,4 @@
+# Benign SBOM (plain package list) for a host that does NOT run the product
+nginx=1.27.2
+openssl=3.4.1
+python=3.12.8

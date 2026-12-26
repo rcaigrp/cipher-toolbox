@@ -1,0 +1,2 @@
+# SBOM for a host on the fixed release (should rank low)
+papercut-ng-mf=26.0.8

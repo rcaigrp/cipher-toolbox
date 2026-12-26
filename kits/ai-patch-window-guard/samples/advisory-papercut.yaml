@@ -1,0 +1,15 @@
+# PaperCut NG/MF patch-window advisory digest
+# Grounded in: PaperCut advisory Dec 24 2026 (BleepingComputer), fixes
+# 26.0.8 / 25.0.15 released Dec 28 23:00 UTC, flaws "already being
+# exploited"; GreyNoise "Agents Gone Wild" (Sep 2026) documented an
+# AI-orchestrated campaign against PaperCut NG/MF incl. CVE-2026-142748.
+product: PaperCut NG/MF
+fixed_in: "26.0.8, 25.0.15"
+released: "2026-12-28T23:00:00Z"
+exploited: true
+source: "https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks/"
+cves:
+  - id: CVE-2026-142748
+    status: patched
+    pkg: papercut-ng-mf
+    notes: tracked by GreyNoise activity tracker per the GreyNoise blog

@@ -157,6 +157,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**ai-model-ingest-guard — model-artifact ingestion triage**](kits/ai-model-ingest-guard): **TOPIC: model ingestion pipeline probe defense**
 - [**ai-model-supply-chain — static triage scanner for downloaded ML model artifacts**](kits/ai-model-supply-chain): Model hubs (Hugging Face and similar) are a software supply chain: teams
 - [**Assistant output leakage triage**](kits/ai-output-leakage): An assistant can disclose credentials, personal records, confidential documents, or memorized training data through its output.
+- [**ai-patch-window-guard — AI-assisted patch-window exposure triage**](kits/ai-patch-window-guard): Vendors increasingly ship security fixes on a **schedule**, and attackers
 - [**AI-assisted phishing triage**](kits/ai-phishing-triage): Threat: AI-written phishing (perfect grammar, personalized lures, scale).
 - [**kits/ai-prompt-extraction-guard — system-prompt (instruction) extraction guard**](kits/ai-prompt-extraction-guard): **System prompt leakage** (OWASP [LLM07:2025](https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/))
 - [**AI Prompt Injection Detection Kit**](kits/ai-prompt-injection): **Prompt injection** occurs when user inputs are crafted to manipulate an LLM's behavior, potentially bypassing safety constraints or causing unintended actions.
@@ -169,6 +170,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**ai-tool-output-hijacking — defense kit**](kits/ai-tool-output-hijacking): Threat: malicious data returned by a tool/MCP server (or poisoned tool
 - [**ai-training-telemetry-guard**](kits/ai-training-telemetry-guard): Pre-training / pre-upload scanner for on-device AI telemetry: it finds secrets and
 - [**AI Video-Deepfake Call / Payment-Request Triage**](kits/ai-video-deepfake-call-triage): **Threat.** AI-generated avatars and voices now power deepfake video-call impersonations of executives used to move money or data.
+- [**ai-voice-clone-fraud**](kits/ai-voice-clone-fraud)
 - [**AI Voice Cloning Fraud Detection Kit**](kits/ai-voice-cloning): **AI voice cloning fraud** is a growing concern where criminals use generative AI to create synthetic audio that mimics real people's voices.
 - [**AI Voice Cloning Triage**](kits/ai-voice-cloning-triage): **AI voice cloning scams** are a growing concern where cybercriminals use artificial intelligence to replicate the voices of trusted individuals (family members, colleagues, or public figures) to deceive victims into…
 - [**Voice / Deepfake Fraud Triage Kit**](kits/ai-voice-deepfake-fraud): Threat: AI voice cloning / deepfake video and email used to impersonate executives, family, or vendors
