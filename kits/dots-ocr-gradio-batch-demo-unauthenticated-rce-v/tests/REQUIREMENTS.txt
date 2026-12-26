@@ -1,0 +1,15 @@
+# Test environment for this kit (uv venv, `.venv/`) — defensive tooling only.
+#
+# Recreate it after a cleanup with:
+#
+#   uv venv .venv
+#   uv pip install yara-python pyyaml "sigma.cli[splunk]"
+#
+#   .venv/bin/python tests/test_kit.py      # 14 checks
+#   bash tests/test_rules.sh                # suricata -T on the .rules file
+#
+# yara-python  -> compiles detection/yara/dots_ocr_gradio_batch.yar and checks it
+#                 against samples/ (never executes the sample).
+# pyyaml       -> parses the Sigma YAML.
+# sigma.cli    -> pySigma backend: proves the rules parse and convert to Splunk SPL.
+# suricata     -> system package (/usr/bin/suricata), not in the venv.

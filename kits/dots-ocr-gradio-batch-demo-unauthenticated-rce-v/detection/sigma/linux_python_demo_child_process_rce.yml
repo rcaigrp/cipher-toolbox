@@ -1,0 +1,94 @@
+# Sigma rule — suspicious child processes spawned by a Gradio / Python demo host
+#
+# CVE-2026-160205 (dots.ocr demo/demo_gradio_batch.py). The demo hands a
+# remote user's Python source to exec(); the restricted-builtins sandbox is
+# escapable, so the realistic outcome is arbitrary command execution *as the
+# user running the demo*. Detection here is behavioural, not signature-based:
+# a GUI/OCR demo process has no reason to spawn shells, downloaders, or read
+# credential stores.
+#
+# There is no vendor IOC for this CVE. This rule is home-grown and needs
+# process-creation telemetry (Sysmon Event ID 1, Linux auditd EXECVE,
+# osquery, or EDR process tree data).
+#
+# Tested with sigma-cli (pySigma) against the bundled samples — see tests/.
+# Tune the `ParentImage` list to the accounts that actually run demos before
+# shipping it to production.
+title: Suspicious Child Process Spawned By Python Or Gradio Demo Host
+id: 8f2a1c4e-5b17-4d6a-9c3e-2d7f0a1b6c55
+status: experimental
+description: >
+  Detects a shell, downloader or credential-access tool being spawned by a
+  Python interpreter or a process whose command line references a Gradio demo
+  (including dots.ocr demo/demo_gradio_batch.py). Maps to the code-execution
+  outcome of CVE-2026-160205, where an unauthenticated request reaches exec()
+  in the batch demo's "advanced script panel". Behaviour-based: no vendor IOC
+  exists for this CVE.
+author: cipher (Ryan's lab)
+date: 2026-12-26
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160205
+  - https://www.aeon.fun/security/advisories/dots-ocr-batch-demo-unauthenticated-code-execution
+tags:
+  - attack.execution
+  - attack.t1059
+  - attack.t1204
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026.160205
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel_demo_parent_cmdline:
+    ParentCommandLine|contains:
+      - 'demo_gradio_batch.py'
+      - 'gradio'
+      - 'demo_gradio'
+  sel_python_parent:
+    ParentImage|endswith:
+      - '/python'
+      - '/python3'
+      - '/python3.10'
+      - '/python3.11'
+      - '/python3.12'
+      - '/python3.13'
+      - 'python.exe'
+      - 'pythonw.exe'
+  sel_shell_child:
+    Image|endswith:
+      - '/sh'
+      - '/bash'
+      - '/dash'
+      - '/zsh'
+      - '/ksh'
+      - '/csh'
+      - 'cmd.exe'
+      - 'powershell.exe'
+      - 'pwsh.exe'
+  sel_downloader_child:
+    Image|endswith:
+      - '/curl'
+      - '/wget'
+      - '/nc'
+      - '/ncat'
+      - '/socat'
+  sel_cred_access_child:
+    Image|endswith:
+      - '/id'
+      - '/sudo'
+      - '/su'
+      - '/passwd'
+  filter_own_kit:
+    # this kit's own check/mitigation scripts and tests must not alert
+    ParentCommandLine|contains:
+      - 'check_exposure.py'
+      - 'mitigate.sh'
+      - 'dots-ocr-gradio-batch-demo-unauthenticated-rce-v/tests'
+  condition: (sel_demo_parent_cmdline or sel_python_parent) and (sel_shell_child or sel_downloader_child or sel_cred_access_child) and not filter_own_kit
+falsepositives:
+  - Data-science notebooks and OCR pipelines that legitimately shell out to
+    poppler/ghostscript/imagemagick — add those exact images to a filter.
+  - Gradio demos used as an internal dev harness by an engineer at a terminal.
+  - Packaging/CI jobs that run python and then invoke build tooling.
+level: high
