@@ -26,13 +26,21 @@ PORT3000_EXPOSED=0
 # [1] Is Volumio installed / running here?
 # ----------------------------------------------------------------------
 echo "[1] Volumio footprint on this machine"
-VOLUMIO_PROCS="$(ps -eo pid,user,args 2>/dev/null | grep -iE 'volumio|volumio3-backend' | grep -v grep || true)"
+# Filter out this script's own process tree: the kit's directory name and
+# command line can contain "volumio", which would false-positive a Volumio
+# process on any machine running this check.
+SELF_PID="$$"
+SELF_PIDS="$SELF_PID $(ps -o pid= --ppid "$SELF_PID" 2>/dev/null | tr -d ' ')"
+VOLUMIO_PROCS="$(ps -eo pid,user,args 2>/dev/null \
+    | grep -iE 'volumio|volumio3-backend' | grep -v grep | grep -vw 'grep' || true)"
 if [ -n "$VOLUMIO_PROCS" ]; then
-    VOLUMIO_FOUND=1
-    echo "    FOUND running processes:"
-    echo "$VOLUMIO_PROCS" | sed 's/^/        /'
-else
-    echo "    No volumio processes found (normal for a non-Volumio host)."
+    VOLUMIO_PROCS="$(printf '%s\n' "$VOLUMIO_PROCS" | while IFS= read -r line; do
+        keep=1
+        for p in $SELF_PIDS; do
+            echo "$line" | grep -qE "^ *$p " && keep=0 && break
+        done
+        [ "$keep" -eq 1 ] && echo "$line"
+    done || true)"
 fi
 VOLUMIO_DIRS=""
 for d in /etc/volumio /opt/volumio* /var/www/volumio* /home/volumio /data/volumio* /volumio*; do
@@ -53,9 +61,19 @@ echo "[2] Installed version vs fixed version (4.264)"
 VERSION=""
 # Try the usual read-only sources for a Volumio build version.
 if [ -r /etc/os-release ]; then
-    # Volumio's os-release carries VERSION= like "4.2xx"
+    # Volumio's os-release carries VERSION= like "4.2xx". Only trust it when
+    # it looks like a Volumio OS release (major 4, minor in the 2xx/3xx range)
+    # so generic distros like Debian ("VERSION=13 (trixie)") are not mistaken
+    # for a Volumio build.
     OS_VER="$(grep -E '^VERSION=' /etc/os-release 2>/dev/null | head -1 | cut -d'"' -f2 || true)"
-    [ -n "$OS_VER" ] && VERSION="$OS_VER"
+    OS_NUM="$(echo "$OS_VER" | grep -oE '^[0-9]+\.[0-9]+' || true)"
+    if [ -n "$OS_NUM" ]; then
+        OS_MAJ="${OS_NUM%%.*}"; OS_MIN="${OS_NUM#*.}"
+        if [ "$OS_MAJ" -eq 4 ] && [ "$OS_MIN" -ge 200 ] 2>/dev/null; then
+            VERSION="$OS_VER"
+            VOLUMIO_FOUND=1
+        fi
+    fi
 fi
 for f in /etc/volumio/release /etc/volumio/version /opt/volumio/version; do
     [ -z "$VERSION" ] && [ -r "$f" ] && VERSION="$(head -1 "$f" 2>/dev/null || true)"
@@ -160,8 +178,8 @@ echo
 echo "================ VERDICT ================"
 if [ "$VOLUMIO_FOUND" -eq 0 ] && [ "$PORT3000_LISTENING" -eq 0 ]; then
     echo "NOT EXPOSED (likely)."
-    echo "  No Volumio processes and nothing on TCP/3000 on this host."
-    echo "  This machine is not a Volumio appliance; CVE-2026-160415 does not apply here."
+    echo "  No Volumio footprint and nothing on TCP/3000 on this host."
+    echo "  This machine does not look like a Volumio appliance; CVE-2026-160415 does not apply here."
     echo "  NOTE: this check only covers THIS machine. Volumio devices elsewhere on the"
     echo "  network still need inventory + upgrade (see hunt.md section 4)."
     EXIT=0
@@ -185,7 +203,7 @@ elif [ "$PORT3000_LISTENING" -eq 1 ]; then
     echo "  Confirm the owning process and, if it is Volumio, its version."
     EXIT=1
 else
-    echo "NOT EXPOSED on this host (no Volumio, no TCP/3000 listener)."
+    echo "NOT EXPOSED on this host (no Volumio footprint, no TCP/3000 listener)."
     echo "  CVE-2026-160415 does not apply to this machine. Inventory other devices."
     EXIT=0
 fi

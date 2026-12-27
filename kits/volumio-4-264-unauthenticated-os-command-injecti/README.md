@@ -59,6 +59,10 @@ computer (see *Testing* below).
 ```
 Read-only; safe anywhere. On a Volumio device it reads the version from
 `/etc/os-release` / the volumio CLI and reports whether it is `< 4.264`.
+Generic distro os-release files (e.g. Debian's `VERSION="13 (trixie)"`) are
+ignored — only a Volumio-shaped version (major 4, minor >= 200) counts, and
+the check filters its own process tree so the kit's directory name cannot
+false-positive a Volumio process.
 
 ### 2. Harden while you schedule the upgrade
 ```bash
