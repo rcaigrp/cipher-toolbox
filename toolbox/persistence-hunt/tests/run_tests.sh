@@ -28,6 +28,14 @@ done
 grep -q "exec/timer unit references world-writable path" "$HERE/.dirty.out" \
     && ok "dirty: systemd ExecStart under /tmp flagged" \
     || bad "dirty: systemd /tmp ExecStart not flagged"
+# Detectors that the original fixture left untouched (profile.d, cron.hourly,
+# per-user shell rc files): make sure they really fire, not just exist.
+grep -q "etc/profile.d/" "$HERE/.dirty.out" \
+    && ok "dirty: group-writable profile.d script flagged" \
+    || bad "dirty: profile.d script not flagged"
+grep -q "etc/cron.hourly/" "$HERE/.dirty.out" \
+    && ok "dirty: cron.hourly job invoking a /tmp script flagged" \
+    || bad "dirty: cron.hourly /tmp job not flagged"
 
 echo "== 2. clean fixture: no findings, exit 0 =="
 $PY "$TOOL/persistence_hunt.py" "$HERE/fixture_clean" >"$HERE/.clean.out" 2>&1
@@ -93,6 +101,13 @@ if [[ $rc -eq 0 || $rc -eq 1 ]]; then
     ok "real scan exit $rc (findings are plausible; review /tmp/ph_real.out)"
 else
     bad "real scan exit $rc"
+fi
+
+echo "== 8. content patterns (unit tests, incl. false-positive regressions) =="
+if $PY "$HERE/test_patterns.py"; then
+    ok "pattern tests: attacks matched, benign tmp mentions not flagged"
+else
+    bad "pattern tests (see output above)"
 fi
 
 rm -f "$HERE/.dirty.out" "$HERE/.clean.out" "$HERE/.dirty.json" "$HERE/.unreadable.json" "$HERE/.unreadable.err"

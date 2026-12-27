@@ -35,9 +35,20 @@ SEVERITIES = ("INFO", "LOW", "MEDIUM", "HIGH")
 RE_FETCH_EXEC = re.compile(
     r"(?:curl|wget)\b[^\n|;&]{0,200}?\|\s*(?:sudo\s+)?(?:ba|z|k|dash)?sh\b", re.I)
 RE_REVERSE_SHELL = re.compile(r"/dev/(?:tcp|udp)/|\bnc\s+-[a-z]*e\b|\bbash\s+-i\s*>&\b", re.I)
+# A directive's *payload* is what the first word of the value is: systemd takes
+# the value's first field as the program to run, so the tmp path only matters
+# when it is that program (an attacker dropping /tmp/.x/stage.sh) or when a
+# shell is used to interpret it (sh -c '/tmp/x.sh'). Matching a tmp path
+# anywhere on the line would flag every benign unit that merely mentions
+# /tmp (e.g. ExecStop=/usr/bin/rm -f /var/tmp/stale.pid), so the payload is
+# anchored instead. This mirrors the cron check, which requires RE_SHELL_INVOKE
+# before it trusts a /tmp path.
 RE_TMP_EXEC = re.compile(
-    r"\b(?:Exec(?:Start|StartPre|StartPost|Stop|StopPost)|Command|PIDFile)\s*=.*"
-    r"(?:/tmp/|/var/tmp/|/dev/shm/)", re.I)
+    r"\b(?:Exec(?:Start|StartPre|StartPost|Stop|StopPost)|Command|PIDFile)\s*="
+    r"\s*(?:[@\-:]{1,2})?"
+    r"(?:/tmp/|/var/tmp/|/dev/shm/)"          # payload itself is under a tmp dir
+    r"|(?:/usr)?/bin/(?:sh|bash|dash|zsh|python[0-9.]*|perl|ruby)\b[^=\n]*"
+    r"(?:/tmp/|/var/tmp/|/dev/shm/)", re.I)  # a shell runs something in a tmp dir
 RE_SHELL_INVOKE = re.compile(r"\b(?:sh|bash|dash|zsh|python\d?|perl|ruby)\b.*\b(?:-c|-e)\b", re.I)
 RE_UDEV_RUN_TMP = re.compile(r"RUN[+]?=.*(?:/tmp/|/var/tmp/|/dev/shm/|\|\s*(?:ba)?sh)", re.I)
 RE_APT_HOOK = re.compile(

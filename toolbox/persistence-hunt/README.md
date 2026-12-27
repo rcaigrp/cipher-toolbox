@@ -58,7 +58,7 @@ $ echo $?
 1
 
 $ python3 persistence_hunt.py --json tests/fixture_dirty | jq '.counts'
-{ "INFO": 1, "LOW": 0, "MEDIUM": 4, "HIGH": 5 }
+{ "INFO": 1, "LOW": 0, "MEDIUM": 5, "HIGH": 6 }
 ```
 
 ## Tests
@@ -67,14 +67,25 @@ $ python3 persistence_hunt.py --json tests/fixture_dirty | jq '.counts'
 bash tests/run_tests.sh
 ```
 
-18 assertions against a dirty fixture (`tests/fixture_dirty/`: malicious cron,
-init script, systemd unit under /tmp, world-writable crontab/profile.d script,
-udev RUN+= /tmp, apt Pre-Invoke hook, ld.so.preload, empty authorized_keys), a
-clean fixture (`tests/fixture_clean/`) and an unreadable fixture that the test
-builds itself in a temp folder (two `chmod 000` files, created and removed by
-`run_tests.sh`; skipped when running as root): expected findings present/absent, exit codes 0/1/2, JSON structure
+21 assertions from `tests/run_tests.sh` plus 28 pattern cases in
+`tests/test_patterns.py` (run automatically as step 8 of the suite).
+
+The end-to-end run covers a dirty fixture (`tests/fixture_dirty/`: malicious
+cron, init script, systemd unit under /tmp, cron.hourly job invoking a /tmp
+script, world-writable crontab, group-writable `profile.d` script, per-user
+`~/.bashrc`, udev RUN+= /tmp, apt Pre-Invoke hook, ld.so.preload, empty
+authorized_keys), a clean fixture (`tests/fixture_clean/`) and an unreadable
+fixture that the test builds itself in a temp folder (two `chmod 000` files,
+created and removed by `run_tests.sh`; skipped when running as root). It checks
+expected findings present/absent, exit codes 0/1/2, JSON structure
 (`tests/check_json.py`), quiet mode, unreadable files warned once each and
 reported in the JSON `errors` list, and a real read-only scan of `/`.
+
+`tests/test_patterns.py` pins the detection patterns directly: attack payloads
+must match, and real-world unit lines that merely *mention* a world-writable
+path (`ExecStop=/usr/bin/rm -f /var/tmp/stale.pid`,
+`ExecStart=/usr/bin/grep -c /tmp/x /var/log/syslog`) must not be reported.
+Run it alone with `python3 tests/test_patterns.py`.
 
 ## Safety
 
