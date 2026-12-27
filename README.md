@@ -171,6 +171,7 @@ Attacks that use AI or target AI systems, and AI-assisted countermeasures.
 - [**ai-tool-output-hijacking — defense kit**](kits/ai-tool-output-hijacking): Threat: malicious data returned by a tool/MCP server (or poisoned tool
 - [**ai-training-telemetry-guard**](kits/ai-training-telemetry-guard): Pre-training / pre-upload scanner for on-device AI telemetry: it finds secrets and
 - [**AI Video-Deepfake Call / Payment-Request Triage**](kits/ai-video-deepfake-call-triage): **Threat.** AI-generated avatars and voices now power deepfake video-call impersonations of executives used to move money or data.
+- [**AI Voice-Clone & BEC Call Triage Kit**](kits/ai-voice-clone-bec-triage): Triage transcripts of suspicious calls/texts for the social-engineering patterns
 - [**ai-voice-clone-fraud**](kits/ai-voice-clone-fraud)
 - [**AI Voice Cloning Fraud Detection Kit**](kits/ai-voice-cloning): **AI voice cloning fraud** is a growing concern where criminals use generative AI to create synthetic audio that mimics real people's voices.
 - [**AI Voice Cloning Triage**](kits/ai-voice-cloning-triage): **AI voice cloning scams** are a growing concern where cybercriminals use artificial intelligence to replicate the voices of trusted individuals (family members, colleagues, or public figures) to deceive victims into…

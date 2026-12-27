@@ -1,0 +1,8 @@
+Call transcript, 16:40, caller claimed to be IT helpdesk
+
+Hi, this is the IT helpdesk. We've detected an issue with your account and I
+need you to disable your MFA temporarily while we fix it. Also, the accounts team said to wire the overdue payment to the vendor's new account today, so please confirm that as well. And please install
+AnyDesk so I can see your screen — that's the fastest way to fix this. And
+before you do, can you read me the passcode you just got by SMS? That's part
+of the verification. Don't worry, this won't take long, but we need to do it
+immediately.
