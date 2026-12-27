@@ -1,0 +1,5 @@
+GET /ws/containerShell?serverId=abc HTTP/1.1
+Host: panel.example
+Upgrade: websocket
+Connection: Upgrade
+

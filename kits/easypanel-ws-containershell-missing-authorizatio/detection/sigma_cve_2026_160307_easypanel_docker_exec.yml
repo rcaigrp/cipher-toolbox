@@ -1,0 +1,122 @@
+title: Easypanel Container Shell Missing Authorization - Docker Exec From Panel Context
+id: 8f2a4c1e-6b2d-4a9f-9c31-2d5f7ab04e11
+status: test
+description: >
+  Detects docker/docker CLI execution spawned from an Easypanel panel process tree.
+  The panel is expected to manage containers through the Docker API and to be the only
+  privileged caller of docker exec; an interactive or scripted `docker exec` child of
+  the panel process (or of a shell/ssh child of it) is the observable footprint of the
+  CVE-2026-160307 missing-authorization path in /ws/containerShell, and of any other
+  authz bypass that reaches a container shell. Behaviour based: fires regardless of the
+  request payload or endpoint, so it also covers variants of the same class.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160307
+  - https://vuldb.com/vuln/465578
+author: Cipher (Ryan lab)
+date: 2026-12-27
+tags:
+  - attack.execution
+  - attack.t1610
+  - attack.privilege_escalation
+  - attack.t1068
+  - cve.2026.160307
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_cli:
+    - Image|endswith: '/docker'
+    - Image|endswith: '/podman'
+    - Product: docker
+  selection_subcommand:
+    - CommandLine|contains: ' exec '
+    - CommandLine|contains: '--interactive'
+    - CommandLine|contains: '-it '
+    - CommandLine|contains: '/bin/sh'
+    - CommandLine|contains: '/bin/bash'
+    - CommandLine|contains: '-cwd'
+  filter_panel_api_calls:
+    # Narrow this to your real deployment: the panel normally drives the Docker
+    # API/socket directly, not the docker CLI. Anything that does NOT match is alert-worthy.
+    CommandLine|contains:
+      - '/usr/local/bin/docker-compose'
+      - 'easypanel-update'
+  condition: selection_cli and selection_subcommand and not filter_panel_api_calls
+falsepositives:
+  - An operator deliberately running docker exec from the Easypanel host shell (should be
+    done over SSH, where the parent is sshd, not the panel process).
+  - Backup or migration scripts that shell out to the docker CLI as the panel user.
+level: high
+
+---
+
+title: Easypanel Container Shell Missing Authorization - Shell Spawned From Panel Process
+id: 3c7b1f52-94e8-4f61-b0aa-71e9d0c48b3a
+status: test
+description: >
+  Detects a shell (sh/bash/dash/zsh) spawned with a parent process that belongs to
+  Easypanel. The panel has no legitimate reason to fork an interactive shell in its own
+  process tree; container shells arrive through the /ws/containerShell websocket and are
+  handled by the panel, so any shell child of the panel process is an execution signal for
+  the missing-authorization flaw in /ws/containerShell or an equivalent authz gap.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160307
+author: Cipher (Ryan lab)
+date: 2026-12-27
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - cve.2026.160307
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_shell:
+    - Image|endswith: '/bin/sh'
+    - Image|endswith: '/bin/bash'
+    - Image|endswith: '/bin/dash'
+    - Image|endswith: '/bin/zsh'
+  selection_parent:
+    ParentImage|contains:
+      - easypanel
+      - easypanel_
+      - /usr/local/bin/easypanel
+  condition: selection_shell and selection_parent
+falsepositives:
+  - A panel helper that shells out for compose or backup jobs; inspect the full parent
+    chain before closing an alert.
+level: high
+
+---
+
+title: Easypanel Host - Docker Exec Logged Outside SSH And Panel Sessions
+id: b14d9a06-27c5-4c30-8f77-5a2b6e19d7f0
+status: test
+description: >
+  Hunt-style rule for environments where only sshd and the Easypanel service are supposed
+  to reach a container shell. Flags docker exec whose session ancestry is neither sshd nor
+  the panel service (for example a stray cron, systemd unit or web-worker child).
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160307
+author: Cipher (Ryan lab)
+date: 2026-12-27
+tags:
+  - attack.execution
+  - attack.t1610
+  - cve.2026.160307
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    Image|endswith: '/docker'
+    CommandLine|contains: ' exec '
+  filter_expected:
+    ParentImage|contains:
+      - sshd
+      - easypanel
+      - containerd-shim
+  condition: selection and not filter_expected
+falsepositives:
+  - Configuration management agents (Ansible, Salt) running docker exec.
+level: medium

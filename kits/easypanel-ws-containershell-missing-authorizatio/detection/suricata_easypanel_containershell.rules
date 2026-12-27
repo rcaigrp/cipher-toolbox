@@ -1,0 +1,19 @@
+# Suricata rules for CVE-2026-160307 - Easypanel /ws/containerShell missing authorization.
+# Defensive monitoring only. The container shell is a LEGITIMATE panel feature, so these
+# rules do NOT block: they flag who touches it and from which segment. Deploy on the
+# segment where Easypanel lives; adjust the sid range and $HOME_NET to your convention.
+#
+# Coverage:
+#   8310607  any HTTP(S) request to /ws/containerShell (client -> panel)
+#   8310608  a GET to /ws/containerShell that is NOT a websocket upgrade (probe/scanner)
+#   8310609  a websocket upgrade response carrying the container-shell request (server -> client)
+#   8310690  baseline: any /ws/ websocket upgrade, to learn which paths real clients use
+
+alert http any any -> $HOME_NET any (msg:"CVE-2026-160307 Easypanel containerShell websocket request"; flow:to_server,established; content:"/ws/containerShell"; http_uri; nocase; classtype:web-application-attack; sid:8310607; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"CVE-2026-160307 Easypanel containerShell GET without websocket upgrade header - possible probe"; flow:to_server,established; content:"GET"; http_method; content:"/ws/containerShell"; http_uri; nocase; content:!"Upgrade: websocket"; nocase; http_header; classtype:web-application-attack; sid:8310608; rev:2;)
+
+alert http $HOME_NET any -> any any (msg:"CVE-2026-160307 Easypanel containerShell websocket session observed"; flow:to_client,established; content:"HTTP/1.1 101"; content:"Upgrade: websocket"; nocase; classtype:policy-violation; sid:8310609; rev:2;)
+
+# Baseline helper - enable after a week of observation to learn the real /ws/ path set.
+# alert http any any -> $HOME_NET any (msg:"Easypanel websocket endpoint observed"; flow:to_server,established; content:"/ws/"; http_uri; nocase; content:"Upgrade: websocket"; nocase; http_header; classtype:noteworthy; sid:8310690; rev:1;)
