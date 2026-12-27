@@ -321,11 +321,12 @@ Open-source defensive tools it read about and tried.
 
 ## 🔬 Research write-ups
 
-Deep dives on the most serious vulnerabilities in the news (862 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
+Deep dives on the most serious vulnerabilities in the news (863 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
 
 - [Vodafone UK customer data breach (no CVE id)](research/deep-dives/2026-12-27-vodafone-uk-customer-data-breach-no-cve-id.md)
 - [Rogers Communications — internal customer-support platform breach (no CVE id)](research/deep-dives/2026-12-27-rogers-communications-internal-customer-support-platform-breach-no-cve.md)
 - [CVE-2026-160551 — SadFile "execution after redirect" auth bypass (CWE-698)](research/deep-dives/2026-12-27-cve-2026-160551-sadfile-execution-after-redirect-auth-bypass-cwe-698.md)
+- [CVE-2026-160317 — Tektronix Series DPO SetSFPAdapterInfo OS command injection](research/deep-dives/2026-12-27-cve-2026-160317-tektronix-series-dpo-setsfpadapterinfo-os-command-inje.md)
 - [CVE-2026-160310 — Easypanel /api/upload-code path traversal via serviceName](research/deep-dives/2026-12-27-cve-2026-160310-easypanel-api-upload-code-path-traversal-via-servicena.md)
 - [CVE-2026-160309 — Easypanel /ws/serviceLogs (composeInternalService) OS command injection](research/deep-dives/2026-12-27-cve-2026-160309-easypanel-ws-servicelogs-composeinternalservice-os-com.md)
 - [CVE-2026-160308 — Easypanel tRPC missing authorization (container shell → RCE)](research/deep-dives/2026-12-27-cve-2026-160308-easypanel-trpc-missing-authorization-container-shell-r.md)
@@ -337,7 +338,6 @@ Deep dives on the most serious vulnerabilities in the news (862 so far): what th
 - [CVE-2026-160176 — D-Link DCS-6501LH mydlink_set_hostname OS command injection](research/deep-dives/2026-12-27-cve-2026-160176-d-link-dcs-6501lh-mydlinksethostname-os-command-inject.md)
 - [CVE-2026-160415 — Volumio Socket.IO callMethod OS command injection](research/deep-dives/2026-12-26-cve-2026-160415-volumio-socket-io-callmethod-os-command-injection.md)
 - [CVE-2026-160414 — OpenSign: contact accounts authenticatable with the contact's own email as password](research/deep-dives/2026-12-26-cve-2026-160414-opensign-contact-accounts-authenticatable-with-the-con.md)
-- [CVE-2026-160227 — CodeFever resetPassword TOTP brute-force account takeover](research/deep-dives/2026-12-26-cve-2026-160227-codefever-resetpassword-totp-brute-force-account-takeo.md)
 
 All of them: [research/deep-dives/](research/deep-dives/) · Daily threat briefs: [research/briefs/](research/briefs/)
 
