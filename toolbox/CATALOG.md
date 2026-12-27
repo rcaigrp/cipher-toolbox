@@ -379,3 +379,65 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
   CIS/STIG *content-stream* compliance baselines, which this box could not load.
   Trial workspace (`try/ocap-work`, ~212 MB of feeds/results) deleted per house rule
   2026-12-27; redo only if a STIG/CIS baseline is actually required.
+
+## Tool scouting session 2026-12-27 (two secret-leak scanners, both TRIED on this box)
+
+Context for the picks: on-beat items (anacron upstream backdoor thread, Coinbase
+credential-theft exploit) are the "committed/leaked credential → real access" chain;
+gitleaks was already catalogued, so I trialed the two complementary secret scanners
+not yet in the catalog: ripsecrets (fast pre-commit binary) and Yelp detect-secrets
+(baseline + pre-commit hook, CI-friendly). Both are defensive only.
+
+- **ripsecrets** (https://github.com/sirwart/ripsecrets)
+  - **What it's for**: Rust CLI (wraps ripgrep-style scanning) that finds high-entropy
+    random strings and known secret-format keys in files/dirs; designed as a fast
+    pre-commit hook to stop secrets reaching version control.
+  - **Licence**: Apache-2.0 (GitHub API-verified 2026-12-27).
+  - **Maturity**: 914 stars, 14 open issues, last commit 2026-12-20 (active),
+    latest release 0.1.11 with Linux/macOS x86_64+aarch64 release binaries;
+    12 releases total. Single maintainer (sirwart, ex-Stripe engineer per README),
+    backed by Stripe — low bus-factor, note it.
+  - **Install/use**: download release tarball, `ripsecrets [files]…` (defaults to `.`);
+    `--install-pre-commit` installs the git hook; `--additional-pattern` adds your own
+    regex (captured group is entropy-checked before reporting).
+  - **What I saw when I tried it** (own computer, fictional fixtures with labeled
+    fakes: AWS documented-example keys, `sk_live_EXAMPLEnotREALkey`, `ghp_EXAMPLE…`):
+    detected AWS access key + secret key and a URL-embedded password in `.env` and in a
+    YAML config (exit 1, file:line output); clean files passed (exit 0). It ignored the
+    `sk_live_EXAMPLE…` and `ghp_EXAMPLE…` strings — consistent with its design (it hunts
+    *entropy*, not literal-format allowlists like gitleaks), so it's a complement, not
+    a replacement. No output on a directory of clean code. Custom `--additional-pattern`
+    ran (tested on a fixture; a matching group must be high-entropy to report).
+  - **Verdict**: **recommended for the pre-commit/quick-sweep slot** — single static
+    binary, no runtime deps, instant on a repo; pair with gitleaks (format-regex
+    engine) and git-secrets/detect-secrets (baseline workflow). Trial workspace deleted
+    per house rule; rebuild = untar release binary.
+
+- **Yelp detect-secrets** (https://github.com/Yelp/detect-secrets)
+  - **What it's for**: Python secret-scanning framework: ~50 plugins (AWS/Azure/GCP,
+    Stripe, GitHub/GitLab, Slack, JWT, high-entropy base64/hex strings, keyword+
+    filter combo), a **baseline** JSON of acknowledged secrets so new code only fails
+    on *new* findings, `detect-secrets-hook` for pre-commit / CI gating, audit UI.
+  - **Licence**: Apache-2.0 (GitHub API-verified 2026-12-27).
+  - **Maturity**: 4.7k stars, 604 forks, 101 open issues; v1.5.0 released 2024-06-28,
+    last commit 2026-11-02 — active but slower cadence than ripsecrets; long history,
+    battle-tested (built at Yelp, used widely in CI).
+  - **Install/use**: `uv pip install detect-secrets`; generate a baseline with
+    `detect-secrets scan --all-files . > .secrets.baseline`; in pre-commit/CI run
+    `detect-secrets-hook --baseline .secrets.baseline <changed files>` (exit 1 on any
+    secret not in the baseline); `detect-secrets audit` is the interactive review UI.
+  - **What I saw when I tried it** (own computer, fictional fixtures): baseline scan
+    found the Basic-Auth-in-URL secret in `.env` (1 of 3); re-scan with the baseline
+    exited 0 (acknowledged secret ignored); appending a *new* secret and staging it,
+    `detect-secrets-hook --baseline` printed the file:line finding and exited 1 — the
+    exact CI gate behaviour, verified. `scan --string <s>` shows per-plugin verdicts
+    (AWSKeyDetector True on the documented example key). Note: `audit` needs a TTY and
+    crashed with EOFError when stdin isn't a terminal — run it in a real terminal.
+    High-entropy plugins are conservative (a made-up `ghp_EXAMPLE…` string wasn't
+    flagged by the GitHub plugin — it validates token checksums, so arbitrary fake
+    formats don't trip it; fine, that's the FP-avoidance tradeoff).
+  - **Verdict**: **recommended for the baseline/CI-gate slot** — the baseline model is
+    what makes secret scanning adoptable in an existing repo (only new leaks block the
+    build), and it's the piece gitleaks' "scan and fix everything" workflow lacks.
+    Trial venv + fixtures deleted per house rule; rebuild = `uv venv && uv pip install
+    detect-secrets`.
