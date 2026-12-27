@@ -81,9 +81,10 @@ No dependencies beyond the Python 3 standard library; no network calls unless
 - 3 malicious samples (voice-clone urgent transfer, senior-official smishing
   modeled on the FBI PSA, helpdesk MFA-bypass call) → CRITICAL, expected rule
   ids fired; exit code 2.
-- 2 benign samples (normal work request, routine vendor email) → LOW with one
-  MEDIUM flag (`R-CONTACT-SWAP`, an informational "contact number changed"
-  note) and no escalation actions; exit code 0.
+- 2 benign samples: normal work request → LOW, no findings, exit code 0;
+  routine vendor email → MEDIUM with one `R-CONTACT-SWAP` flag (an
+  informational "contact number changed" note) and exit code 1. Neither gets
+  escalation actions.
 - `--json` output parses; `rule_scan` unit check passes.
 
 Samples are fictional transcripts I wrote; none contain real people, numbers

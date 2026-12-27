@@ -221,12 +221,18 @@ def main(argv=None):
     if args.transcript:
         jobs.append(("inline", args.transcript))
     if args.dir:
+        if not os.path.isdir(args.dir):
+            print(f"error: --dir {args.dir} is not a directory", file=sys.stderr)
+            return 3
         for name in sorted(os.listdir(args.dir)):
             p = os.path.join(args.dir, name)
             if os.path.isfile(p):
                 with open(p, encoding="utf-8", errors="replace") as fh:
                     jobs.append((name, fh.read()))
     for p in args.paths:
+        if not os.path.isfile(p):
+            print(f"error: no such transcript file: {p}", file=sys.stderr)
+            return 3
         with open(p, encoding="utf-8", errors="replace") as fh:
             jobs.append((p, fh.read()))
     if not jobs:

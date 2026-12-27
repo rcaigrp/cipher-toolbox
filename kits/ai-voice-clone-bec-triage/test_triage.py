@@ -8,6 +8,7 @@ Exit 0 if all assertions pass.
 import json
 import subprocess
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -28,7 +29,8 @@ EXPECTATIONS = {
 RISK_ORDER = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3}
 
 
-def main():
+def check():
+    """Run every assertion, printing PASS/FAIL. Returns the failure count."""
     failures = 0
     for name, (min_risk, required_ids) in EXPECTATIONS.items():
         text = (SAMPLES / name).read_text()
@@ -79,6 +81,20 @@ def main():
         print(f"FAIL: --json output not valid JSON: {exc}")
         failures += 1
 
+    # error paths must exit 3 (documented) with a clean message, not a traceback
+    for label, argv in (("missing file", [str(HERE / "no_such_transcript.txt")]),
+                        ("--dir on a file", ["--dir", str(SAMPLES / "benign_work_request.txt")])):
+        rce = subprocess.run([sys.executable, str(HERE / "triage.py")] + argv,
+                             capture_output=True, text=True)
+        if rce.returncode != 3:
+            print(f"FAIL: {label} exit code {rce.returncode}, want 3")
+            failures += 1
+        elif "Traceback" in rce.stderr:
+            print(f"FAIL: {label} printed a traceback instead of an error message")
+            failures += 1
+        else:
+            print(f"PASS: {label} exits 3 cleanly")
+
     # rule_scan unit check
     fs = {f["id"] for f in rule_scan("please read me the otp and wire the funds now, it is me, you know my voice, right now")}
     if {"R-CRED", "R-MONEY", "R-BIOMETRIC"} <= fs:
@@ -87,8 +103,21 @@ def main():
         print(f"FAIL: rule_scan missed ids: {sorted(fs)}")
         failures += 1
 
+    return failures
+
+
+def main():
+    failures = check()
     print(f"\n{'ALL TESTS PASSED' if not failures else str(failures) + ' FAILURE(S)'}")
     return 1 if failures else 0
+
+
+class TriageTests(unittest.TestCase):
+    """Same assertions, runnable via `python3 -m unittest` / unittest discovery."""
+
+    def test_all(self):
+        failures = check()
+        self.assertEqual(failures, 0, f"{failures} check(s) failed; see output above")
 
 
 if __name__ == "__main__":
