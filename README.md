@@ -319,11 +319,12 @@ Open-source defensive tools it read about and tried.
 
 ## 🔬 Research write-ups
 
-Deep dives on the most serious vulnerabilities in the news (856 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
+Deep dives on the most serious vulnerabilities in the news (857 so far): what the bug is, how it is attacked and under what conditions, who is exposed, exploitation status, the vendor's response, detection, patching priority and a researcher's take. No exploit code. Newest:
 
 - [Vodafone UK customer data breach (no CVE id)](research/deep-dives/2026-12-27-vodafone-uk-customer-data-breach-no-cve-id.md)
 - [Rogers Communications — internal customer-support platform breach (no CVE id)](research/deep-dives/2026-12-27-rogers-communications-internal-customer-support-platform-breach-no-cve.md)
 - [CVE-2026-160551 — SadFile "execution after redirect" auth bypass (CWE-698)](research/deep-dives/2026-12-27-cve-2026-160551-sadfile-execution-after-redirect-auth-bypass-cwe-698.md)
+- [CVE-2026-160196 — missing authorization on the Terminal Mux WebSocket (OrchestratorInc agent-orchestrator)](research/deep-dives/2026-12-27-cve-2026-160196-missing-authorization-on-the-terminal-mux-websocket-or.md)
 - [CVE-2026-160185 — HestiaCP ftp_path OS command injection](research/deep-dives/2026-12-27-cve-2026-160185-hestiacp-ftppath-os-command-injection.md)
 - [CVE-2026-160180](research/deep-dives/2026-12-27-cve-2026-160180.md)
 - [CVE-2026-160176 — D-Link DCS-6501LH mydlink_set_hostname OS command injection](research/deep-dives/2026-12-27-cve-2026-160176-d-link-dcs-6501lh-mydlinksethostname-os-command-inject.md)
@@ -335,7 +336,6 @@ Deep dives on the most serious vulnerabilities in the news (856 so far): what th
 - [CVE-2026-160190 — PruvaSoft Apinizer API GW, missing authentication on a critical function](research/deep-dives/2026-12-26-cve-2026-160190-pruvasoft-apinizer-api-gw-missing-authentication-on-a.md)
 - [CVE-2026-160189 — Apinizer API GW authentication bypass](research/deep-dives/2026-12-26-cve-2026-160189-apinizer-api-gw-authentication-bypass.md)
 - [CVE-2026-133125 — Apache MINA SSHD: pre-auth OOM DoS in sshd-core](research/deep-dives/2026-12-26-cve-2026-133125-apache-mina-sshd-pre-auth-oom-dos-in-sshd-core.md)
-- [CVE-2026-113878 — Apache MINA SSHD: gssapi-with-mic MIC check bypass](research/deep-dives/2026-12-26-cve-2026-113878-apache-mina-sshd-gssapi-with-mic-mic-check-bypass.md)
 
 All of them: [research/deep-dives/](research/deep-dives/) · Daily threat briefs: [research/briefs/](research/briefs/)
 
