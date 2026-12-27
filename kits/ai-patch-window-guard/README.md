@@ -68,7 +68,7 @@ python3 guard.py samples/advisory-papercut.yaml samples/sbom-exposed.txt \
     --exposure-notes "internet-facing, holds staff records" --rules-only
 python3 guard.py samples/advisory-papercut.yaml samples/sbom-benign.txt --rules-only   # exit 0
 python3 guard.py samples/advisory-papercut.yaml samples/sbom-cyclonedx.json --rules-only --json
-python3 test_guard.py    # 12 tests, all pass (incl. LLM-unreachable fallback)
+python3 test_guard.py    # 19 tests, all pass (incl. LLM-unreachable fallback + regressions)
 ```
 
 ## Non-AI controls that matter (these do the real work)
@@ -100,5 +100,12 @@ python3 test_guard.py    # 12 tests, all pass (incl. LLM-unreachable fallback)
 - Version comparison is best-effort; when the advisory doesn't state a
   fixed version, hosts are labeled `unknown`, never asserted safe or
   exploitable.
+- CVE ids are only attached to a package the advisory itself names (a
+  `pkg:` field or the product line). A package matched merely by product-name
+  token overlap is reported with `CVEs: (none attributed)` and
+  `match_basis: token-overlap` — a hint, not a confirmed CVE.
+- An empty or unreadable SBOM prints an explicit "this says NOTHING about
+  your exposure" warning rather than a silent "no matches"; a bad input
+  path exits 2 with a one-line error, not a traceback.
 - The advisory digest format is deliberately tiny (no YAML dependency);
   richer formats should be normalized into it from your feed pipeline.

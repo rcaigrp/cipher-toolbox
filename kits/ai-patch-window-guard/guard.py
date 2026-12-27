@@ -37,6 +37,12 @@ CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.I)
 
 # ---------------------------------------------------------------- advisory ---
 
+def read_input(path):
+    """Read a required input file as text."""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
 def parse_advisory(text):
     """Very small YAML-ish parser: no external deps.
 
@@ -109,8 +115,10 @@ def parse_sbom(text):
                          "version": comp.get("version", "")})
         # SPDX
         for p in data.get("packages", []) or []:
+            # SPDX 2.x keys the version as "versionInfo"; 1.x used "versionString".
             pkgs.append({"name": p.get("name", ""),
-                         "version": p.get("versionString", "")})
+                         "version": p.get("versionInfo")
+                         or p.get("versionString", "")})
         if pkgs:
             return pkgs
     for line in text.splitlines():
@@ -160,10 +168,16 @@ def match_advisory(adv, pkgs):
         overlap = prod_tokens and (prod_tokens & set(re.split(r"[^a-z0-9]+", name)))
         if not direct and not overlap and name not in (adv.get("product") or "").lower():
             continue
+        named = name and name in (adv.get("product") or "").lower()
         entry = {
             "package": pkg.get("name"),
             "version": pkg.get("version"),
-            "cves": direct or [c["id"] for c in adv.get("cves", [])],
+            # CVE ids are only attributed when the advisory itself names this
+            # package (cve.pkg) or the product line; token overlap alone is a
+            # hint, not confirmation.
+            "cves": direct if direct else (
+                [c["id"] for c in adv.get("cves", [])] if named else []),
+            "match_basis": "cve-pkg" if direct else ("product-name" if named else "token-overlap"),
             "fixed_in": adv.get("fixed_in"),
             "version_status": "unknown",
         }
@@ -172,6 +186,9 @@ def match_advisory(adv, pkgs):
             try:
                 vk = version_key(entry["version"])
                 fks = [version_key(f) for f in fixed]
+                # A vendor may fix several release lines at once; a host is
+                # below-fixed only if it is under the earliest fixed line, i.e.
+                # under every one of them.
                 entry["version_status"] = (
                     "at-or-above-fixed" if vk >= min(fks) else "below-fixed")
             except Exception:
@@ -187,11 +204,17 @@ def score(match, adv, exposure_notes):
     score = 0
     if adv.get("exploited"):
         score += 50
+    # Per-CVE urgency. The point of the score is to surface what you CANNOT fix yet,
+    # so a CVE with no fix is the worst case, an exploited-but-patched one is next,
+    # and an already-patched CVE is the mildest.
     for c in adv.get("cves", []):
-        if c.get("status") == "patched":
-            score += 10
-        elif c.get("status") == "exploited":
+        st = (c.get("status") or "").lower()
+        if st in ("unpatched", "no-fix", "workaround"):
             score += 25
+        elif st == "exploited":
+            score += 25
+        elif st == "patched":
+            score += 10
     if match.get("version_status") == "below-fixed":
         score += 25
     elif match.get("version_status") == "unknown":
@@ -243,8 +266,14 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="JSON output")
     args = ap.parse_args(argv)
 
-    adv = parse_advisory(open(args.advisory).read())
-    pkgs = parse_sbom(open(args.sbom).read())
+    # Bad input paths are an operator error, not a traceback: a triage run that
+    # died on a typo must not be mistaken for "nothing exposed".
+    try:
+        adv = parse_advisory(read_input(args.advisory))
+        pkgs = parse_sbom(read_input(args.sbom))
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"error: cannot read input: {e}", file=sys.stderr)
+        return 2
 
     results = []
     matches, unknowns = match_advisory(adv, pkgs)
@@ -265,8 +294,14 @@ def main(argv=None):
         if results:
             print("\nEXPOSED HOSTS (ranked by patch-window urgency):")
             for m in results:
-                print(f"  [{m['urgency']:>3}/100] {m['package']} {m['version']} "
-                      f"({m['version_status']}) CVEs: {', '.join(m['cves'])}")
+                cves = ", ".join(m["cves"]) if m["cves"] else "(none attributed)"
+                print(f"  [{m['urgency']:>3}/100] {m['package']} {m['version'] or '(no version)'} "
+                      f"({m['version_status']}) CVEs: {cves}")
+        elif not pkgs:
+            # A triage run with no inventory read says nothing about exposure; keep it
+            # from looking like a clean bill of health.
+            print("No packages parsed from the SBOM — inventory is empty or unreadable, "
+                  "so this says NOTHING about your exposure.")
         else:
             print("No installed packages matched the advisory.")
         if unknowns:
