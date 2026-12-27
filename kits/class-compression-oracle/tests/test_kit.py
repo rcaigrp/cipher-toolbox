@@ -170,6 +170,52 @@ def main():
         check("clean nginx config -> no MEDIUM+ web-tier finding",
               all(f["severity"] in ("INFO", "LOW") for f in wt), str(wt))
 
+        # ---------------- 2b. same-line exemption regression ----------------
+        # A first version tested `gzip off` before pushing the location frame,
+        # so `location /login { gzip off; proxy_pass http://app; }` (the form
+        # the README itself recommends) credited the enclosing block and the
+        # config was reported MEDIUM "no secret-bearing route is exempted".
+        for label, body in (
+            ("one secret location",
+             "http {\n    gzip on;\n    gzip_types text/html application/json;\n"
+             "    server {\n"
+             "        location /login { gzip off; proxy_pass http://app; }\n"
+             "    }\n}\n"),
+            ("secret location after a static one",
+             "http {\n    gzip on;\n    gzip_types text/html;\n"
+             "    server {\n"
+             "        location /static { root /var/www; }\n"
+             "        location /login { gzip off; proxy_pass http://app; }\n"
+             "    }\n}\n"),
+        ):
+            etc_sl = os.path.join(tmp, "etc-sameline-" + label.split()[0])
+            os.makedirs(etc_sl, exist_ok=True)
+            with open(os.path.join(etc_sl, "nginx-sameline.conf"), "w") as fh:
+                fh.write(body)
+            rc, out, err = run(["--config-dir", etc_sl, "--no-deps", "--json"])
+            data = json.loads(out) if rc in (0, 1) else {"findings": []}
+            wt = [f for f in data.get("findings", [])
+                  if f["check"] == "web-tier-compression"]
+            check(f"same-line gzip off ({label}) -> seen, not MEDIUM",
+                  all(f["severity"] in ("INFO", "LOW") for f in wt), str(wt))
+
+        # And the guard against over-correcting: `gzip off` on a NON-secret
+        # route must not make a secret route look exempt.
+        etc_partial = os.path.join(tmp, "etc-partial")
+        os.makedirs(etc_partial, exist_ok=True)
+        with open(os.path.join(etc_partial, "nginx-partial.conf"), "w") as fh:
+            fh.write("http {\n    gzip on;\n    gzip_types text/html;\n"
+                     "    server {\n"
+                     "        location /static { gzip off; }\n"
+                     "        location /login { proxy_pass http://app; }\n"
+                     "    }\n}\n")
+        rc, out, err = run(["--config-dir", etc_partial, "--no-deps", "--json"])
+        data = json.loads(out) if rc in (0, 1) else {"findings": []}
+        wt = [f for f in data.get("findings", [])
+              if f["check"] == "web-tier-compression"]
+        check("gzip off only on non-secret route -> still MEDIUM",
+              any(f["severity"] == "MEDIUM" for f in wt), str(wt))
+
         # ---------------- 3. apache: bad vs good ----------------
         etc_ap = os.path.join(tmp, "etc-apache")
         os.makedirs(etc_ap)
@@ -290,9 +336,12 @@ def main():
             p = subprocess.run([yara_bin, os.path.join(rules, "breach-oracle.yar"),
                                 os.path.join(vapp, "app.pm")],
                                capture_output=True, text=True, timeout=60)
-            check("yara rule compiles against vulnerable fixture",
-                  "compression_oracle" in p.stdout or p.returncode == 0,
-                  f"rc={p.returncode} out={p.stdout[:200]} err={p.stderr[:200]}")
+            # `yara` exits 0 whether or not the rule matched, so rc==0 alone
+            # cannot show the rule does anything: a rule with a string that
+            # never occurs also exits 0. Assert on the match output.
+            check("yara rule matches the vulnerable fixture",
+                  p.returncode == 0 and "compression_oracle" in p.stdout,
+                  f"rc={p.returncode} out={p.stdout[:200]!r} err={p.stderr[:200]}")
             p2 = subprocess.run([yara_bin, os.path.join(rules, "breach-oracle.yar"),
                                  os.path.join(capp, "app.py")],
                                 capture_output=True, text=True, timeout=60)

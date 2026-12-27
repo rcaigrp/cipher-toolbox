@@ -220,16 +220,19 @@ def check_nginx(root, rep):
             if GZIP_TYPES_RE.search(line):
                 if any(t in line for t in SECRET_BEARING_TYPES) or "text/html" in line:
                     types_secret = True
-            if GZIP_DISABLE_RE.search(line) or re.search(r"gzip\s+off", low):
-                for frame in stack:
-                    frame[2] = True
-                if not stack:
-                    exempted.append(line.strip())   # server-level exemption
             if LOCATION_RE.match(line):
                 is_secret = any(r in low for r in SECRET_ROUTES)
                 stack.append(["location", is_secret, False])
                 if is_secret:
                     secret_locations.append(line.strip())
+            # Test for `gzip off` AFTER the location frame is pushed, so a
+            # single-line block such as `location /login { gzip off; ...; }`
+            # credits its own frame instead of the enclosing server/http block.
+            if GZIP_DISABLE_RE.search(line) or re.search(r"gzip\s+off", low):
+                for frame in stack:
+                    frame[2] = True
+                if not stack:
+                    exempted.append(line.strip())   # server-level exemption
             opens = line.count("{")
             closes = line.count("}")
             if opens > closes:

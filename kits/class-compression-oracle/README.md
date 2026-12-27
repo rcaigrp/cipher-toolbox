@@ -37,8 +37,12 @@ connections, no changes to the host.
 ./check_exposure.py --path /srv/app --no-deps --quiet
 ```
 
-Exit codes: `0` = no MEDIUM+ finding, `1` = at least one MEDIUM/HIGH finding,
-`2` = bad arguments or unreadable input.
+Exit codes: `0` = no findings at all, `1` = at least one finding of any
+severity (INFO/LOW/MEDIUM/HIGH), `2` = bad arguments or unreadable input.
+Filter on `severity` (or `--json`) rather than on the exit code when you
+only care about MEDIUM and above: a clean host still reports an INFO
+note when the package database lists none of the affected packages, and
+that INFO makes the exit code `1`, not `0`.
 
 Checks:
 1. **web-tier-compression** — nginx / Apache / HAProxy / Traefik / Envoy / Caddy
@@ -59,15 +63,18 @@ Checks:
 ## Tests
 
 ```
-python3 tests/test_kit.py      # 22 checks
+python3 tests/test_kit.py      # 25 checks
 ```
 
-Current result on this machine: **22 passed, 0 failed** (exit 0). Covered:
+Current result on this machine: **25 passed, 0 failed** (exit 0). Covered:
 vulnerable and clean nginx/Apache fixtures, HAProxy, vulnerable and clean
 source, fake dpkg output for both a flagged and a non-flagged version, distro
 version suffixes, exit codes, argument errors, a false-positive regression for
-unrelated `.conf`/`.yaml` files, Sigma parses as YAML with a `detection` block,
-YARA compiles and flags the vulnerable fixture but not the clean one, Suricata
+unrelated `.conf`/`.yaml` files, a false-negative regression for `gzip off`
+written on the same line as the `location` (the form recommended below), the
+guard that `gzip off` on a non-secret route still leaves a secret route
+reported MEDIUM, Sigma parses as YAML with a `detection` block, YARA matches
+the vulnerable fixture and not the clean one, Suricata
 `-T` loads the rules with no `E:` errors, the check script creates and destroys
 no files, and it imports no network library.
 
