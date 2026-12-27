@@ -95,6 +95,10 @@ means (possible root compromise on ≤ 1.10.5).
   confirm 8083 is not reachable from untrusted networks.
 
 ### `tests/` — self-tests (defensive fixtures only)
+- `run_tests.sh`: one entry point. Runs the dependency check, both `--help`s, the two
+  Python test files below, a `yara`-CLI sweep over full-script-shaped samples (if the
+  `yara` binary is present) and `suricata -T` over the Suricata rule (if it is present).
+  Exits 0 only if every assertion passed.
 - `test_kit.py`: compiles the YARA rule, exercises both Sigma rules against synthetic
   malicious/benign log events (mini Sigma evaluator), and syntax-checks the Suricata rule.
 - `test_scripts.py`: builds a synthetic HestiaCP tree, runs `check_exposure.py` against it,
@@ -105,10 +109,23 @@ The "vulnerable" fixtures are inert shell-source snippets taken from the public 
 for pattern matching; nothing in this kit is executed as an attack.
 
 ## Testing
-Ran in this kit's `uv venv` (`.venv`, yara-python + pyyaml):
-- `python tests/test_kit.py` → 23 passed, 0 failed.
-- `python tests/test_scripts.py` → 20 passed, 0 failed.
-The `.venv` is removed after recording results; recreate with `uv venv && uv pip install yara-python pyyaml` to re-run.
+Run everything with:
+
+```
+bash tests/run_tests.sh; echo $?
+```
+
+Dependencies are the `yara` and `yaml` Python modules (`pip install yara-python pyyaml`) plus,
+optionally, the `yara`, `suricata` and `sigma` binaries for the extra checks. On this host
+(Debian, Python 3.13.5, yara-python 4.5.2, yara 4.5.2, Suricata 7.0.10) the run reports
+**`PASS=10 FAIL=0`** and exit code `0`; inside it, `test_kit.py` reports 23 passed / 0 failed
+and `test_scripts.py` 20 passed / 0 failed.
+
+Not covered here: `sigma convert` needs a query backend plugin, and none is installed on this
+host, so the Sigma rules are validated as YAML and exercised through the mini evaluator in
+`test_kit.py` rather than converted to a real backend query. `mitigate.py --apply` and a real
+HestiaCP install are deliberately not exercised: the tests only ever build synthetic trees
+(`--data-root`) and run `mitigate.py` without `--apply`.
 
 ## Sources
 - https://nvd.nist.gov/vuln/detail/CVE-2026-160185
