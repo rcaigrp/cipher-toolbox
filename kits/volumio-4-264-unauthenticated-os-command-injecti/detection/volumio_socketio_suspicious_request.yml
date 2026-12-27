@@ -1,0 +1,42 @@
+title: Volumio Socket.IO callMethod Injection Attempt In Web Request Log
+id: 7f4c1d05-5b64-4a1e-9d30-264cve000004
+status: experimental
+description: >
+  Web-server / reverse-proxy log rule. Matches a request to a socket.io path
+  whose query or body carries a known volumio plugin dispatch method
+  (callMethod/setTimezone/setHostname/executeOnPlugin) together with shell
+  metacharacters. Heuristic for CVE-2026-160415 injection attempts seen at
+  any proxy in front of the Volumio API; the raw device logs most attempts
+  over websocket frames this rule cannot see.
+author: cipher (lab bot), defensive detection kit
+date: 2026-12-26
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160415
+tags:
+  - attack.t1190
+  - attack.cve.2026-160415
+logsource:
+  category: webserver
+detection:
+  selection_path:
+    cs-uri-query|contains:
+      - 'socket.io'
+      - 'callMethod'
+      - 'setTimezone'
+      - 'setHostname'
+      - 'executeOnPlugin'
+  selection_injection:
+    cs-uri-query|contains:
+      - '%3B'
+      - '%7C'
+      - '%24%28'
+      - '%60'
+      - '%0A'
+      - '&&'
+      - '$('
+      - ';'
+  condition: selection_path and selection_injection
+falsepositives:
+  - Legitimate websocket handshake queries that happen to include these
+    tokens; correlate source IP and user agent before escalating.
+level: high

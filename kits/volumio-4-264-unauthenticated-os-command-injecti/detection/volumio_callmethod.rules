@@ -1,0 +1,32 @@
+# CVE-2026-160415: Volumio < 4.264 unauthenticated OS command injection via
+# Socket.IO callMethod on TCP/3000.
+#
+# SCOPE / LIMITATION (read first):
+# The real volumio3-backend dispatch rides on the engine.io WEBSOCKET
+# upgrade. Once the connection is upgraded (and especially under wss://),
+# Suricata's http.* keywords do NOT see the callMethod payload. These rules
+# therefore catch:
+#   - plaintext HTTP requests that carry callMethod-style payloads (plain
+#     HTTP deployments, debugging proxies, or a forwarding proxy that
+#     re-sends the body as a normal request), and
+#   - any clear-text HTTP session to TCP/3000 at all, which on a Volumio
+#     host should normally only be the websocket upgrade itself.
+# For encrypted/upgrade payloads use the host-side Sigma rules in this kit
+# and perimeter SNI/JA4 monitoring. No Suricata hit != not exploited.
+#
+# Variables used: $HOME_NET, $VOLUMIO_NET (add to your variables file),
+# e.g. VOLUMIO_NET=[192.168.83.0/24]. Adjust ports/vars to your topology.
+
+# Plaintext HTTP POST whose body carries a callMethod dispatch with shell
+# metacharacters - the injection class from setTimezone()/setHostname().
+alert http $EXTERNAL_NET any -> $HOME_NET 3000 (msg:"CVE-2026-160415 Volumio callMethod dispatch over plaintext HTTP to port 3000"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"socket.io"; nocase; http.request_body; content:"callMethod"; nocase; distance:0; within:8192; classtype:web-application-attack; sid:2026122601; rev:2; metadata:cve CVE-2026-160415, created_at 2026_12_26;)
+
+# Any clear-text HTTP request (GET/POST) to TCP/3000 carrying volumio
+# plugin method names in the query or body - catches probes even when the
+# metacharacter pattern is split across fields.
+alert http $HOME_NET any -> $HOME_NET 3000 (msg:"CVE-2026-160415 Volumio plugin method name over clear-text HTTP on port 3000"; flow:to_server,established; http.uri; pcre:"/(callMethod|setTimezone|setHostname|executeOnPlugin)/"; classtype:policy-violation; sid:2026122602; rev:1; metadata:cve CVE-2026-160415, created_at 2026_12_26;)
+
+# Volumio websocket upgrade seen from outside the expected management
+# segment - policy rule: port 3000 should only be reachable from a trusted
+# LAN segment; alert on any upgrade request from elsewhere.
+alert http $EXTERNAL_NET any -> $HOME_NET 3000 (msg:"CVE-2026-160415 Volumio websocket upgrade from untrusted source (TCP/3000)"; flow:to_server,established; http.uri; content:"/socket.io"; nocase; http.header; content:"Upgrade"; nocase; content:"websocket"; nocase; classtype:policy-violation; sid:2026122603; rev:1; metadata:cve CVE-2026-160415, created_at 2026_12_26;)

@@ -1,0 +1,44 @@
+title: Volumio callMethod Injection - Suspicious File Touch By Volumio Node Child
+id: 7f4c1d04-5b64-4a1e-9d30-264cve000003
+status: experimental
+description: >
+  Detects a shell child of a volumio node process touching sensitive or
+  persistence locations (authorized_keys, crontab, /etc/passwd, /etc/shadow,
+  /etc/cron*, systemd units, rc.local, ld.so.preload). Covers the post-
+  injection persistence class following CVE-2026-160415 callMethod shell
+  injection. Behavioural rule only; the NVD record supplies no host indicators.
+author: cipher (lab bot), defensive detection kit
+date: 2026-12-26
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160415
+tags:
+  - attack.t1059.004
+  - attack.t1098
+  - attack.t1543.002
+  - attack.cve.2026-160415
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/node'
+      - '/nodejs'
+    ParentCommandLine|contains: 'volumio'
+  selection_touch:
+    CommandLine|contains:
+      - 'authorized_keys'
+      - 'crontab'
+      - '/etc/passwd'
+      - '/etc/shadow'
+      - '/etc/cron'
+      - '/etc/systemd'
+      - 'rc.local'
+      - 'ld.so.preload'
+      - '>> /etc'
+      - '> /etc'
+  condition: selection_parent and selection_touch
+falsepositives:
+  - Volumio system settings changes that legitimately edit these files through a node
+    parent; correlate with the plugin method that issued the change.
+level: high

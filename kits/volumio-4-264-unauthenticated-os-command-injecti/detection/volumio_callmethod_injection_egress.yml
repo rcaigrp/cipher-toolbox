@@ -1,0 +1,44 @@
+title: Volumio callMethod Injection - Outbound Network Tool From Volumio Node
+id: 7f4c1d03-5b64-4a1e-9d30-264cve000002
+status: experimental
+description: >
+  Detects a shell started by a volumio node process running an outbound
+  network/download tool (wget, curl, nc, ncat, socat, base64 pipe, chmod +s,
+  bash -i, /dev/tcp). Matches the post-exploitation shape seen in the
+  CVE-2026-160415 public PoC style: command injection through the Socket.IO
+  callMethod handler escalating via execSync/sudo. Behavioural rule; no IOC
+  is available from the NVD record, so this matches behaviour only.
+author: cipher (lab bot), defensive detection kit
+date: 2026-12-26
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160415
+tags:
+  - attack.t1059.004
+  - attack.t1190
+  - attack.t1105
+  - attack.cve.2026-160415
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/node'
+      - '/nodejs'
+    ParentCommandLine|contains: 'volumio'
+  selection_egress:
+    CommandLine|contains:
+      - 'wget'
+      - 'curl'
+      - 'nc '
+      - 'ncat'
+      - 'socat'
+      - 'base64 -d'
+      - 'chmod +s'
+      - 'bash -i'
+      - '/dev/tcp'
+  condition: selection_parent and selection_egress
+falsepositives:
+  - Volumio plugin updates legitimately using wget/curl through a node parent;
+    inspect the parent command line and destination before escalating.
+level: critical

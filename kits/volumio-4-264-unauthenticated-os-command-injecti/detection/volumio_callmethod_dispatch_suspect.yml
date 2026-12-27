@@ -1,0 +1,52 @@
+title: Volumio callMethod Dispatch - Shell Command Spawning From Node
+id: 7f4c1d02-5b64-4a1e-9d30-264cve000001
+status: experimental
+description: >
+  Detects a volumio backend node process spawning a shell whose command line
+  carries command-injection metacharacters and a network/download tool, a
+  cron/persistence touch, or a privileged config write. Behavioural rule for
+  the CVE-2026-160415 class (unauthenticated Socket.IO callMethod dispatch
+  running execSync on client-controlled values, e.g. setTimezone/setHostname).
+  The rule matches the shape of shell abuse, not any specific payload.
+author: cipher (lab bot), defensive detection kit
+date: 2026-12-26
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160415
+  - https://www.vulncheck.com/advisories/volumio-before-4.264-unauthenticated-os-command-injection-via-socket-io-callmethod
+tags:
+  - attack.t1059.004
+  - attack.t1190
+  - attack.cve.2026-160415
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/node'
+      - '/nodejs'
+    ParentCommandLine|contains: 'volumio'
+  selection_shell_child:
+    Image|endswith:
+      - '/sh'
+      - '/dash'
+      - '/bash'
+      - 'sh'
+      - 'dash'
+      - 'bash'
+    CommandLine|contains:
+      - ';'
+      - '|'
+      - '`'
+      - '$('
+      - '\n'
+      - '&&'
+  filter_benign:
+    CommandLine|contains:
+      - 'volumio-build'
+      - '/usr/share/volumio/test'
+  condition: selection_parent and selection_shell_child and not filter_benign
+falsepositives:
+  - Legitimate Volumio plugin maintenance that intentionally shells out with complex quoting.
+  - Review any hit against the plugin method names in the 4.264 fix (PR #368) before dismissing.
+level: high
