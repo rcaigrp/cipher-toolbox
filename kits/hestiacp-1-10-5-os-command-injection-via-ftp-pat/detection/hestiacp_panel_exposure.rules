@@ -1,0 +1,1 @@
+alert tcp any any -> any 8083 (msg:"HESTIACP panel port 8083 access attempt (restrict to admin networks)"; flow:to_server,established; classtype:policy-violation; sid:1000001; rev:1;)

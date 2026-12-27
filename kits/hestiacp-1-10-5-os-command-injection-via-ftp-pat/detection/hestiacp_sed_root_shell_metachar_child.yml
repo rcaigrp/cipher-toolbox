@@ -1,0 +1,53 @@
+title: Suspicious sed Child Process With Shell Metacharacters (HestiaCP v-change-web-domain-ftp-path Pattern)
+id: ce40cab4-6180-419b-a5ec-b87a9df419be
+status: experimental
+description: >
+  Behavioural detection for the CVE-2026-160185 exploit pattern: an attacker-supplied
+  ftp_path is interpolated unvalidated into a GNU sed expression run by
+  bin/v-change-web-domain-ftp-path as root. If injection succeeds, sed (or a shell it
+  spawns) becomes a child of the HESTIA script and its argument carries shell
+  metacharacters, or an unexpected process (sh/bash/curl/wget/perl/python) appears as a
+  descendant of a v-change-web-domain-ftp-path invocation. This rule assumes a
+  process-creation event source (Sysmon Event ID 1, auditd EXECVE, osquery, EDR) where
+  ParentImage/ParentCommandLine and Image/CommandLine are available. Tune field names
+  to your telemetry before deploying.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160185
+  - https://github.com/hestiacp/hestiacp/security/advisories/GHSA-jhgf-cvhh-vr4x
+author: cipher (defensive, white-hat)
+date: 2026-12-27
+tags:
+  - attack.privilege-escalation
+  - attack.t1068
+  - attack.t1059.004
+  - cve.2026-160185
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  parent_is_hestia_script:
+    ParentCommandLine|contains:
+      - 'v-change-web-domain-ftp-path'
+      - '/usr/local/hestia/bin/v-'
+  child_images:
+    Image|endswith:
+      - '/sed'
+      - '/sh'
+      - '/bash'
+      - '/curl'
+      - '/wget'
+      - '/perl'
+      - '/python'
+      - '/python3'
+      - '/nc'
+  suspicious_args:
+    CommandLine|contains:
+      - '$('
+      - '`'
+      - ';'
+      - '&&'
+      - '||'
+  condition: parent_is_hestia_script and child_images and suspicious_args
+falsepositives:
+  - Rare; legitimate HESTIA maintenance operations do not usually combine a v-* parent with metacharacter-bearing child command lines. Review any hit on an unpatched (<= 1.10.5) host as a possible compromise, not just a policy violation.
+level: critical

@@ -1,0 +1,44 @@
+title: HestiaCP FTP Path Change Audit - v-change-web-domain-ftp-path Activity
+id: 6c66be21-4a8c-41ab-a59d-37cd6d6006f7
+status: experimental
+description: >
+  Detection aid for CVE-2026-160185 (HestiaCP <= 1.10.5, OS command injection via the
+  ftp_path argument of bin/v-change-web-domain-ftp-path, tenant-to-root privilege
+  escalation). There is no documented field-level log format for HestiaCP's own audit
+  logs; this rule assumes a log source that ships the command line of HestiaCP bin/
+  script executions (e.g. HestiaCP /usr/local/hestia/log/* or auth/syslog ingestion of
+  HESTIA daemon/scheduler entries, or a command-line audit source). Match a call to
+  v-change-web-domain-ftp-path whose ftp_path argument contains shell metacharacters.
+  Tune the field names to your parser before deploying.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-160185
+  - https://github.com/hestiacp/hestiacp/security/advisories/GHSA-jhgf-cvhh-vr4x
+  - https://github.com/hestiacp/hestiacp/commit/cd8970d37cf1d12584071ee057a186f68e42ee5f
+author: cipher (defensive, white-hat)
+date: 2026-12-27
+tags:
+  - attack.privilege-escalation
+  - attack.t1068
+  - attack.t1059.004
+  - cve.2026-160185
+logsource:
+  product: linux
+  service: hestiacp
+detection:
+  selection_script:
+    CommandLine|contains: 'v-change-web-domain-ftp-path'
+  filter_metacharacters:
+    CommandLine|contains:
+      - ';'
+      - '$('
+      - '`'
+      - '|'
+      - '&&'
+      - '||'
+      - '>'
+      - '\n'
+  condition: selection_script and filter_metacharacters
+falsepositives:
+  - Legitimate administrators typing unusual characters into a path field (unlikely; HestiaCP web UI does not normally require metacharacters in ftp_path).
+  - Overly broad command-line logging sources that pick up editor or grep sessions containing the script name.
+level: high
