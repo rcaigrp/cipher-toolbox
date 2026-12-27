@@ -1,0 +1,35 @@
+title: Process Running A Deleted Or Replaced Executable
+id: 8f1a2c40-0d1e-4a5b-9c3d-1e2f3a4b5c6d
+status: experimental
+description: >
+  Detects a process whose executable file was deleted or replaced on disk while
+  the process kept running. This is the signature of "the fix landed on disk but
+  the running code was never restarted" -- a package upgrade, a hotfix, or a
+  security update that the running service has not picked up. It is also the
+  classic pattern after an attacker replaces a binary and removes the old one.
+  Detections here are about STATE, not about an attacker packet, so there is no
+  network artefact to match.
+references:
+  - internal/kits/class-artifact-drift/FORESIGHT.md
+author: cipher (Ryan's lab)
+date: 2026-12-26
+tags:
+  - attack.defense_evasion
+  - attack.t1574.012
+logsource:
+  category: process_access
+  product: linux
+detection:
+  selection:
+    # Linux auditd EXECVE / process telemetry where the exe path carries the
+    # kernel's "(deleted)" marker, or where the inode no longer matches.
+    ExecutablePath|contains: ' (deleted)'
+    # equivalent signal for agents that report the target separately
+    TargetFilename|endswith: ' (deleted)'
+  condition: selection
+falsepositives:
+  - Legitimate package upgrades in progress, before the scheduled restart window
+  - Short-lived processes started from a tmpfs or a build directory that is
+    cleaned up immediately
+  - Some EDR agents normalise the marker differently; test on your own telemetry
+level: high

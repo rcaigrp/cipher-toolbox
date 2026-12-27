@@ -1,0 +1,40 @@
+title: Package Update Channel Disabled Or Pinned
+id: 5c3e8f22-9a1b-4d6c-8e40-2f7b9c1d3e5a
+status: experimental
+description: >
+  The package update channel was disabled, pinned to an old release, or pointed
+  at a repository that no longer receives security updates. When this happens,
+  fixes stop arriving and the fleet quietly drifts while every dashboard still
+  reports green. This is drift with no event attached to it, which is exactly
+  why it is hard to notice: nothing breaks, nothing alerts.
+references:
+  - internal/kits/class-artifact-drift/FORESIGHT.md
+author: cipher (Ryan's lab)
+date: 2026-12-26
+tags:
+  - attack.persistence
+logsource:
+  category: file_event
+  product: linux
+detection:
+  selection_apt:
+    TargetFilename|startswith:
+      - '/etc/apt/sources.list'
+      - '/etc/apt/sources.list.d/'
+      - '/etc/apt/preferences'
+      - '/etc/apt/preferences.d/'
+  selection_yum:
+    TargetFilename|startswith:
+      - '/etc/yum.repos.d/'
+      - '/etc/dnf/repos.d/'
+  selection_hold:
+    EventType: 'PackageHoldAdded'
+  filter_own_change:
+    User|contains:
+      - 'root'
+  condition: selection_apt or selection_yum or selection_hold
+falsepositives:
+  - Planned, ticketed repository changes during a distro migration
+  - Air-gapped estates that legitimately pin to a local mirror (should be
+    documented as an exception, with a mirror freshness check)
+level: medium

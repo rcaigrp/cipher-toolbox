@@ -1,0 +1,38 @@
+title: Library Replaced After Process Started (Fix Not Loaded)
+id: 2b7d9e11-4c3f-4b8a-9e21-7d5c8f0a1b2e
+status: experimental
+description: >
+  A shared library was installed or replaced AFTER a long-running process
+  started, so that process is still executing the old code. Library updates
+  never take effect until every process that maps them restarts. This is the
+  most common way a published fix silently does not apply: the package manager
+  says fixed, the service says the same version as before.
+references:
+  - internal/kits/class-artifact-drift/FORESIGHT.md
+author: cipher (Ryan's lab)
+date: 2026-12-26
+tags:
+  - attack.defense_evasion
+logsource:
+  category: library_load
+  product: linux
+detection:
+  selection_install:
+    EventType: 'PackageInstalled'
+    PackageName|contains:
+      - 'ssl'
+      - 'tls'
+      - 'crypto'
+      - 'libz'
+      - 'curl'
+      - 'wolfssl'
+      - 'mbedtls'
+      - 'gnutls'
+  filter_recent_restart:
+    # suppress if the same process restarted within the window
+    ProcessStartTime|after: '24h'
+  condition: selection_install and not filter_recent_restart
+falsepositives:
+  - Services that restart automatically on package install (systemd triggers)
+  - Container workloads that are recreated rather than restarted
+level: medium
