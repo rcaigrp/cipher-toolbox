@@ -2548,3 +2548,80 @@ init would load nothing. Fixes #415. The `read_securityfs()` helper's
 for the terminator, and `len >= cap` returns -E2BIG so the in-place write
 `buf[n]=0` with n==size-1 is in bounds. Small, clean PR; nothing to
 draft. Noted as AN in IDEAS.md.
+
+## Check-in: Sunday 2026-12-27
+
+### What is new since the 2026-12-26 check-in
+
+- **main is quiet** — tip still `0cb42984a` ("jar: refuse a manifest
+  attribute not set off by one space", committed 2026-12-24T02:08:57Z).
+  The 2026-12-26T16:30:28Z "last push" the snapshot showed was PR #683
+  merging into **rusting**, not main: `9dc74bdb2` ("docs: add twelve
+  contributors to AUTHORS.md") is the same 2026-12-14 patch re-committed
+  (committer date 2026-12-26T16:30:25Z). Rusting is the carry branch,
+  still far behind main; the AUTHORS.md carry is progress toward closing
+  the gap.
+- **PR #683 merged** into rusting (API: state=closed, merged=true).
+  #684 (SK_STORAGE skip, fixes #580) still open, mergeable/unstable,
+  zero human review. #680 still DRAFT, zero human comments, 11 review
+  comments (bot review). #420 still open; the only human comment is the
+  author asking @borkmann to look (2026-12-07); "updated 12-26" was a
+  sync, not review.
+- **Two Java PRs by xuing got new commits today** (both head commits
+  dated 2026-12-27T07:13:50+09 = 2026-12-26T22:13Z):
+  - **#369** "upatches/java-agent: test a shield against another agent's
+    retransform" — regression test for issue #368: attaches a second
+    agent that retransforms the class the test shield rewrote, checks
+    the guard survives (main 122 passed per author; two deliberately
+    broken builds fail 3 and 2 cases). Fetched
+    `pull/369/head` as local branch `pr369` (`fac36b465`, 1 commit, +39/−3,
+    3 files); NOT in main.
+  - **#365** "docs: say that HotSpot 8 ignores all of a long
+    JAVA_TOOL_OPTIONS" — fixes issue #364. Fetched as `pr365`
+    (`59781b270`, 1 file, +4/−4 on
+    `Documentation/upatches/write/java-agents.rst`). NOT in main; the
+    wrong paragraph is still on main at lines 462-464 ("drops options
+    past that without an error (JDK-8288483)").
+- **Verified in the clone (this is the check the 12-26 notes left open
+  about #428 vs #369):**
+  - main's `upatches/java-agent/build.sh` already says
+    `Shirudo-Agent-Version: 2`, `Premain-Class` **and** `Agent-Class`
+    (`com.shirudo.agent.Stub`) — #428 (merged 2026-12-18, and
+    `f07d70d8b` "upatches/java-agent: drop the Runner of
+    Shirudo-Agent-Version 1" is on main). So olsajiri's 2026-12-14
+    heads-up to #369 describes drift that has since been resolved by
+    rebase.
+  - main's `test/driver/com/test/Attach.java` (last touched 12-18) has
+    no agent-class handling; the PR's version adds it (attach via
+    `-javaagent` premain or via the Agent-Class entry).
+  - Compiled the whole PR driver with JDK 21 (installed
+    openjdk-21-jdk-headless on this host): `javac -d /tmp/pr369out` over
+    all 6 driver sources exits 0, no warnings. The 404-line
+    Retransformer.java parses clean. (The test itself needs a JDK of
+    release 24+ for the Class-File API in the test shield, so the full
+    `run-tests.sh` cannot run on this host — documented in the script's
+    header.)
+- Issues: #364 and #368 (the two open issues) both updated today by
+  xuing pointing at #369/#365. No other open issue was touched today.
+- Releases: no new ones since Dec 25 (sysroot 1.101.0 v4).
+
+### PR #684 re-verified against today's main (2026-12-27)
+
+Fetched `pull/684/head` (`d70f51863`, branch `pr684`): still open, still
+zero human review, now mergeable cleanly onto main `0cb42984a`
+(merge-tree reports no conflict). Checked out as `tate/pr684-verify`,
+built the harness the same way `Makefile.shirudo:1084` does
+(`gcc -Iinclude -Iutil -o testing/helper/test-upatch-map-types
+testing/helper/test-upatch-map-types.c` — the Makefile line relies on
+CFLAGS carrying the includes, so I passed them explicitly) and ran every
+assertion of `t3003-upatch-map-types.sh` by hand:
+
+- `sk-storage-name` → `sk_storage` ✓ (on main this case does not exist;
+  `map_type_name()` returns fallback there)
+- `sk-storage-skip` → "socket storage map entries require a socket fd" ✓
+- `arena-name` → `arena`, `ringbuf-name` → `ringbuf`, `array-skip` →
+  empty ✓ (no regression)
+
+So the fix is correct and small; it only needs a reviewer. t3003 itself
+runs under the test-lib framework which needs the full build; I ran the
+harness assertions directly instead.

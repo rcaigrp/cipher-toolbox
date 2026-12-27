@@ -1060,3 +1060,25 @@ as `tate/pr420`). Not read in depth yet. If the pre-flight logic has
 edge cases (lockdown levels 1–3, the securityfs helper refactor in the
 second commit), a careful read could surface something. Status: queued
 for a deep read next check-in; no draft.
+
+## 2026-12-27 additions
+
+### Java agent regression tests — #369 / #365 (xuing), reviewed 2026-12-27
+- **Status**: Reviewed, no draft of our own (the author's PRs are the fix).
+- **#369** (regression test for #368, second-agent retransform) had a new
+  head `fac36b465` on 2026-12-27 rebased over #428 (main's agent jar is
+  `Shirudo-Agent-Version: 2` with `Agent-Class`; verified in clone). The
+  whole PR driver compiles under JDK 21 javac, exit 0. Cannot run the
+  test here (needs JDK 24+ for the Class-File API).
+- **#365** (docs, #364: HotSpot 8 ignores a ≥1024-byte JAVA_TOOL_OPTIONS
+  as a whole) head `59781b270`, +4/−4 in java-agents.rst; the wrong
+  paragraph is still on main (lines 462-464).
+- **First step for either**: nudge for human review — both sit with only
+  bot comments. Difficulty: trivial (review nudge); medium (if asked to
+  validate on a JDK 24+ box).
+
+### PR #684 (SK_STORAGE map skip, fixes #580)
+- **Status**: Re-verified 2026-12-27, mergeable-clean on main, harness
+  assertions all pass when built by hand. Zero human review.
+- **First step**: review nudge / a "+1 verified locally" comment.
+  Difficulty: trivial.
