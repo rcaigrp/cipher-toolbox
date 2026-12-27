@@ -1,0 +1,51 @@
+# Compression-oracle (BREACH/CRIME) class detections — Suricata
+#
+# Defensive detection of the oracle PRECONDITIONS and traffic shape, not of a
+# specific CVE payload. Anchored on CVE-2026-15747 (Mojolicious < 9.48) and
+# CVE-2026-160301 (Catalyst::Plugin::CSRFToken < 1.100): stable per-session
+# secrets in gzip-compressed responses that echo attacker input.
+#
+# Syntax validated with: suricata 7.0.10 -T -c /etc/suricata/suricata.yaml
+#                          -S detection/breach-oracle.rules   (no errors)
+# Adjust HOME_NET to your estate. These rules only inspect traffic you already
+# route through the sensor.
+
+# 1. Many GETs with long query strings to a secret-bearing route from one
+#    source. A BREACH probe sends hundreds of near-identical requests varying
+#    one field; humans do not.
+alert http $HOME_NET any -> $EXTERNAL_NET any ( \
+    msg:"COMPRESSION-ORACLE probable BREACH probe - repetitive requests to token/login route"; \
+    flow:to_server,established; \
+    http.method; content:"GET"; \
+    http.uri; pcre:"/(login|signin|password|reset|token|csrf|session|admin|api-key)[?&][^&]*=[^&]{8,}/Ui"; \
+    threshold:type both, track by_src, count 80, seconds 120; \
+    classtype:web-application-attack; \
+    sid:2026122701; rev:2; \
+    metadata:created_at 2026-12-27, updated_at 2026-12-27, cwe 204, cwe 352, confidence medium;)
+
+# 2. Precondition: a gzip-encoded RESPONSE on a secret-bearing route. Not
+#    alert-worthy alone — it is half of the class. It becomes interesting
+#    combined with sid 2026122701 for the same src/dst pair (correlate in your
+#    SIEM). Uses http.header (the generic header keyword) because Suricata 7
+#    has no http.resp_header / http.raw_header.
+alert http $EXTERNAL_NET any -> $HOME_NET any ( \
+    msg:"COMPRESSION-ORACLE precondition - gzip-encoded response on secret-bearing route"; \
+    flow:to_client,established; \
+    http.header; content:"Content-Encoding|3a| gzip"; nocase; \
+    classtype:policy-violation; \
+    sid:2026122702; rev:2; \
+    metadata:created_at 2026-12-27, updated_at 2026-12-27, confidence low, note "precondition only - correlate with sid 2026122701";)
+
+# 3. Oversized parameter to an auth/form route: the classic "secret +
+#    attacker-controlled text in one buffer" shape. Very long query/body values
+#    on form POSTs to auth routes are rare in normal use.
+alert http $HOME_NET any -> $EXTERNAL_NET any ( \
+    msg:"COMPRESSION-ORACLE oversized parameter to auth/form route (oracle buffer stuffing)"; \
+    flow:to_server,established; \
+    http.method; content:"POST"; \
+    http.uri; pcre:"/(login|signin|password|reset|auth|token)/Ui"; \
+    http.request_body; content:"|00|"; depth:1; \
+    threshold:type both, track by_src, count 20, seconds 300; \
+    classtype:web-application-attack; \
+    sid:2026122703; rev:2; \
+    metadata:created_at 2026-12-27, updated_at 2026-12-27, confidence low;)

@@ -200,8 +200,10 @@ Zero-day / negative-day thinking: where the next bug of a known class is likely,
 - [**CI/CD and backup-plane auth-bypass class kit**](kits/class-cicd-auth): Read-only exposure check and one behavioral detection for the auth-bypass class
 - [**Kit: class-cms-hook-authz**](kits/class-cms-hook-authz): Defense kit for the **CMS extension-point authorization class**: hook/AJAX/REST
 - [**Command Injection Detection Kit**](kits/class-command-injection): This kit provides tools and techniques for detecting command injection vulnerabilities in systems.
+- [**class-compression-oracle**](kits/class-compression-oracle): Defensive kit for one bug class: **stable per-session secrets rendered inside
 - [**Foresight — the shared-state race / TOCTOU class (CWE-362 / 367)**](kits/class-concurrency-race): Date: 2026-12-18 · Author: cipher · Status: defensive research only, no exploit code.
 - [**Isolation failures in document conversion**](kits/class-converter-isolation): Upload previews, thumbnails, and attachment rendering can hand untrusted files to interpreters that inherit the conversion worker’s operating-system permissions.
+- [**class-cpan-parse-audit**](kits/class-cpan-parse-audit)
 - [**Unauthenticated RCE in Drupal installer**](kits/class-cve-2026-132165): The Drupal installer is a critical component that allows for the setup and configuration of a new Drupal site.
 - [**Class-dependency-gated-malware**](kits/class-dependency-gated-malware): Read-only exposure check for dependency-gated package payloads (PyPI etc.).
 - [**Deserialization Vulnerabilities in Web Applications**](kits/class-deser): This kit covers the class of vulnerabilities related to insecure deserialization, particularly in .NET applications.

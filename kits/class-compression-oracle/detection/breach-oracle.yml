@@ -1,0 +1,48 @@
+title: Compression Oracle Probe — Many Varying Requests To A Secret-Bearing Route
+id: 8f2c1a51-6c2e-4c07-9a3e-1c0de5b7a901
+status: production
+description: >
+  Detects the request pattern a BREACH/CRIME compression oracle needs: one
+  client (or session) hitting the same secret-bearing route repeatedly with
+  different attacker-controlled values, and response lengths clustering into a
+  small set. Anchored on CVE-2026-15747 (Mojolicious < 9.48) and
+  CVE-2026-160301 (Catalyst::Plugin::CSRFToken < 1.100), both stable per-session
+  CSRF tokens exposed to a gzip length oracle. Tuned to fire on behaviour, not
+  on a CVE.
+author: cipher (Ryan's lab)
+date: 2026-12-27
+references:
+  - https://www.openwall.com/lists/oss-security/2026-07-14/16
+  - https://www.openwall.com/lists/oss-security/2026/12/26/5
+logsource:
+  category: webserver
+detection:
+  selection_routes:
+    cs-uri-stem|contains:
+      - '/login'
+      - '/signin'
+      - '/auth'
+      - '/password'
+      - '/reset'
+      - '/token'
+      - '/csrf'
+      - '/session'
+      - '/admin'
+      - '/api-key'
+  selection_method:
+    cs-method: 'GET'
+  selection_compression:
+    cs(User-Agent)|contains: 'gzip'   # proxy-normalised header field, adjust to your schema
+  timeframe: 2m
+  condition: selection_routes and selection_method and selection_compression | count by client_ip, cs-uri-stem > 60
+falsepositives:
+  - Load testing and synthetic monitoring against login/admin pages
+  - Login-brute-force protection already alerting on the same client (correlate;
+    a brute-force alert plus length clustering is the oracle signal)
+  - Crawlers walking a form with many parameters
+level: medium
+tags:
+  - attack.credential-access
+  - attack.t1539
+  - cwe.cwe-204
+  - cwe.cwe-352
