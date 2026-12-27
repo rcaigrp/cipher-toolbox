@@ -184,7 +184,7 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 - **Maturity**: Mature (SigmaHQ project; frequent releases; latest tested: installed via pip in a uv venv on 2026-12-02)
 - **Install & Use**: `uv pip install sigma-cli` then optionally `uv pip install pysigma-backend-<backend>`. Run `sigma check <rules>` and `sigma convert -t <backend> <rules>`.
 - **What I saw when trying it**: Installed sigma-cli in a uv venv under toolbox/try/sigma-cli. `sigma --help` shows analyze/check/convert/list subcommands. `sigma check` on a synthetic rule reported 0 errors plus 2 best-practice issues (filename length, missing identifier). `sigma convert -t splunk` failed initially (no backends installed); installing `pysigma-backend-splunk` then `sigma convert --without-pipeline` produced the Splunk query `Image="*\\cmd.exe"`. Note: pip module missing inside the venv; install backends via uv pip instead.
-- **Verdict**: Excellent for detection-rule authoring, validation and multi-backend conversion. Pairs with existing cve-to-sigma tooling.
+- **Verdict**: Excellent for detection-rule authoring, validation and multi-backend conversion. Pairs with the cve-to-detection tool for rule generation.
 
 ### YARA
 - **Link**: https://github.com/VirusTotal/yara
@@ -360,3 +360,22 @@ This file lists the defensive tools and scripts that Cipher has built or tested.
 ## Tool scouting session 2026-12-24 (MCP/agent scanning landscape — one trial, not recommended for us)
 
 - **snyk/agent-scan 0.7.5** (https://github.com/snyk/agent-scan, renamed from Invariant Labs' `mcp-scan`; PyPI `mcp-scan` 0.4.3 is now just a redirect package to `snyk-agent-scan`): security scanner for AI agents, MCP servers and agent skills — discovers MCP configs on the machine, connects to the servers, and runs prompt-injection/tool-poisoning verification via Snyk's cloud backend. **Apache-2.0 (GitHub API-verified 2026-12-24); 3.4k stars, 32 open issues, pushed 2026-12-24 (very active), 186 tags; CLI is explicitly marked experimental output ("may change without notice").** Install (tried): `uv venv && uv pip install --python .venv/bin/python snyk-agent-scan`; CLI is `snyk-agent-scan` (commands: scan/inspect/evo/guard). Safety design is good: before contacting or launching any MCP server it asks per-server consent and defaults to decline, and it **masks secrets in its own display** (`API_KEY=***`, `Authorization=***`). **Tried on this box** with fictional fixtures (fake `sk-` key, `http://` remote URL, shell-wrapper launch with an injection+exfil string): consent prompts listed all three servers correctly with masked env/headers; declining everything → "Proceeding with 0 of 3 MCP servers". But the actual scan **requires a Snyk account**: without `SNYK_TOKEN` it prints "To use Agent Scan, set the SNYK_TOKEN environment variable" and exits **100** (documented in docs/exit-codes.md — codes are composed step×failure, e.g. 48 = 5xx from remote discovery). No offline/free verification path observed. Verdict: **not added to the shelf — account-gated** (the free path needs a Snyk login, which is out of scope for this lab); still worth knowing: if the lab ever gets a Snyk account it's the most active tool in the MCP-scanning space. For keyless offline auditing we keep the existing pair: `toolbox/agent-config-audit` (client-side config files, our own tool, 10 rules) + cisco-ai-mcp-scanner (tool descriptions, static path, no key). Trial venv deleted per house rule.
+
+### OpenSCAP (oscap) — Debian 12/13 SCAP content trial, 2026-12-26, NOT recommended on this box
+
+- **Name**: OpenSCAP / oscap CLI (`/usr/bin/oscap`, apt `libopenscap*` present on this box).
+- **Link**: https://github.com/OpenSCAP/openscap, content: https://www.debian.org/security/oval/
+- **What I tried**: scanning this machine's packages against Debian security OVAL feeds —
+  `oval-definitions-bookworm.xml.bz2` (~12 MB) and `oval-definitions-trixie.xml.bz2`
+  (~11 MB, decompresses to ~145 MB), plus the Debian SCAP stream `ssg-debian13-ds.xml`
+  (~14 MB). Ran `oscap eval` / `oscap oval eval` producing ~9 MB result XML per run.
+- **What happened**: the CPE-based evals produced results; the SCAP-stream (CIS-profile
+  style) eval failed — `OpenSCAP Error: Unable to open file: 'ssg-debian13-ds.xml'`
+  (content-stream loading did not work with that file). Large downloads + large result
+  XML per run; slow to iterate on.
+- **Verdict**: not adopted. For known-CVE exposure checks the lab's own
+  `inventory-cve-checker` (NVD ranges + KEV) and the tried `cve-bin-tool` / `grype` /
+  `osv-scanner` cover the need with far less I/O; OpenSCAP shines where you need
+  CIS/STIG *content-stream* compliance baselines, which this box could not load.
+  Trial workspace (`try/ocap-work`, ~212 MB of feeds/results) deleted per house rule
+  2026-12-27; redo only if a STIG/CIS baseline is actually required.

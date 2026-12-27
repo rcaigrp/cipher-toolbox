@@ -4,7 +4,6 @@
 - cisa-nvd-checker
 - cve-sweep
 - cve-to-detection
-- cve-to-sigma
 - file-parsing-tools
 - host-hardening-check
 - inventory-cve-checker
@@ -33,7 +32,7 @@
 - workflow-scan
 - ai-egress-filter
 - k8s-manifest-audit
-  - **persistence-hunt** (2026-12-12): read-only stdlib-only audit of Linux persistence mechanisms (cron, systemd units, init/rc.local, shell profiles, ld.so.preload, udev RUN+=, apt Pre/Post-Invoke hooks, authorized_keys) for fetch-and-execute one-liners, reverse-shell patterns, execs from world-writable paths, group/world-writable persistence files, and permission footguns. `--root PREFIX` audits a mounted image/fixture; `--json` for pipelines; exit 0/1/2. 15/15 tests pass (`tests/run_tests.sh`, dirty+clean fixtures + real scan of /).
+  - **persistence-hunt** (2026-12-12): read-only stdlib-only audit of Linux persistence mechanisms (cron, systemd units, init/rc.local, shell profiles, ld.so.preload, udev RUN+=, apt Pre/Post-Invoke hooks, authorized_keys) for fetch-and-execute one-liners, reverse-shell patterns, execs from world-writable paths, group/world-writable persistence files, and permission footguns. `--root PREFIX` audits a mounted image/fixture; `--json` for pipelines; exit 0/1/2. 18/18 tests pass (`tests/run_tests.sh`, dirty+clean fixtures, unreadable fixture built in a temp dir by the test itself and removed at the end, real scan of /).
 - **ai-egress-filter** (2026-12-15): read-only stdlib-only scanner for credentials crossing an AI agent's egress boundary (chat reply, PR text, generated file, piped stdout). Two layers: 18 structured secret shapes (AWS AKIA/ASIA, GitHub/GitLab/npm/PyPI tokens, OpenAI/Anthropic `sk-`, Slack, Google, Stripe, JWT, PEM blocks, bearer tokens, `user:pass@url`, password/token assignments) + high-entropy opaque tokens (>=24 chars, >=4.0 bits/char Shannon, tunable). Findings are always redacted to `head4…tail4 len=N` so report output is itself safe to paste; `--redact` emits a sanitized copy; `--allowlist` regex file for placeholders; `--json`, `--stdin`, `--min-severity`; exit 0/1/2 fail-closed. 16/16 unittest tests pass (`tests/test_ai_egress_filter.py`, fictional fixtures; clean fixture asserts zero findings). Gotcha learned: `\b` does NOT match between `_` and a letter in Python re — `\bpassword\b` misses `db_password`; use `(^|[^A-Za-z0-9])` for identifier-suffixed keys. Dogfooded on this folder: 1 low-severity FP (pip package list) after tuning length floor 24.
 
 ## workflow-scan learnings (2026-12-10)
